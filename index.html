@@ -440,8 +440,10 @@ body{padding:0}
 
 #learnOperations[hidden],#learnTables[hidden],#practiceOperations[hidden],#practiceTables[hidden]{display:none!important}
 @media(max-width:380px){.number-children{gap:6px}.number-children .tablebtn{min-height:44px;font-size:25px}.operation-branches{gap:8px}}
+/* منوی بازی و آزمون بدون کادر؛ فاصله عملیات تا گزینه‌ها دقیقاً برابر فاصله بین گزینه‌هاست */
+.picker-screen{gap:0!important}.picker-screen>.section-title{margin:8px 0 0}.picker-screen>.picker-operations{display:none!important}.picker-screen>.operation-selector{margin:12px auto 0}.picker-screen>.picker-menu{gap:12px;margin:12px 0 0}
 
-.operation-selector{margin:12px auto 10px;width:100%;max-width:560px;gap:14px}.operation-selector .operation-btn{min-height:clamp(82px,12vh,96px);font-size:clamp(26px,6.5vw,34px);border-radius:19px;box-shadow:0 6px 0 #172b55,0 9px 14px #789d8a44}.operation-selector .operation-btn.selected{box-shadow:0 6px 0 #81204c,0 9px 14px #789d8a44;outline:3px solid #f4b8d4;outline-offset:2px}
+.operation-selector{margin:12px auto 0;width:100%;max-width:560px;gap:14px}.operation-selector .operation-btn{min-height:clamp(82px,12vh,96px);font-size:clamp(26px,6.5vw,34px);border-radius:19px;box-shadow:0 6px 0 #172b55,0 9px 14px #789d8a44}.operation-selector .operation-btn.selected{box-shadow:0 6px 0 #81204c,0 9px 14px #789d8a44;outline:3px solid #f4b8d4;outline-offset:2px}
 .operation-frame{border:3px solid #9876c9;border-radius:20px;padding:11px 10px 13px;margin:10px auto 4px;background:linear-gradient(160deg,#fbfaff,#f0eaff);box-shadow:inset 0 0 0 2px #fff,0 4px 0 #d0c2e9;width:100%;box-sizing:border-box}
 .operation-branches{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .operation-btn{min-height:54px;border:3px solid #fff;border-radius:15px;background:linear-gradient(145deg,#243b73,#4568a8);color:#fff;box-shadow:0 4px 0 #172b55;font-size:clamp(19px,5vw,25px);font-weight:1000}
@@ -481,17 +483,15 @@ body{padding:0}
   </div>
 </section>
 
-<section id="gamesPick" class="screen">
-  <div class="panel">
-    <div class="section-title" style="margin-top:8px" id="gamesModeTitle">یک بازی انتخاب کن</div>
-    <div class="operation-branches picker-operations" id="gamesOperations"></div>
-    <div class="menu" style="gap:12px;margin-top:12px">
-      <button class="mainbtn tf-main" id="btnTFGame">✅ صحیح یا غلط؟</button>
-      <button class="mainbtn dm-main" id="btnMatchGame">✋ بکش و بگذار</button>
-      <button class="mainbtn memory-btn" id="btnMemoryGame">🃏 بازی حافظه</button>
-      <button class="mainbtn target-btn" id="btnTargetGame">🎯 عدد هدف</button>
-      <button class="mainbtn which-btn" id="btnWhichGame">🔍 کدام درست است؟</button>
-    </div>
+<section id="gamesPick" class="screen picker-screen">
+  <div class="section-title" id="gamesModeTitle">یک بازی انتخاب کن</div>
+  <div class="operation-branches picker-operations" id="gamesOperations"></div>
+  <div class="menu picker-menu">
+    <button class="mainbtn tf-main" id="btnTFGame">✅ صحیح یا غلط؟</button>
+    <button class="mainbtn dm-main" id="btnMatchGame">✋ بکش و بگذار</button>
+    <button class="mainbtn memory-btn" id="btnMemoryGame">🃏 بازی حافظه</button>
+    <button class="mainbtn target-btn" id="btnTargetGame">🎯 عدد هدف</button>
+    <button class="mainbtn which-btn" id="btnWhichGame">🔍 کدام درست است؟</button>
   </div>
 </section>
 
@@ -660,17 +660,15 @@ body{padding:0}
   </div>
 </section>
 
-<section id="quizPick" class="screen">
-  <div class="panel">
-    <div class="section-title" style="margin-top:8px" id="quizModeTitle">یک آزمون انتخاب کن</div>
-    <div class="operation-branches picker-operations" id="quizOperations"></div>
-    <div class="menu" style="gap:12px;margin-top:12px">
-      <button class="mainbtn practice" data-level="easy" id="lvEasy">🌱 آسان — ۲۴ سؤال</button>
-      <button class="mainbtn" style="background:linear-gradient(#d9caff,#a98bea);color:#493078;box-shadow:0 7px 0 rgba(0,0,0,.15),0 12px 18px #9cbeb0;" data-level="medium" id="lvMedium">🧠 متوسط — ۳۲ سؤال</button>
-      <button class="mainbtn quiz" data-level="hard" id="lvHard">🔥 سخت — ۴۰ سؤال</button>
-      <button class="mainbtn" style="background:linear-gradient(#ffe47a,#ffbd45);color:#754500;box-shadow:0 7px 0 #d69a32,0 12px 18px #9cbeb0;" data-level="typing" id="lvTyping">⌨️ آزمون کتبی</button>
-      <button class="mainbtn" style="background:linear-gradient(#ffb0a7,#ed5b55);color:#6b1515;box-shadow:0 7px 0 #a83b37,0 12px 18px #9cbeb0;" id="lvDuel">⚔️ مسابقه دو نفره</button>
-    </div>
+<section id="quizPick" class="screen picker-screen">
+  <div class="section-title" id="quizModeTitle">یک آزمون انتخاب کن</div>
+  <div class="operation-branches picker-operations" id="quizOperations"></div>
+  <div class="menu picker-menu">
+    <button class="mainbtn practice" data-level="easy" id="lvEasy">🌱 آسان — ۲۴ سؤال</button>
+    <button class="mainbtn" style="background:linear-gradient(#d9caff,#a98bea);color:#493078;box-shadow:0 7px 0 rgba(0,0,0,.15),0 12px 18px #9cbeb0;" data-level="medium" id="lvMedium">🧠 متوسط — ۳۲ سؤال</button>
+    <button class="mainbtn quiz" data-level="hard" id="lvHard">🔥 سخت — ۴۰ سؤال</button>
+    <button class="mainbtn" style="background:linear-gradient(#ffe47a,#ffbd45);color:#754500;box-shadow:0 7px 0 #d69a32,0 12px 18px #9cbeb0;" data-level="typing" id="lvTyping">⌨️ آزمون کتبی</button>
+    <button class="mainbtn" style="background:linear-gradient(#ffb0a7,#ed5b55);color:#6b1515;box-shadow:0 7px 0 #a83b37,0 12px 18px #9cbeb0;" id="lvDuel">⚔️ مسابقه دو نفره</button>
   </div>
 </section>
 
