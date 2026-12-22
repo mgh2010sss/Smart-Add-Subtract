@@ -447,12 +447,23 @@ body{padding:0}
 .operation-btn.selected{background:linear-gradient(145deg,#b52d70,#e75b9a);color:#fff;box-shadow:0 4px 0 #81204c;outline:2px solid #f4b8d4;outline-offset:2px}
 .active-operation-label{text-align:center;color:#61428d;font-weight:900;font-size:14px;margin:9px auto 7px}
 .number-children{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important;width:100%;margin:0 auto}
-.number-children .tablebtn{aspect-ratio:auto;min-height:clamp(36px,5.6vh,46px);max-height:46px;font-size:clamp(21px,5vw,27px);border-radius:12px;border-width:2px}
+.number-children .tablebtn{aspect-ratio:auto;min-height:clamp(58px,8.5vh,74px);max-height:74px;font-size:clamp(29px,6.8vw,36px);border-radius:13px;border-width:2px}
 .compact-frame{margin-top:8px;padding:10px}.picker-operations .operation-btn{min-height:56px}
 .dice-question{display:flex;align-items:center;justify-content:center;gap:7px;flex-wrap:wrap;margin:8px auto 14px;direction:ltr}
-.dice-question .dice-op{font-size:clamp(26px,7vw,36px);font-weight:1000;color:#fff}
- .dice-face-group{display:flex;gap:4px;align-items:center;justify-content:center}.dice-question .pdie{width:clamp(29px,8vw,42px);height:clamp(29px,8vw,42px);border-radius:8px;background:linear-gradient(#fff,#e7f2ff);border:2px solid #8ab7e5;box-shadow:0 2px 0 #5e91c2}.dice-question .pdie svg{width:100%;height:100%}
-@media(max-height:700px){.number-children .tablebtn{min-height:34px;max-height:39px}.operation-frame{padding:7px}.active-operation-label{margin:5px auto}}
+.dice-question{--dsz:clamp(30px,calc((min(100vw - 60px,510px) - 72px) / 5),60px)}
+.dice-question .dice-op{font-size:clamp(38px,9vw,54px);font-weight:1000;color:#176a50;text-shadow:0 2px 0 #fff,0 0 3px #fff;line-height:1}
+.dice-face-group{display:flex;gap:4px;align-items:center;justify-content:center}.dice-question .pdie{width:var(--dsz);height:var(--dsz);flex:0 0 var(--dsz);border-radius:16%;background:#fff;border:1px solid #eadfcc;box-shadow:0 4px 0 #d3d3d3;padding:7%;box-sizing:border-box}.dice-question .pdie svg{width:100%;height:100%;display:block}
+@media(max-height:700px){.number-children .tablebtn{min-height:58px;max-height:64px}.operation-frame{padding:25px 7px 9px}}
+
+.operation-picker-wrap{position:relative;width:100%;padding-top:27px}
+.operation-picker-wrap>.operation-frame{position:relative;margin:0 auto 4px;padding:27px 10px 13px;border:3px solid #9876c9;border-radius:20px;background:linear-gradient(160deg,#fbfaff,#f0eaff);box-shadow:inset 0 0 0 2px #fff,0 4px 0 #d0c2e9}
+.operation-picker-wrap .operation-tab{position:absolute;top:-27px;width:calc(50% - 14px);height:55px;min-height:55px;border-radius:15px 15px 0 0;border:3px solid #9876c9;border-bottom-color:#fbfaff;box-shadow:none;z-index:3}
+.operation-picker-wrap>.operation-outside{position:absolute;top:0;width:calc(50% - 14px);height:55px;min-height:55px;border:3px solid #fff;border-radius:15px;background:linear-gradient(145deg,#243b73,#4568a8);color:#fff;box-shadow:0 4px 0 #172b55;font-size:clamp(19px,5vw,25px);font-weight:1000;z-index:2}
+.operation-picker-wrap .operation-frame>.operation-branches{display:block;height:0;min-height:0}
+.operation-picker-wrap .operation-frame .number-children{margin-top:0}
+.operation-picker-wrap .compact-frame{padding-top:28px}
+.operation-picker-wrap .compact-frame .menu{margin-top:12px!important}
+
 </style></head><body><div id="startupSplash" aria-hidden="true"></div><main id="app" class="on-home">
 <div class="top">
   <img id="topTeacher" class="top-teacher" alt="شخصیت معلم" hidden>
@@ -1142,15 +1153,37 @@ document.addEventListener('visibilitychange',()=>{
 });
 
 /* ============ آموزش ============ */
+function buildOperationTab(frame,host,operation,onChange){
+  const wrap=frame.parentElement.classList.contains('operation-picker-wrap')?frame.parentElement:(()=>{
+    const w=document.createElement('div');w.className='operation-picker-wrap';
+    frame.parentNode.insertBefore(w,frame);w.appendChild(frame);return w;
+  })();
+  wrap.querySelectorAll(':scope > .operation-outside').forEach(x=>x.remove());
+  host.innerHTML='';
+  const activeLabel=operation==='add'?(lang==='fa'?'جمع':'Addition'):(lang==='fa'?'تفریق':'Subtraction');
+  const otherOperation=operation==='add'?'subtract':'add';
+  const otherLabel=otherOperation==='add'?(lang==='fa'?'جمع':'Addition'):(lang==='fa'?'تفریق':'Subtraction');
+  const active=document.createElement('button');
+  active.className='operation-btn selected operation-tab';
+  active.textContent=activeLabel;active.setAttribute('aria-pressed','true');
+  active.onclick=()=>onChange(operation);
+  active.style.left=operation==='add'?'10px':'calc(50% + 2px)';
+  host.append(active);
+  const outside=document.createElement('button');
+  outside.className='operation-btn operation-outside';
+  outside.textContent=otherLabel;outside.setAttribute('aria-pressed','false');
+  outside.onclick=()=>onChange(otherOperation);
+  outside.style.right=operation==='add'?'10px':'calc(50% + 2px)';
+  outside.style.left=operation==='add'?'calc(50% + 2px)':'10px';
+  wrap.append(outside);
+}
 function renderTables(){
   learningChoosingOperation=true;$('#chooseTitle').textContent=lang==='fa'?'عملیات و عدد را انتخاب کن':'Choose an operation and number';
-  const frame=$('#learnChoiceFrame');frame.innerHTML='';
-  const ops=document.createElement('div');ops.className='operation-branches';
-  [['add',lang==='fa'?'جمع':'Addition'],['subtract',lang==='fa'?'تفریق':'Subtraction']].forEach(([op,label])=>{const b=document.createElement('button');b.className='operation-btn'+(learningOperation===op?' selected':'');b.textContent=label;b.setAttribute('aria-pressed',String(learningOperation===op));b.onclick=()=>{learningOperation=op;renderTables()};ops.append(b)});
-  const label=document.createElement('div');label.className='active-operation-label';label.textContent=lang==='fa'?(learningOperation==='add'?'زیرمجموعه جمع':'زیرمجموعه تفریق'):(learningOperation==='add'?'Addition numbers':'Subtraction numbers');
+  const frame=$('#learnChoiceFrame');
   const nums=document.createElement('div');nums.className='tables number-children';
   for(let i=1;i<=10;i++){const b=document.createElement('button');b.className='tablebtn'+(table===i?' selected':'');b.textContent=countLabel(i);b.onclick=()=>{table=i;step=0;show('lesson');renderLesson()};nums.append(b)}
-  frame.append(ops,label,nums);
+  buildOperationTab(frame,frame,learningOperation,op=>{learningOperation=op;renderTables()});
+  frame.append(nums);
 }
 function layoutFor(n){if(n<=5)return[n];if(n===6)return[3,3];if(n===7)return[4,3];if(n===8)return[4,4];if(n===9)return[5,4];return[5,5]}
 
@@ -1189,7 +1222,7 @@ function renderLesson(){
   const op=isAdd?'+':'−';
   $('#lessonEq').innerHTML=`<span class="n1">${countLabel(first)}</span><span class="mul">${op}</span><span class="n2">${countLabel(second)}</span><span class="eq">=</span><span class="ans">${countLabel(answer)}</span>`;
   const picked=objectChoice(Math.min(10,Math.max(1,first)),Math.min(10,Math.max(1,second)));
-  const g=$('#lessonGroups');g.innerHTML='';
+  const g=$('#lessonGroups');g.innerHTML='';g.style.direction='ltr';
   const addObjectGroup=(count,removed=0)=>{
     const rows=count<=10?layoutFor(count):[10,count-10];
     const box=document.createElement('div');box.className='group';
@@ -1245,20 +1278,17 @@ function shuffle(arr){for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.ra
 /* ============ تمرین ============ */
 function renderPracticeTables(){
   practiceChoosingOperation=true;$('#practiceTitle').textContent=lang==='fa'?'عملیات و عدد را برای تمرین انتخاب کن':'Choose an operation and number to practise';
-  const frame=$('#practiceChoiceFrame');frame.innerHTML='';
-  const ops=document.createElement('div');ops.className='operation-branches';
-  [['add',lang==='fa'?'جمع':'Addition'],['subtract',lang==='fa'?'تفریق':'Subtraction']].forEach(([op,label])=>{const b=document.createElement('button');b.className='operation-btn'+(practiceOperation===op?' selected':'');b.textContent=label;b.setAttribute('aria-pressed',String(practiceOperation===op));b.onclick=()=>{practiceOperation=op;renderPracticeTables()};ops.append(b)});
-  const label=document.createElement('div');label.className='active-operation-label';label.textContent=lang==='fa'?(practiceOperation==='add'?'زیرمجموعه جمع':'زیرمجموعه تفریق'):(practiceOperation==='add'?'Addition numbers':'Subtraction numbers');
+  const frame=$('#practiceChoiceFrame');
   const nums=document.createElement('div');nums.className='tables number-children';
   for(let i=1;i<=10;i++){const b=document.createElement('button');b.className='tablebtn'+(practiceTable===i?' selected':'');b.textContent=countLabel(i);b.onclick=()=>{practiceTable=i;practiceNum=0;practiceCorrect=0;practiceWrong=0;practiceLocked=false;show('practiceRun');nextPracticeQuestion()};nums.append(b)}
-  frame.append(ops,label,nums);
+  buildOperationTab(frame,frame,practiceOperation,op=>{practiceOperation=op;renderPracticeTables()});
+  frame.append(nums);
 }
 function renderOperationNumberPicker(prefix,operation,onChange){
-  const ops=$('#'+prefix+'Operations');if(!ops)return;ops.innerHTML='';
-  [['add',lang==='fa'?'جمع':'Addition'],['subtract',lang==='fa'?'تفریق':'Subtraction']].forEach(([op,label])=>{const b=document.createElement('button');b.className='operation-btn'+(operation===op?' selected':'');b.textContent=label;b.setAttribute('aria-pressed',String(operation===op));b.onclick=()=>onChange(op);ops.append(b)});
+  const ops=$('#'+prefix+'Operations');if(!ops)return;
+  const frame=ops.closest('.compact-frame');if(!frame)return;
+  buildOperationTab(frame,ops,operation,onChange);
 }
-function renderGamePicker(){renderOperationNumberPicker('games',gameOperation,op=>{gameOperation=op;renderGamePicker()})}
-function renderQuizPicker(){renderOperationNumberPicker('quiz',quizOperation,op=>{quizOperation=op;renderQuizPicker()})}
 function arithmeticQuestion(base,step,operation){return operation==='subtract'?{a:base+step,b:base,answer:step,op:'−'}:{a:base,b:step,answer:base+step,op:'+'}}
 function practiceQuestionHTML(a,b){
   const first=practiceOperation==='add'?a:a+b;
@@ -2063,8 +2093,8 @@ function setLang(v){
   lang=v;
   document.documentElement.lang=v;
   document.documentElement.dir=v==='en'?'ltr':'rtl';
-  document.title=v==='fa'?'جدول ضرب هوشمند':v==='ar'?'جدول الضرب الذكي':'Smart Multiplication Table';
-  $('#brand').textContent=v==='fa'?'جدول ضرب هوشمند':v==='ar'?'جدول الضرب الذكي':'Smart Multiplication Table';
+  document.title=v==='fa'?'جمع و تفریق هوشمند':'Smart Addition and Subtraction';
+  $('#brand').textContent=v==='fa'?'جمع و تفریق هوشمند':'Smart Addition and Subtraction';
   $('#brand').classList.toggle('en',v==='en');
   $('#back').textContent=v==='fa'?'بازگشت':v==='ar'?'رجوع':'Back';
   $('#btnLearn').textContent=v==='fa'?'📚 آموزش':v==='ar'?'📚 تعلّم':'📚 Learn';
@@ -2076,7 +2106,7 @@ function setLang(v){
   $('#btnSettings').setAttribute('aria-label',v==='fa'?'تنظیمات':v==='ar'?'الإعدادات':'Settings');
   $('#btnSupport').textContent=v==='fa'?'❤️ حمایت از ما':'❤️ Support Us';
   $('#supportTitle').textContent=v==='fa'?'❤️ حمایت از ما':'❤️ Support Us';
-  $('#supportIntro').textContent=v==='fa'?'جدول ضرب هوشمند رایگان و بدون تبلیغات است. اگر این برنامه برایتان مفید بوده و به یادگیری بهتر کمک کرده و دوست دارید در ادامهٔ توسعه این برنامه و یا ساخت برنامه‌های بیشتر با ما سهیم باشید، می‌توانید به‌صورت کاملاً اختیاری از ما حمایت کنید. استفاده از برنامه همیشه رایگان می‌ماند.':v==='ar'?'تطبيق جدول الضرب الذكي مجاني وبدون إعلانات. إذا ساعدك التطبيق على التعلّم وترغب في المساهمة في تطويره، يمكنك دعمنا بشكل اختياري تماماً. سيظل استخدام التطبيق مجانياً دائماً.':'Smart Multiplication Table is free and ad-free. If it has helped with learning, you may optionally support its continued development. The app will always remain free to use.';
+  $('#supportIntro').textContent=v==='fa'?'جمع و تفریق هوشمند رایگان و بدون تبلیغات است. اگر این برنامه برایتان مفید بوده و به یادگیری بهتر کمک کرده و دوست دارید در ادامهٔ توسعه این برنامه و یا ساخت برنامه‌های بیشتر با ما سهیم باشید، می‌توانید به‌صورت کاملاً اختیاری از ما حمایت کنید. استفاده از برنامه همیشه رایگان می‌ماند.':v==='ar'?'تطبيق جدول الضرب الذكي مجاني وبدون إعلانات. إذا ساعدك التطبيق على التعلّم وترغب في المساهمة في تطويره، يمكنك دعمنا بشكل اختياري تماماً. سيظل استخدام التطبيق مجانياً دائماً.':'Smart Addition and Subtraction is free and ad-free. If it has helped with learning, you may optionally support its continued development. The app will always remain free to use.';
   $('#support100').textContent=v==='fa'?'۱۰۰ هزار تومان':'100,000 toman';
   $('#support200').textContent=v==='fa'?'۲۰۰ هزار تومان':'200,000 toman';
   $('#support300').textContent=v==='fa'?'۳۰۰ هزار تومان':'300,000 toman';
@@ -2203,46 +2233,29 @@ const SET_TXT={
     sound:'صدای برنامه',on:'روشن',off:'خاموش',
     rate:'به ما امتیاز بدهید',share:'معرفی به دوستان',contact:'ارتباط با ما',
     aboutSum:'دربارهٔ ما',helpSum:'راهنما',privacySum:'حریم خصوصی',
-    about:"با سلام و احترام؛\n\nخوشحالیم که با اپلیکیشن «جدول ضرب هوشمند»، قدمی هرچند کوچک اما مؤثر در مسیر آموزش شیرین‌تر و آسان‌تر ریاضیات به کودکان برداشته‌ایم.\nما باور داریم یادگیری جدول ضرب نباید صرفاً به حفظ کردن اعداد و تکرار پاسخ‌ها محدود شود. کودک زمانی بهتر یاد می‌گیرد که بتواند مفاهیم را ببیند، درک کند، تجربه کند و با علاقه به سراغ حل مسئله برود. به همین دلیل، «جدول ضرب هوشمند» با رویکردی متفاوت طراحی شده است تا یادگیری را از یک تکلیف تکراری به تجربه‌ای جذاب، پویا و لذت‌بخش تبدیل کند.\nچرا جدول ضرب هوشمند؟ یادگیری جدول ضرب یکی از پایه‌های مهم در آموزش ریاضیات است و تسلط بر آن می‌تواند مسیر یادگیری مفاهیم بعدی را برای دانش‌آموز هموارتر کند. با این حال، حفظ کردن جدول ضرب برای بسیاری از کودکان ممکن است دشوار و خسته‌کننده باشد.\nما در طراحی این برنامه تلاش کرده‌ایم با بهره‌گیری از روش‌های متنوع آموزشی، تمرینی و بازی‌محور، این مسیر را ساده‌تر کنیم؛ به‌گونه‌ای که کودک علاوه بر به‌خاطر سپردن پاسخ‌ها، ارتباط میان اعداد و مفهوم ضرب را نیز بهتر درک کند.\nساختار و امکانات اپلیکیشن؛ «جدول ضرب هوشمند» مجموعه‌ای از ابزارهای آموزشی و تمرینی را در اختیار دانش‌آموزان قرار می‌دهد تا هر کودک متناسب با نیاز و سرعت یادگیری خود پیشرفت کند.\nهدف ما؛ هدف ما تنها آموزش پاسخ‌های جدول ضرب نیست؛ بلکه می‌خواهیم به کودکان کمک کنیم تا با درک بهتر مفاهیم، تمرین هدفمند و تجربه موفقیت‌های کوچک، اعتمادبه‌نفس بیشتری در یادگیری ریاضیات پیدا کنند. ما معتقدیم هر کودک روش و سرعت یادگیری مخصوص به خود را دارد. بنابراین تلاش کرده‌ایم در «جدول ضرب هوشمند»، فرصت یادگیری، تمرین و تکرار در فضایی بدون فشار و همراه با تشویق فراهم شود.\nسخن پایانی؛ امیدواریم «جدول ضرب هوشمند» بتواند همراهی مفید برای دانش‌آموزان، والدین و آموزگاران باشد و سهمی در آسان‌تر شدن مسیر آموزش و یادگیری داشته باشد.\nاز شما دعوت می‌کنیم دیدگاه‌های خود را با ما در میان بگذارید. نظرات شما به ما کمک می‌کند تا در مسیر بهبود و توسعه این برنامه، گام‌های مؤثرتری برداریم.\nبا احترام، تیم توسعه اپلیکیشن جدول ضرب هوشمند",
-     help:"دانش‌آموز عزیز، اگر می‌خواهی جدول ضرب را خوب یاد بگیری، بهتر است مراحل زیر را به ترتیب انجام بدهی.\n\nاول آموزش: ابتدا جدول‌های ضرب را با دقت مشاهده کن و روش یادگیری آن‌ها را خوب به خاطر بسپار.\n\nدوم تمرین: سپس تمرین‌ها را کامل انجام بده تا آموخته‌هایت را مرور و تقویت کنی.\n\nسوم بازی و آزمون: در پایان، با انجام بازی‌ها و آزمون‌ها، میزان یادگیری و تسلط خودت را بسنج و تلاش کن اشتباهاتت را برطرف کنی.",
-     privacy:'برنامه حساب کاربری ندارد و اطلاعات شخصی تو را نمی‌گیرد. فقط زبان، شخصیت دانش‌آموز و روشن یا خاموش بودن صدا روی همین دستگاه ذخیره می‌شود.',
-    version:'نسخهٔ ',
-    rateNo:'امتیازدهی بعد از انتشار برنامه در بازار یا مایکت فعال می‌شود.',
+    about:"با سلام و احترام؛\n\n«جمع و تفریق هوشمند» با هدف آموزش ساده‌تر و تصویری مفاهیم جمع و تفریق به کودکان طراحی شده است. در این برنامه دانش‌آموز می‌تواند با مشاهدهٔ دسته‌های تصویری، تمرین و بازی، ارتباط میان عددها و عملیات ریاضی را بهتر درک کند.\n\nساختار برنامه؛ بخش آموزش، مفهوم جمع و تفریق را با نمایش تصویری توضیح می‌دهد. در بخش تمرین، دانش‌آموز آموخته‌های خود را با سؤال‌های مرحله‌ای مرور می‌کند. بازی‌ها و آزمون‌ها نیز فرصت سنجش و تقویت مهارت محاسبه را فراهم می‌کنند.\n\nهدف ما؛ کمک به یادگیری مفهومی، افزایش اعتمادبه‌نفس و فراهم کردن تجربه‌ای جذاب و بدون فشار برای دانش‌آموزان است. امیدواریم این برنامه همراهی مفید برای کودکان، والدین و آموزگاران باشد.\n\nاز دیدگاه‌ها و پیشنهادهای شما برای بهتر شدن برنامه استقبال می‌کنیم.\n\nبا احترام، تیم توسعه جمع و تفریق هوشمند",
+    help:"دانش‌آموز عزیز، برای یادگیری بهتر این مراحل را به ترتیب انجام بده:\n\nاول آموزش: یکی از دو عملیات جمع یا تفریق را انتخاب کن و مثال‌های تصویری را ببین.\n\nدوم تمرین: همان عملیات را انتخاب کن و به سؤال‌ها پاسخ بده تا آموخته‌هایت تقویت شود.\n\nسوم بازی و آزمون: با انتخاب بازی‌ها و آزمون‌ها، مهارت محاسبه و میزان یادگیری خودت را بسنج. اگر اشتباه کردی، دوباره تلاش کن؛ تمرین به یادگیری بهتر کمک می‌کند.",
+    privacy:'برنامه حساب کاربری ندارد و اطلاعات شخصی تو را نمی‌گیرد. فقط زبان، شخصیت دانش‌آموز و روشن یا خاموش بودن صدا روی همین دستگاه ذخیره می‌شود.',
+    version:'نسخهٔ ',rateNo:'امتیازدهی پس از انتشار برنامه در بازار یا مایکت فعال می‌شود.',
     contactNo:'راه ارتباطی هنوز ثبت نشده است.',
-    shareText:'با «جدول ضرب هوشمند» جدول ضرب را با تصویر و بازی یاد بگیر! 🎓',
-    shareCopied:'متن معرفی کپی شد؛ برای دوستانت بفرست.',
-    shareFail:'اشتراک‌گذاری در این مرورگر ممکن نیست.',
-    soundOnMsg:'صدا روشن شد.',soundOffMsg:'صدا خاموش شد.',
+    shareText:'با «جمع و تفریق هوشمند»، جمع و تفریق را با تصویر، تمرین و بازی یاد بگیر! 🎓',
+    shareCopied:'متن معرفی کپی شد؛ برای دوستانت بفرست.',shareFail:'اشتراک‌گذاری در این مرورگر ممکن نیست.',
+    soundOnMsg:'صدا روشن شد.',soundOffMsg:'صدا خاموش شد.'
   },
   en:{
-    sound:'App sound',on:'On',off:'Off',
-    rate:'Rate us',share:'Share with friends',contact:'Contact us',
-    rateNudge:'Enjoying the app? We’d be happy if you rated it.',rateNudgeBtn:'Rate app',
+    sound:'App sound',on:'On',off:'Off',rate:'Rate us',share:'Share with friends',contact:'Contact us',
     aboutSum:'About us',helpSum:'Help',privacySum:'Privacy',
-    about:"Hello and welcome,\n\nSmart support on the learning journey\n\nWe are delighted to present “Smart Multiplication Table”, an app designed to make learning mathematics easier, more engaging and more enjoyable for children.\n\nWe believe learning multiplication should be more than memorizing numbers and repeating answers. Children learn better when they can see, understand and experience concepts, and approach problem-solving with interest. That is why Smart Multiplication Table turns repetitive practice into a more engaging and interactive learning experience.\n\nWhy Smart Multiplication Table?\n\nMultiplication is an important foundation for learning mathematics. Becoming confident with multiplication tables can make later mathematical concepts easier to understand. However, memorizing the tables can be difficult and tiring for many children.\n\nWe have designed this app around varied teaching, practice and game-based activities. Our aim is to help children remember the answers while also understanding the relationship between numbers and the concept of multiplication.\n\nApp structure and features\n\nSmart Multiplication Table offers a collection of learning and practice tools, allowing each student to progress at their own pace. Key features include:\n\n◈ Visual and conceptual learning: Multiplication is shown through groups of objects and varied pictures, helping children understand multiplication and its connection to repeated addition.\n\n◈ Practice: Activities similar to the learning section, with grouping and visual displays, help reinforce knowledge and build confidence.\n\n◈ Learning through games: Educational games and challenges make practice more motivating and enjoyable.\n\n◈ Quizzes and assessment: Different question formats, including multiple-choice and written answers, help assess learning.\n\n◈ Different difficulty levels: Easy, medium and hard levels allow practice and quizzes to match each student's readiness.\n\n◈ Audio guidance and feedback: Spoken guidance and encouraging feedback help support children as they learn.\n\n◈ A simple, child-friendly environment: A colorful, clear interface is designed to provide children with a comfortable and pleasant experience.\n\nOur goal\n\nOur goal is not simply to teach the answers to multiplication tables. We want to help children understand concepts, practice purposefully and gain confidence through small learning successes.\n\nWe believe every child has their own learning style and pace. Smart Multiplication Table therefore aims to provide opportunities to learn, practice and repeat in a supportive environment without pressure.\n\nIn closing\n\nWe hope Smart Multiplication Table will be a useful companion for students, parents and teachers, and will help make the learning journey easier.\n\nWe welcome your feedback, suggestions and constructive criticism. Your comments help us improve and develop the app.\n\nWith respect,\nThe Smart Multiplication Table design and development team",
-    help:"Dear student, if you want to learn the multiplication tables well, it is best to follow these steps in order:\n\nLearn: First, study the multiplication tables carefully and remember how they work.\n\nPractice: Then complete the exercises to review and strengthen what you have learned.\n\nGames and quizzes: Finally, use the games and quizzes to check your learning and see how well you know the tables. Try to correct any mistakes you make.",
-    privacy:'The app has no accounts and does not collect personal information. Only your language, teacher and sound on/off choice are saved on this device. This is a short summary; an official privacy policy is also needed before publishing in app stores.',
-    version:'Version ',
-    rateNo:'Rating will be available after the app is published in an app store.',
-    contactNo:'No contact link has been set yet.',
-    shareText:'Learn the times tables with pictures and games in "Smart Multiplication Table"! 🎓',
-    shareCopied:'Share text copied; send it to your friends.',
-    shareFail:'Sharing is not available in this browser.',
-    soundOnMsg:'Sound is on.',soundOffMsg:'Sound is off.',
+    about:"Smart Addition and Subtraction is designed to help children understand addition and subtraction through visual examples, practice and games. Students can explore groups of objects, see how numbers relate, and build confidence step by step.\n\nThe Learning section introduces both operations with pictures. Practice provides step-by-step questions, while Games and Quizzes help students review and check their arithmetic skills.\n\nOur goal is to make learning clear, engaging and encouraging for children, families and teachers. We welcome your feedback and suggestions.",
+    help:"Dear student, follow these steps to learn:\n\nLearn: Choose addition or subtraction and explore the visual examples.\n\nPractice: Select the same operation and answer the questions to strengthen what you have learned.\n\nGames and quizzes: Try the activities to check your arithmetic skills. If you make a mistake, try again—practice helps you improve.",
+    privacy:'The app does not require an account or collect personal information. Only the language, student character and sound on/off choice are saved on this device.',
+    version:'Version ',rateNo:'Rating will be available after the app is published in an app store.',
+    contactNo:'No contact method has been added yet.',
+    shareText:'Learn addition and subtraction with pictures, practice and games in “Smart Addition and Subtraction”! 🎓',
+    shareCopied:'Share text copied; send it to your friends.',shareFail:'Sharing is not available in this browser.',
+    soundOnMsg:'Sound is on.',soundOffMsg:'Sound is off.'
   }
-  ,ar:{
-    sound:'صوت التطبيق',on:'تشغيل',off:'إيقاف',
-    rate:'قيّم التطبيق',share:'شارك مع الأصدقاء',contact:'اتصل بنا / أرسل اقتراحاً',
-    aboutSum:'من نحن',helpSum:'❓ المساعدة',privacySum:'الخصوصية',
-    about:'«جدول الضرب الذكي» يساعد الأطفال على تعلّم جداول الضرب من ١ إلى ١٠ بالصور والتدريب والألعاب والاختبارات. التطبيق خالٍ من الإعلانات.',
-    help:'عزيزي الطالب، ابدأ بقسم التعلّم، ثم أكمل التدريب، وبعد ذلك جرّب الألعاب والاختبارات. لا تقلق من الإجابات الخاطئة؛ فالأخطاء جزء من التعلّم. التدريب القليل كل يوم يساعدك على إتقان جداول الضرب.',
-    privacy:'لا يحتاج التطبيق إلى حساب ولا يجمع معلومات شخصية. يتم حفظ اللغة وشخصية المعلّم وإعداد الصوت على هذا الجهاز فقط. عند استخدام الميكروفون قد تتم معالجة الصوت بواسطة خدمة التعرّف على الكلام في المتصفح أو الجهاز.',
-    version:'الإصدار ',rateNo:'سيتم تفعيل التقييم بعد نشر التطبيق في المتجر.',contactNo:'لم يتم إضافة وسيلة اتصال بعد.',
-    shareText:'تعلّم جداول الضرب بالصور والألعاب مع «جدول الضرب الذكي»! 🎓',shareCopied:'تم نسخ نص المشاركة.',shareFail:'المشاركة غير متاحة في هذا المتصفح.',
-    soundOnMsg:'تم تشغيل الصوت.',soundOffMsg:'تم إيقاف الصوت.',
-  }
-
 };
+
 let toastTimer=null;
 function toast(msg){
   const el=$('#setToast');if(!el)return;
