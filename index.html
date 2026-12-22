@@ -1525,7 +1525,7 @@ function diceFaceHTML(n){
 
 /* ============ عدد هدف ============ */
 function buildTargetQueue(){
-  const candidates=gameOperation==='add'?[6,7]:[3,4,5];
+  const candidates=gameOperation==='add'?[6,7,8,9,10]:[1,2,3,4,5];
   const queue=[];
   while(queue.length<TARGET_ROUNDS){
     const available=candidates.filter(value=>value!==queue[queue.length-1]);
