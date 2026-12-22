@@ -1418,7 +1418,7 @@ function renderPracticeTables(){
   const frame=$('#practiceChoiceFrame');frame.innerHTML='';
   buildOperationTab(frame,frame,practiceOperation,op=>{practiceOperation=op;renderPracticeTables()});
   const levels=document.createElement('div');levels.className='menu picker-menu level-picker';
-  curriculumSets(practiceOperation).forEach((set,index)=>{
+  curriculumSets(practiceOperation).filter(set=>!(practiceOperation==='subtract'&&set.id==='sub-level-4')).forEach((set,index)=>{
     const btn=document.createElement('button');btn.className='mainbtn practice level-button';
     btn.textContent=lang==='fa'?'سطح '+countLabel(index+1):'Level '+(index+1);
     btn.onclick=()=>startPracticeSet(set);levels.append(btn);
