@@ -1344,7 +1344,7 @@ function renderLesson(){
   else{addObjectGroup(a,b)}
   applyLessonLayout();
   $('#lessonHint').textContent=isAdd
-    ?(lang==='fa'?`${countLabel(a)} تا با ${countLabel(b)} تا می‌شود ${countLabel(answer)} تا.`:`${a} plus ${b} equals ${answer}.`)
+    ?(lang==='fa'?(c!==undefined?`${countLabel(a)} تا با ${countLabel(b)} تا و ${countLabel(c)} تا می‌شود ${countLabel(answer)} تا.`:`${countLabel(a)} تا با ${countLabel(b)} تا می‌شود ${countLabel(answer)} تا.`):(c!==undefined?`${a} plus ${b} plus ${c} equals ${answer}.`:`${a} plus ${b} equals ${answer}.`))
     :(lang==='fa'?`از ${countLabel(a)} تا، ${countLabel(b)} تا کم کنیم، ${countLabel(answer)} تا باقی می‌ماند.`:`Take away ${b} from ${a}; ${answer} remain.`);
   speak($('#lessonHint').textContent);
 }
