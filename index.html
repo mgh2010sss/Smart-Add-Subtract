@@ -1407,7 +1407,8 @@ function nextTargetRound(){
     if(gameOperation==='add'){a=1+Math.floor(Math.random()*10);b=1+Math.floor(Math.random()*10);if(a>b)[a,b]=[b,a];}
     else{b=1+Math.floor(Math.random()*10);a=b+1+Math.floor(Math.random()*10);}
     const key=a+':'+b;
-    if(used.has(key))continue;
+    const value=gameOperation==='add'?a+b:a-b;
+    if(used.has(key)||value===target)continue;
     used.add(key);cards.push({pair:[a,b],correct:false});
   }
   shuffle(cards);updateTargetMeter();
