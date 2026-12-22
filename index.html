@@ -1456,7 +1456,7 @@ function nextPracticeQuestion(){
   if(practiceNum>=practiceQuestionList.length){
     $('#practiceDoneText').textContent=lang==='fa'?`${countLabel(practiceQuestionList.length)} سؤال؛ ${countLabel(practiceCorrect)} پاسخ درست و ${countLabel(practiceWrong)} پاسخ نادرست.`:`${practiceQuestionList.length} questions: ${practiceCorrect} correct and ${practiceWrong} incorrect.`;
     $('#practiceReviewBtn').style.display=(!practiceReviewMode&&practiceWrongQuestions.length)?'flex':'none';
-    show('practiceDone');showOutcomeEffect(practiceWrong<=4,'practice');return
+    show('practiceDone');showOutcomeEffect(practiceWrong<=Math.floor(practiceQuestionList.length*.4),'practice');return
   }
   practiceLocked=false;practiceNum++;
   renderPracticeCurrentQuestion();
@@ -2356,6 +2356,7 @@ function setLang(v){
   $('#numberLineToggle').textContent=v==='fa'?(numberLineVisible?'پنهان کردن محور اعداد':'📍 نمایش روی محور اعداد'):(numberLineVisible?'Hide number line':'📍 Show number line');
   $('#lvMissing').textContent=v==='fa'?'🔎 پیدا کردن عدد گمشده':'🔎 Find the missing number';
   $('#missingDoneTitle').textContent=v==='fa'?'پایان بازی عدد گمشده':'Missing number finished';
+  $('#missingDoneText').textContent=v==='fa'?'عددهای گمشده را پیدا کردی؛ آفرین!':'You found the missing numbers. Well done!';
   $('#missingAgain').textContent=v==='fa'?'🔁 دوباره بازی کن':'🔁 Play again';
   $('#missingBack').textContent=v==='fa'?'بازگشت به آزمون‌ها':'Back to quizzes';
   $('#practiceAgain').textContent=v==='fa'?'انتخاب جدول دیگر':v==='ar'?'اختر جدولاً آخر':'Choose another table';
