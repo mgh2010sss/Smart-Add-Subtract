@@ -1222,36 +1222,39 @@ function curriculumSets(operation){
   const sets=[];
   const addSet=(id,questions)=>sets.push({id,questions});
   if(operation==='add'){
-    const level1=[],level2=[];
-    for(let a=1;a<=9;a++)for(let b=a;b<=9;b++){
-      if(a+b<=10){
-        const q={a,b,answer:a+b,op:'+'};
-        if(a<=5&&b<=5)level1.push(q);else level2.push(q);
-      }
+    // سطح ۱: ادغام سطح‌های قبلی ۱ و ۲؛ بدون هیچ مثالی که یکی از عددها ۱ باشد.
+    const basic=[];
+    for(let a=2;a<=9;a++)for(let b=a;b<=9;b++){
+      if(a+b<=10)basic.push({a,b,answer:a+b,op:'+'});
     }
-    addSet('add-level-1',level1);addSet('add-level-2',level2);
-    const level3=[],level4=[];
-    for(let a=1;a<=9;a++)for(let b=a;b<=9;b++){
-      const sum=a+b;
-      if(sum>=11&&sum<=14)level3.push({a,b,answer:sum,op:'+'});
-      else if(sum>=15&&sum<=18)level4.push({a,b,answer:sum,op:'+'});
-    }
-    addSet('add-level-3',level3);addSet('add-level-4',level4);
+    addSet('add-level-1',basic);
+
+    // سطح ۲: دوازده مثال متنوع از جمع‌های دو عدد یک‌رقمی با حاصل ۱۱ تا ۱۸.
+    const twoDigitSums=[
+      [2,9],[3,8],[4,7],[5,6],
+      [3,9],[4,8],[5,7],[6,6],
+      [4,9],[5,8],[6,7],[9,9]
+    ].map(([a,b])=>({a,b,answer:a+b,op:'+'}));
+    addSet('add-level-2',twoDigitSums);
+
+    // سطح ۳: همان محتوای سطح قبلی ۵، بدون تغییر.
     const tenPlus=[];for(let b=1;b<=9;b++)tenPlus.push({a:10,b,answer:10+b,op:'+'});
-    addSet('add-level-5',tenPlus);
-    const tens1=[],tens2=[];
-    for(let a=10;a<=90;a+=10)for(let b=a;b<=90;b+=10){
-      const q={a,b,answer:a+b,op:'+'};
-      if(a<=50&&b<=50)tens1.push(q);
-      else if(q.answer<=100)tens2.push(q);
+    addSet('add-level-3',tenPlus);
+
+    // سطح ۴: ادغام سطح‌های قبلی ۶ و ۷؛ مثال‌های دارای عدد ۱۰ حذف شده‌اند.
+    const tens=[];
+    for(let a=20;a<=90;a+=10)for(let b=a;b<=90;b+=10){
+      if(a+b<=100)tens.push({a,b,answer:a+b,op:'+'});
     }
-    addSet('add-level-6',tens1);addSet('add-level-7',tens2);
+    addSet('add-level-4',tens);
+
+    // سطح ۵: جمع سه عدد یک‌رقمی؛ دقیقاً ۱۲ مثال و حاصل حداکثر ۱۷.
     const threeDigitSums=[
-      [1,2,3],[2,4,5],[3,5,7],[1,6,8],[4,4,6],
-      [2,7,9],[3,6,8],[5,5,5],[1,8,9],[4,7,8],
-      [2,6,7],[3,4,9],[5,6,7],[6,8,9],[7,7,8]
+      [1,2,3],[2,3,4],[1,5,6],[2,4,5],
+      [3,4,5],[2,6,7],[4,5,6],[1,7,8],
+      [3,6,8],[4,6,7],[5,5,6],[6,5,6]
     ].map(([a,b,c])=>({a,b,c,answer:a+b+c,op:'+'}));
-    addSet('add-level-8',threeDigitSums);
+    addSet('add-level-5',threeDigitSums);
   }else{
     const level1=[],level2=[];
     for(let a=1;a<=10;a++)for(let b=1;b<a;b++){
@@ -1281,7 +1284,7 @@ function renderTables(){
   const frame=$('#learnChoiceFrame');frame.innerHTML='';
   buildOperationTab(frame,frame,learningOperation,op=>{learningOperation=op;renderTables()});
   const levels=document.createElement('div');levels.className='menu picker-menu level-picker';
-  curriculumSets(learningOperation).filter(set=>set.id!=='add-level-8').forEach((set,index)=>{
+  curriculumSets(learningOperation).forEach((set,index)=>{
     const btn=document.createElement('button');btn.className='mainbtn practice level-button';
     btn.textContent=lang==='fa'?'سطح '+countLabel(index+1):'Level '+(index+1);
     btn.onclick=()=>startLessonSet(set);levels.append(btn);
@@ -1383,7 +1386,7 @@ function shuffle(arr){for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.ra
 
 /* ============ تمرین ============ */
 function startPracticeSet(set){
-  practiceQuestionList=shuffle(set.questions.slice()).slice(0,set.id==='add-level-8'?15:10);
+  practiceQuestionList=shuffle(set.questions.slice()).slice(0,set.id==='add-level-5'?12:10);
   practiceWrongQuestions=[];practiceReviewMode=false;
   practiceTable=1;practiceNum=0;practiceCorrect=0;practiceWrong=0;practiceLocked=false;
   practiceChoosingOperation=false;show('practiceRun');nextPracticeQuestion();
@@ -1400,7 +1403,7 @@ function renderPracticeTables(){
   const frame=$('#practiceChoiceFrame');frame.innerHTML='';
   buildOperationTab(frame,frame,practiceOperation,op=>{practiceOperation=op;renderPracticeTables()});
   const levels=document.createElement('div');levels.className='menu picker-menu level-picker';
-  curriculumSets(practiceOperation).filter(set=>set.id!=='add-level-7'&&!(practiceOperation==='subtract'&&set.id==='sub-level-4')).forEach((set,index)=>{
+  curriculumSets(practiceOperation).forEach((set,index)=>{
     const btn=document.createElement('button');btn.className='mainbtn practice level-button';
     btn.textContent=lang==='fa'?'سطح '+countLabel(index+1):'Level '+(index+1);
     btn.onclick=()=>startPracticeSet(set);levels.append(btn);
