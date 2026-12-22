@@ -96,6 +96,15 @@
 .qr-item .qg{color:#7de0ff}.qr-item .op{color:#fff}.qr-item .qb{color:#ff8ca8}.qr-item .eq{color:#fff}.qr-item .ans{color:#ffe45c}
 
 .groups{display:flex;gap:8px;justify-content:center;align-items:stretch;flex-wrap:wrap}
+.numberline-toggle{display:block;width:min(100%,360px);min-height:44px;margin:12px auto 0;padding:8px 14px;border:2px solid #fff;border-radius:14px;background:linear-gradient(#bceaff,#65c8f2);color:#064b70;font-size:clamp(15px,3.8vw,18px);font-weight:900;box-shadow:0 4px 0 #369bc8}
+.numberline-panel{margin:10px auto 0;width:100%;max-width:560px;padding:10px 8px;border:2px solid #d5f3ff;border-radius:14px;background:#ffffffed;color:#173c35;text-align:center}
+.numberline-panel[hidden]{display:none}
+.numberline-caption{font-size:clamp(14px,3.6vw,17px);font-weight:900;margin-bottom:3px}
+.numberline-panel svg{display:block;width:100%;height:auto;max-height:112px;overflow:visible}
+.numberline-panel svg text{font-family:Tahoma,Arial,sans-serif}
+.missing-equation{display:flex;justify-content:center;align-items:center;gap:12px;direction:ltr;flex-wrap:wrap;font-size:clamp(48px,13vw,78px);font-weight:1000;color:#176a50}
+.missing-equation .missing-slot{color:#d97706;border-bottom:5px solid #d97706;min-width:42px;text-align:center}
+
 .group{border:3px solid #c8ef65;border-radius:13px;padding:6px;display:grid;align-content:center;justify-content:center;gap:2px;min-width:0;background:#ffffff0b}
 .obj{width:clamp(34px,7vw,56px);height:clamp(34px,7vw,56px);display:grid;place-items:center;line-height:1;font-size:clamp(24px,5vw,40px);filter:drop-shadow(0 2px 1px rgba(0,27,22,.35));user-select:none;max-width:100%;overflow:hidden}
 .obj[data-emoji="🍋"] { filter: drop-shadow(0 2px 1px rgba(0,27,22,.35)); }
@@ -524,6 +533,8 @@ body{padding:0}
     <div class="equation" id="lessonEq"></div>
     <div class="groups" id="lessonGroups"></div>
     <div class="audiohint" id="lessonHint">به تصویرها نگاه کن و با هم بشماریم.</div>
+    <button type="button" class="numberline-toggle" id="numberLineToggle">📍 نمایش روی محور اعداد</button>
+    <div class="numberline-panel" id="numberLinePanel" hidden></div>
   </div>
   <div class="controls">
     <button class="arrow prev-btn" id="prev" aria-label="مثال قبلی">‹</button>
@@ -560,6 +571,7 @@ body{padding:0}
   <div class="panel center">
     <div class="section-title" id="practiceDoneTitle">تمرین تمام شد 🌟</div>
     <p id="practiceDoneText">۱۰ سؤال از جدول انتخابی را پاسخ دادی.</p>
+    <button class="mainbtn" id="practiceReviewBtn" style="display:none;background:linear-gradient(#ffb0a7,#ed5b55);color:#6b1515;margin-top:12px;">مرور اشتباهات</button>
     <button class="mainbtn practice" id="practiceAgain">انتخاب جدول دیگر</button>
   </div>
 </section>
@@ -686,6 +698,26 @@ body{padding:0}
     <button class="mainbtn quiz" data-level="hard" id="lvHard">🔥 سخت — ۴۰ سؤال</button>
     <button class="mainbtn" style="background:linear-gradient(#ffe47a,#ffbd45);color:#754500;box-shadow:0 7px 0 #d69a32,0 12px 18px #9cbeb0;" data-level="typing" id="lvTyping">⌨️ آزمون کتبی</button>
     <button class="mainbtn" style="background:linear-gradient(#ffb0a7,#ed5b55);color:#6b1515;box-shadow:0 7px 0 #a83b37,0 12px 18px #9cbeb0;" id="lvDuel">⚔️ مسابقه دو نفره</button>
+    <button class="mainbtn" style="background:linear-gradient(#bceaff,#65c8f2);color:#075275;box-shadow:0 7px 0 #369bc8,0 12px 18px #9cbeb0;" id="lvMissing">🔎 پیدا کردن عدد گمشده</button>
+  </div>
+</section>
+
+<section id="missingNumber" class="screen">
+  <div class="panel">
+    <div class="meter" id="missingMeter">سؤال ۱ از ۱۰</div>
+    <div class="question missing-equation" id="missingEquation"></div>
+    <div class="answers" id="missingAnswers"></div>
+    <div class="feedback" id="missingFeedback" aria-live="polite"></div>
+  </div>
+</section>
+
+<section id="missingDone" class="screen">
+  <div class="panel center">
+    <div class="section-title" id="missingDoneTitle">پایان بازی عدد گمشده</div>
+    <div class="score" id="missingDoneScore">۰ / ۱۰</div>
+    <p id="missingDoneText">آفرین! تلاش خوبی بود.</p>
+    <button class="mainbtn practice" id="missingAgain">🔁 دوباره بازی کن</button>
+    <button class="mainbtn quiz" id="missingBack" style="margin-top:12px">بازگشت به آزمون‌ها</button>
   </div>
 </section>
 
@@ -811,6 +843,10 @@ let learningOperation='add', practiceOperation='add';
 let learningChoosingOperation=true, practiceChoosingOperation=true;
 let gameOperation='add', gameNumber=2, quizOperation='add', quizNumber=2;
 let practiceTable=2, practiceNum=0, practiceLocked=false, practiceCorrect=0, practiceWrong=0;
+let practiceWrongQuestions=[],practiceReviewMode=false;
+let numberLineVisible=false;
+let missingRound=0,missingScore=0,missingLocked=false,missingQuestion=null;
+const MISSING_ROUNDS=10;
 let lessonQuestions=[], practiceQuestionList=[], lessonCategoryName='';
 let quizLevel='easy', quizList=[], quizIndex=0, quizScore=0, quizLocked=false;
 let quizMode='choices';
@@ -1069,6 +1105,7 @@ function announceMultiplicationQuestion(){return false}
 /* ============ ناوبری ============ */
 const backMap={
   learn:'home',lesson:'learn',practice:'home',practiceRun:'practice',practiceDone:'practice',
+  missingNumber:'quizPick',missingDone:'quizPick',
   gamesPick:'home',targetGame:'gamesPick',targetDone:'gamesPick',
   memoryGame:'gamesPick',memoryDone:'gamesPick',
   whichGame:'gamesPick',whichDone:'gamesPick',
@@ -1225,7 +1262,7 @@ function curriculumSets(operation){
   return sets;
 }
 function startLessonSet(set){
-  lessonQuestions=set.questions.slice();lessonCategoryName=set.id;step=0;table=lessonQuestions[0]?.a||1;
+  lessonQuestions=set.questions.slice();lessonCategoryName=set.id;step=0;table=lessonQuestions[0]?.a||1;numberLineVisible=false;
   learningChoosingOperation=false;show('lesson');renderLesson();
 }
 function renderTables(){
@@ -1258,6 +1295,27 @@ function renderQuickReview(){
     item.innerHTML=`<span class="qg">${countLabel(q.a)}</span> <span class="op">${q.op}</span> <span class="qb">${countLabel(q.b)}</span> <span class="op">=</span> <span class="ans">${countLabel(q.answer)}</span>`;
     qrGrid.appendChild(item);
   });
+}
+function renderNumberLine(q){
+  const panel=$('#numberLinePanel');if(!panel)return;
+  const maxValue=Math.max(q.a,q.answer,10),range=maxValue<=20?20:100;
+  const x=value=>18+(value/range)*284;
+  const tickStep=range===20?2:10;
+  let ticks='';
+  for(let value=0;value<=range;value++){
+    const px=x(value),major=value%tickStep===0;
+    ticks+=`<line x1="${px}" y1="48" x2="${px}" y2="${major?60:54}" stroke="${major?'#55736a':'#a9bcb4'}" stroke-width="${major?1.8:1}"/>`;
+    if(major)ticks+=`<text x="${px}" y="76" text-anchor="middle" font-size="${range===20?10:11}" fill="#29483e">${countLabel(value)}</text>`;
+  }
+  const sx=x(q.a),ex=x(q.answer),direction=ex>=sx?1:-1;
+  const arrow=sx===ex?'':`<path d="M ${sx} 29 L ${ex-direction*4} 29" stroke="#e49a24" stroke-width="3" stroke-linecap="round" marker-end="url(#numberArrow)"/>`;
+  panel.innerHTML=`<div class="numberline-caption">${lang==='fa'?'حرکت روی محور اعداد':'Move along the number line'}: ${countLabel(q.a)} ${q.op} ${countLabel(q.b)} = ${countLabel(q.answer)}</div><svg viewBox="0 0 320 88" role="img" aria-label="${countLabel(q.a)} ${q.op} ${countLabel(q.b)} = ${countLabel(q.answer)}"><defs><marker id="numberArrow" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 Z" fill="#e49a24"/></marker></defs><line x1="18" y1="54" x2="302" y2="54" stroke="#54776a" stroke-width="2.5"/>${ticks}${arrow}<circle cx="${sx}" cy="54" r="5.5" fill="#f2b83e" stroke="#805a11" stroke-width="1.2"/><circle cx="${ex}" cy="54" r="5.5" fill="#37b77c" stroke="#176a50" stroke-width="1.2"/><text x="${sx}" y="16" text-anchor="middle" font-size="12" font-weight="bold" fill="#8a5b08">${countLabel(q.a)}</text><text x="${ex}" y="87" text-anchor="middle" font-size="12" font-weight="bold" fill="#176a50">${countLabel(q.answer)}</text></svg>`;
+}
+function toggleNumberLine(){
+  numberLineVisible=!numberLineVisible;
+  const panel=$('#numberLinePanel');panel.hidden=!numberLineVisible;
+  $('#numberLineToggle').textContent=lang==='fa'?(numberLineVisible?'پنهان کردن محور اعداد':'📍 نمایش روی محور اعداد'):(numberLineVisible?'Hide number line':'📍 Show number line');
+  if(numberLineVisible&&lessonQuestions[step])renderNumberLine(lessonQuestions[step]);
 }
 function renderLesson(){
   const q=lessonQuestions[step]||{a:table,b:step+1,answer:table+step+1,op:'+'};
@@ -1300,6 +1358,9 @@ function renderLesson(){
   $('#lessonHint').textContent=isAdd
     ?(lang==='fa'?`${countLabel(a)} تا با ${countLabel(b)} تا می‌شود ${countLabel(answer)} تا.`:`${a} plus ${b} equals ${answer}.`)
     :(lang==='fa'?`از ${countLabel(a)} تا، ${countLabel(b)} تا کم کنیم، ${countLabel(answer)} تا باقی می‌ماند.`:`Take away ${b} from ${a}; ${answer} remain.`);
+  $('#numberLinePanel').hidden=!numberLineVisible;
+  $('#numberLineToggle').textContent=lang==='fa'?(numberLineVisible?'پنهان کردن محور اعداد':'📍 نمایش روی محور اعداد'):(numberLineVisible?'Hide number line':'📍 Show number line');
+  if(numberLineVisible)renderNumberLine(q);
   speak($('#lessonHint').textContent);
 }
 function lessonArrowAction(button,delta){
@@ -1336,8 +1397,15 @@ function shuffle(arr){for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.ra
 /* ============ تمرین ============ */
 function startPracticeSet(set){
   practiceQuestionList=shuffle(set.questions.slice()).slice(0,10);
+  practiceWrongQuestions=[];practiceReviewMode=false;
   practiceTable=1;practiceNum=0;practiceCorrect=0;practiceWrong=0;practiceLocked=false;
   practiceChoosingOperation=false;show('practiceRun');nextPracticeQuestion();
+}
+function startPracticeMistakeReview(){
+  if(!practiceWrongQuestions.length)return;
+  practiceQuestionList=shuffle(practiceWrongQuestions.slice());
+  practiceReviewMode=true;practiceNum=0;practiceCorrect=0;practiceWrong=0;practiceLocked=false;
+  show('practiceRun');nextPracticeQuestion();
 }
 function renderPracticeTables(){
   practiceChoosingOperation=true;
@@ -1371,7 +1439,11 @@ function practiceQuestionHTML(q){
 }
 function nextPracticeQuestion(){
   if(!$('#practiceRun').classList.contains('active'))return;
-  if(practiceNum>=practiceQuestionList.length){show('practiceDone');showOutcomeEffect(practiceWrong<=4,'practice');return}
+  if(practiceNum>=practiceQuestionList.length){
+    $('#practiceDoneText').textContent=lang==='fa'?`${countLabel(practiceQuestionList.length)} سؤال؛ ${countLabel(practiceCorrect)} پاسخ درست و ${countLabel(practiceWrong)} پاسخ نادرست.`:`${practiceQuestionList.length} questions: ${practiceCorrect} correct and ${practiceWrong} incorrect.`;
+    $('#practiceReviewBtn').style.display=(!practiceReviewMode&&practiceWrongQuestions.length)?'flex':'none';
+    show('practiceDone');showOutcomeEffect(practiceWrong<=4,'practice');return
+  }
   practiceLocked=false;practiceNum++;
   const q=practiceQuestionList[practiceNum-1];
   $('#practiceMeter').textContent=lang==='fa'?`سؤال ${countLabel(practiceNum)} از ${countLabel(practiceQuestionList.length)}`:`Question ${practiceNum} of ${practiceQuestionList.length}`;
@@ -1394,12 +1466,15 @@ function answerPractice(btn,v,correct){
     later(()=>{practiceLocked=false;nextPracticeQuestion()},ADVANCE_DELAY);
   }else{
     practiceWrong++;
+    const q=practiceQuestionList[practiceNum-1];
+    if(!practiceReviewMode&&!practiceWrongQuestions.some(item=>item.a===q.a&&item.b===q.b&&item.op===q.op))practiceWrongQuestions.push(q);
     btn.classList.add('wrong');
     btn.disabled=true;
     sayWrong();
   }
 }
 $('#practiceAgain').onclick=()=>{show('practice');renderPracticeTables()};
+$('#practiceReviewBtn').onclick=startPracticeMistakeReview;
 
 /* ============ تاس‌ها: a خانهٔ سفید که در هر کدام b نقطه است ============ */
 const DICE_POS={
@@ -1672,7 +1747,7 @@ function startWhichGame(){
 }
 function generateWhichRound(){
   const steps=shuffle([1,2,3,4,5,6,7,8,9,10]).slice(0,4);
-  return shuffle(steps.map((step,index)=>{const q=arithmeticQuestion(gameNumber,step,gameOperation);const display=index===0?q.answer:q.answer+(Math.random()<.5?-1:1)*(1+Math.floor(Math.random()*4));return{a:q.a,b:q.b,op:q.op,display,isCorrect:index===0}}));
+  return shuffle(steps.map((step,index)=>{const q=arithmeticQuestion(gameNumber,step,gameOperation);let display=index===0?q.answer:q.answer+(Math.random()<.5?-1:1)*(1+Math.floor(Math.random()*4));if(display<0)display=q.answer+1+Math.floor(Math.random()*4);return{a:q.a,b:q.b,op:q.op,display,isCorrect:index===0}}));
 }
 function renderWhichGrid(){
   const grid=$('#whichGrid');
@@ -1968,14 +2043,19 @@ $('#matchAgain').onclick=startMatchGame;
 $('#matchBack').onclick=()=>show('gamesPick');
 
 /* ============ آزمون — بدون سؤال‌های تکراری مفهومی ============ */
-function generateUniqueQuestions(minFactor,maxProduct,count){
-  return Array.from({length:count},(_,i)=>{const q=arithmeticQuestion(quizNumber,(i%10)+1,quizOperation);return{a:q.a,b:q.b,answer:q.answer,op:q.op}});
+function generateUniqueQuestions(maxOperand,count){
+  const pool=[];
+  for(let a=1;a<=maxOperand;a++)for(let b=1;b<=maxOperand;b++){
+    if(quizOperation==='add'&&a<=b)pool.push({a,b,answer:a+b,op:'+'});
+    else if(quizOperation==='subtract'&&a>=b)pool.push({a,b,answer:a-b,op:'−'});
+  }
+  return shuffle(pool).slice(0,Math.min(count,pool.length));
 }
 function buildQuizList(level){
-  if(level==='easy')return shuffle(generateUniqueQuestions(1,20,24));
-  if(level==='medium')return shuffle(generateUniqueQuestions(1,20,32));
-  if(level==='hard')return shuffle(generateUniqueQuestions(1,20,40));
-  if(level==='typing')return shuffle(generateUniqueQuestions(1,20,20));
+  if(level==='easy')return generateUniqueQuestions(7,24);
+  if(level==='medium')return generateUniqueQuestions(9,32);
+  if(level==='hard')return generateUniqueQuestions(10,40);
+  if(level==='typing')return generateUniqueQuestions(10,20);
   return[];
 }
 function startQuiz(level){
@@ -2084,6 +2164,47 @@ function finishQuiz(){
   }
 }
 
+function startMissingNumber(){
+  missingRound=0;missingScore=0;missingLocked=false;missingQuestion=null;
+  $('#missingFeedback').textContent='';show('missingNumber');nextMissingQuestion();
+}
+function nextMissingQuestion(){
+  if(!$('#missingNumber').classList.contains('active'))return;
+  if(missingRound>=MISSING_ROUNDS){
+    $('#missingDoneScore').textContent=countLabel(missingScore)+' / '+countLabel(MISSING_ROUNDS);
+    $('#missingDoneText').textContent=lang==='fa'?'عددهای گمشده را پیدا کردی؛ آفرین!':'You found the missing numbers. Well done!';
+    show('missingDone');showOutcomeEffect(missingScore>=7,'quiz');return;
+  }
+  missingRound++;
+  const op=quizOperation==='add'?'+':'−';let a,b,answer;
+  if(op==='+'){a=1+Math.floor(Math.random()*9);b=1+Math.floor(Math.random()*9);answer=a+b;}
+  else{a=2+Math.floor(Math.random()*17);b=1+Math.floor(Math.random()*(a-1));answer=a-b;}
+  const hidden=Math.floor(Math.random()*3);
+  missingQuestion={a,b,answer,op,hidden,correct:hidden===0?a:hidden===1?b:answer};
+  renderMissingPrompt();
+}
+function renderMissingPrompt(){
+  if(!missingQuestion)return;
+  const q=missingQuestion,slot='<span class="missing-slot">?</span>';
+  $('#missingMeter').textContent=lang==='fa'?`سؤال ${countLabel(missingRound)} از ${countLabel(MISSING_ROUNDS)}`:`Question ${missingRound} of ${MISSING_ROUNDS}`;
+  $('#missingEquation').innerHTML=`${q.hidden===0?slot:countLabel(q.a)} <span>${q.op}</span> ${q.hidden===1?slot:countLabel(q.b)} <span>=</span> ${q.hidden===2?slot:countLabel(q.answer)}`;
+  $('#missingFeedback').textContent='';
+  const root=$('#missingAnswers');root.innerHTML='';
+  makeChoices(q.correct,Math.max(4,Math.ceil(q.correct*.3))).forEach(value=>{
+    const btn=document.createElement('button');btn.className='choice';btn.textContent=countLabel(value);btn.dataset.value=String(value);
+    btn.onclick=()=>answerMissing(btn,value);root.append(btn);
+  });
+  missingLocked=false;
+}
+function answerMissing(btn,value){
+  if(missingLocked||!missingQuestion)return;
+  missingLocked=true;
+  const root=$('#missingAnswers');
+  Array.from(root.children).forEach(el=>{el.disabled=true;if(Number(el.dataset.value)===missingQuestion.correct)el.classList.add('correct')});
+  if(value===missingQuestion.correct){missingScore++;sayPraise();$('#missingFeedback').textContent=lang==='fa'?'آفرین! درست پیدا کردی.':'Correct! Well done.';}
+  else{btn.classList.add('wrong');sayWrong();$('#missingFeedback').textContent=lang==='fa'?`پاسخ درست: ${countLabel(missingQuestion.correct)}`:`Correct answer: ${missingQuestion.correct}`;}
+  later(nextMissingQuestion,850);
+}
 function startReview(){
   if(wrongAnswers.length===0)return;
   isReviewing=true;quizMode='choices';
@@ -2179,6 +2300,10 @@ document.querySelectorAll('[data-level]').forEach(b=>b.onclick=()=>startQuiz(b.d
 $('#quizAgain').onclick=()=>startQuiz(quizLevel);
 $('#quizPickAgain').onclick=()=>show('quizPick');
 $('#quizReviewBtn').onclick=startReview;
+$('#numberLineToggle').onclick=toggleNumberLine;
+$('#lvMissing').onclick=startMissingNumber;
+$('#missingAgain').onclick=startMissingNumber;
+$('#missingBack').onclick=()=>show('quizPick');
 
 /* ============ زبان و شخصیت ============ */
 function setLang(v){
@@ -2199,10 +2324,10 @@ function setLang(v){
   $('#btnSettings').setAttribute('aria-label',v==='fa'?'تنظیمات':v==='ar'?'الإعدادات':'Settings');
   $('#btnSupport').textContent=v==='fa'?'❤️ حمایت از ما':'❤️ Support Us';
   $('#supportTitle').textContent=v==='fa'?'❤️ حمایت از ما':'❤️ Support Us';
-  $('#supportIntro').textContent=v==='fa'?'جمع و تفریق هوشمند رایگان و بدون تبلیغات است. اگر این برنامه برایتان مفید بوده و به یادگیری بهتر کمک کرده و دوست دارید در ادامهٔ توسعه این برنامه و یا ساخت برنامه‌های بیشتر با ما سهیم باشید، می‌توانید به‌صورت کاملاً اختیاری از ما حمایت کنید. استفاده از برنامه همیشه رایگان می‌ماند.':v==='ar'?'تطبيق جدول الضرب الذكي مجاني وبدون إعلانات. إذا ساعدك التطبيق على التعلّم وترغب في المساهمة في تطويره، يمكنك دعمنا بشكل اختياري تماماً. سيظل استخدام التطبيق مجانياً دائماً.':'Smart Addition and Subtraction is free and ad-free. If it has helped with learning, you may optionally support its continued development. The app will always remain free to use.';
-  $('#support100').textContent=v==='fa'?'۱۰۰ هزار تومان':'100,000 toman';
-  $('#support200').textContent=v==='fa'?'۲۰۰ هزار تومان':'200,000 toman';
-  $('#support300').textContent=v==='fa'?'۳۰۰ هزار تومان':'300,000 toman';
+  $('#supportIntro').textContent=v==='fa'?'جمع و تفریق هوشمند رایگان و بدون تبلیغات است. اگر این برنامه برایتان مفید بوده و به یادگیری بهتر کمک کرده و دوست دارید در ادامهٔ توسعه این برنامه و یا ساخت برنامه‌های بیشتر با ما سهیم باشید، می‌توانید به‌صورت کاملاً اختیاری از ما حمایت کنید. استفاده از برنامه همیشه رایگان می‌ماند.':'Smart Addition and Subtraction is free and ad-free. If it has helped with learning, you may optionally support its continued development. The app will always remain free to use.';
+  $('#support100').textContent=v==='fa'?'۲۰۰ هزار تومان':'200,000 toman';
+  $('#support200').textContent=v==='fa'?'۳۰۰ هزار تومان':'300,000 toman';
+  $('#support300').textContent=v==='fa'?'۵۰۰ هزار تومان':'500,000 toman';
   $('#supportCustom').textContent=v==='fa'?'مبلغ دلخواه':v==='ar'?'مبلغ من اختيارك':'Other Amount';
   $('#supportCardLabel').textContent=v==='fa'?'شماره کارت':v==='ar'?'رقم البطاقة':'Card Number';
   $('#supportCardOwner').textContent=v==='fa'?'به نام: میثم قاضی محسنی':v==='ar'?'باسم: ميثم قاضي محسني':'Account holder: Meysam Ghazi Mohseni';
@@ -2219,7 +2344,13 @@ function setLang(v){
   $('#lessonHint').textContent=v==='fa'?'به تصویرها نگاه کن و با هم بشماریم.':v==='ar'?'انظر إلى الصور ولنعدّ معاً.':"Look at the pictures and let's count together.";
   $('#practiceTitle').textContent=v==='fa'?'عملیات و عدد را برای تمرین انتخاب کن':'Choose an operation and number to practise';
   $('#practiceDoneTitle').textContent=v==='fa'?'تمرین تمام شد 🌟':v==='ar'?'انتهى التدريب 🌟':'Practice finished 🌟';
-  $('#practiceDoneText').textContent=v==='fa'?'۱۰ سؤال از جدول انتخابی را پاسخ دادی.':v==='ar'?'لقد أجبت عن ١٠ أسئلة من الجدول الذي اخترته.':'You answered 10 questions from the chosen table.';
+  $('#practiceDoneText').textContent=v==='fa'?'تمرین این سطح به پایان رسید.':v==='ar'?'انتهى التدريب في هذا المستوى.':'Practice for this level is complete.';
+  $('#practiceReviewBtn').textContent=v==='fa'?'🔍 مرور اشتباهات':'🔍 Review mistakes';
+  $('#numberLineToggle').textContent=v==='fa'?(numberLineVisible?'پنهان کردن محور اعداد':'📍 نمایش روی محور اعداد'):(numberLineVisible?'Hide number line':'📍 Show number line');
+  $('#lvMissing').textContent=v==='fa'?'🔎 پیدا کردن عدد گمشده':'🔎 Find the missing number';
+  $('#missingDoneTitle').textContent=v==='fa'?'پایان بازی عدد گمشده':'Missing number finished';
+  $('#missingAgain').textContent=v==='fa'?'🔁 دوباره بازی کن':'🔁 Play again';
+  $('#missingBack').textContent=v==='fa'?'بازگشت به آزمون‌ها':'Back to quizzes';
   $('#practiceAgain').textContent=v==='fa'?'انتخاب جدول دیگر':v==='ar'?'اختر جدولاً آخر':'Choose another table';
 
   $('#targetLabel').textContent=v==='fa'?'🎯 عدد هدف':v==='ar'?'🎯 الرقم الهدف':'🎯 Target';
@@ -2251,6 +2382,7 @@ function setLang(v){
   $('#keySubmit').textContent=v==='fa'?'ثبت':v==='ar'?'إرسال':'Submit';
   document.querySelectorAll('.key[data-d]').forEach(k=>k.textContent=countLabel(k.dataset.d));
   $('#btnQuickReview').textContent=v==='fa'?'🔍 مرور سریع':v==='ar'?'🔍 مراجعة سريعة':'🔍 Quick Review';
+  if($('#missingNumber').classList.contains('active'))renderMissingPrompt();
   $('#btnBackToLearn').textContent=v==='fa'?'🔙 بازگشت به آموزش':v==='ar'?'🔙 العودة إلى التعلّم':'🔙 Back to Learn';
   $('#duelDoneTitle').textContent=v==='fa'?'پایان مسابقه!':v==='ar'?'انتهت المنافسة!':'Game Over!';
   $('#duelAgainBtn').textContent=v==='fa'?'🔁 مسابقه مجدد':v==='ar'?'🔁 أعد المنافسة':'🔁 Play Again';
@@ -2294,6 +2426,7 @@ function setLang(v){
     renderWhichGrid();
   }
   if($('#quiz').classList.contains('active'))renderQuizQuestion();
+  if($('#missingNumber').classList.contains('active'))renderMissingPrompt();
   if($('#quizDone').classList.contains('active'))finishQuiz();
 }
 
@@ -2315,12 +2448,12 @@ function applyTeacherUI(){
 
 
 /* ============ تنظیمات: دربارهٔ ما، امتیاز، اشتراک‌گذاری و ... ============ */
-const APP_VERSION='1.0.0';
+const APP_VERSION='1.1.0';
 /* بعد از انتشار برنامه، لینک‌ها را اینجا بگذار:
    rate:    لینک صفحهٔ برنامه در بازار/مایکت/گوگل‌پلی
    share:   لینک دانلود یا صفحهٔ برنامه (برای معرفی به دوستان)
    contact: مثلاً 'mailto:you@example.com' یا 'https://t.me/your_id' */
-const APP_LINKS={rate:'https://cafebazaar.ir/app/com.mgh2010sss.zarbtasviri',share:'',contact:'mailto:mgh2010sss@gmail.com'};
+const APP_LINKS={rate:'',share:'',contact:'mailto:mgh2010sss@gmail.com'};
 const SET_TXT={
   fa:{
     sound:'صدای برنامه',on:'روشن',off:'خاموش',
@@ -2386,7 +2519,7 @@ function applySettingsLang(){
   $('#privacySum').innerHTML='<span class="setting-icon privacy-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 19 6v5.2c0 4.5-2.9 7.7-7 9.8-4.1-2.1-7-5.3-7-9.8V6z"/><path d="m8.5 12 2.2 2.2 4.8-4.8"/></svg></span><span>'+t.privacySum+'</span>';$('#privacyText').textContent=t.privacy;
   const ver=APP_VERSION;
   $('#versionTxt').textContent=t.version+ver;
-  $('#developerName').textContent=lang==='fa'?'توسعه‌دهنده: میثم قاضی محسنی':lang==='ar'?'المطوّر: ميثم قاضي محسني':'Developer: Meysam Ghazi Mohseni';
+  $('#developerName').textContent=lang==='fa'?'توسعه‌دهنده: میثم قاضی محسنی':'Developer: Meysam Ghazi Mohseni';
   $('#soundOnBtn').classList.toggle('on',soundOn);
   $('#soundOffBtn').classList.toggle('on',!soundOn);
 }
