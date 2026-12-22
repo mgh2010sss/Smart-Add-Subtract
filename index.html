@@ -1354,6 +1354,7 @@ function renderLesson(){
     visual.append(box);g.append(visual);
   };
   if(isAdd){addObjectGroup(a);addObjectGroup(b)}
+  else if(showSubtractionGroups&&(lessonCategoryName==='sub-level-1'||lessonCategoryName==='sub-level-2')){addObjectGroup(a,b)}
   else if(showSubtractionGroups){addObjectGroup(a);addObjectGroup(b,b)}
   else{addObjectGroup(a,b)}
   applyLessonLayout();
