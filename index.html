@@ -538,8 +538,6 @@ body{padding:0}
     <div class="equation" id="lessonEq"></div>
     <div class="groups" id="lessonGroups"></div>
     <div class="audiohint" id="lessonHint">به تصویرها نگاه کن و با هم بشماریم.</div>
-    <button type="button" class="numberline-toggle" id="numberLineToggle">📍 نمایش روی محور اعداد</button>
-    <div class="numberline-panel" id="numberLinePanel" hidden></div>
   </div>
   <div class="controls">
     <button class="arrow prev-btn" id="prev" aria-label="مثال قبلی">‹</button>
@@ -849,7 +847,6 @@ let learningChoosingOperation=true, practiceChoosingOperation=true;
 let gameOperation='add', gameNumber=2, quizOperation='add', quizNumber=2;
 let practiceTable=2, practiceNum=0, practiceLocked=false, practiceCorrect=0, practiceWrong=0;
 let practiceWrongQuestions=[],practiceReviewMode=false;
-let numberLineVisible=false;
 let missingRound=0,missingScore=0,missingLocked=false,missingQuestion=null,missingAnsweredValue=null;
 const MISSING_ROUNDS=5;
 let lessonQuestions=[], practiceQuestionList=[], lessonCategoryName='';
@@ -1248,8 +1245,11 @@ function curriculumSets(operation){
       else if(q.answer<=100)tens2.push(q);
     }
     addSet('add-level-6',tens1);addSet('add-level-7',tens2);
-    const threeDigitSums=[];
-    for(let a=1;a<=9;a++)for(let b=1;b<=9;b++)for(let c=1;c<=9;c++)threeDigitSums.push({a,b,c,answer:a+b+c,op:'+'});
+    const threeDigitSums=[
+      [1,2,3],[2,4,5],[3,5,7],[1,6,8],[4,4,6],
+      [2,7,9],[3,6,8],[5,5,5],[1,8,9],[4,7,8],
+      [2,6,7],[3,4,9],[5,6,7],[6,8,9],[7,7,8]
+    ].map(([a,b,c])=>({a,b,c,answer:a+b+c,op:'+'}));
     addSet('add-level-8',threeDigitSums);
   }else{
     const level1=[],level2=[];
@@ -1271,7 +1271,7 @@ function curriculumSets(operation){
   return sets;
 }
 function startLessonSet(set){
-  lessonQuestions=set.questions.slice();lessonCategoryName=set.id;step=0;table=lessonQuestions[0]?.a||1;numberLineVisible=false;
+  lessonQuestions=set.questions.slice();lessonCategoryName=set.id;step=0;table=lessonQuestions[0]?.a||1;
   learningChoosingOperation=false;show('lesson');renderLesson();
 }
 function renderTables(){
@@ -1304,27 +1304,6 @@ function renderQuickReview(){
     item.innerHTML=`<span class="qg">${countLabel(q.a)}</span> <span class="op">${q.op}</span> <span class="qb">${countLabel(q.b)}</span> <span class="op">=</span> <span class="ans">${countLabel(q.answer)}</span>`;
     qrGrid.appendChild(item);
   });
-}
-function renderNumberLine(q){
-  const panel=$('#numberLinePanel');if(!panel)return;
-  const maxValue=Math.max(q.a,q.answer,10),range=maxValue<=20?20:Math.ceil(maxValue/100)*100;
-  const x=value=>18+(value/range)*284;
-  const tickStep=range===20?1:range/10;
-  let ticks='';
-  for(let value=0;value<=range;value+=tickStep){
-    const px=x(value),major=value%tickStep===0;
-    ticks+=`<line x1="${px}" y1="48" x2="${px}" y2="${major?60:54}" stroke="${major?'#55736a':'#a9bcb4'}" stroke-width="${major?1.8:1}"/>`;
-    if(major&&(range!==20||value%2===0))ticks+=`<text x="${px}" y="76" text-anchor="middle" font-size="${range===20?10:11}" fill="#29483e">${countLabel(value)}</text>`;
-  }
-  const sx=x(q.a),ex=x(q.answer),direction=ex>=sx?1:-1;
-  const arrow=sx===ex?'':`<path d="M ${sx} 29 L ${ex-direction*4} 29" stroke="#e49a24" stroke-width="3" stroke-linecap="round" marker-end="url(#numberArrow)"/>`;
-  panel.innerHTML=`<div class="numberline-caption">${lang==='fa'?'حرکت روی محور اعداد':'Move along the number line'}: ${countLabel(q.a)} ${q.op} ${countLabel(q.b)} = ${countLabel(q.answer)}</div><svg viewBox="0 0 320 88" role="img" aria-label="${countLabel(q.a)} ${q.op} ${countLabel(q.b)} = ${countLabel(q.answer)}"><defs><marker id="numberArrow" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 Z" fill="#e49a24"/></marker></defs><line x1="18" y1="54" x2="302" y2="54" stroke="#54776a" stroke-width="2.5"/>${ticks}${arrow}<circle cx="${sx}" cy="54" r="5.5" fill="#f2b83e" stroke="#805a11" stroke-width="1.2"/><circle cx="${ex}" cy="54" r="5.5" fill="#37b77c" stroke="#176a50" stroke-width="1.2"/><text x="${sx}" y="16" text-anchor="middle" font-size="12" font-weight="bold" fill="#8a5b08">${countLabel(q.a)}</text><text x="${ex}" y="87" text-anchor="middle" font-size="12" font-weight="bold" fill="#176a50">${countLabel(q.answer)}</text></svg>`;
-}
-function toggleNumberLine(){
-  numberLineVisible=!numberLineVisible;
-  const panel=$('#numberLinePanel');panel.hidden=!numberLineVisible;
-  $('#numberLineToggle').textContent=lang==='fa'?(numberLineVisible?'پنهان کردن محور اعداد':'📍 نمایش روی محور اعداد'):(numberLineVisible?'Hide number line':'📍 Show number line');
-  if(numberLineVisible&&lessonQuestions[step])renderNumberLine(lessonQuestions[step]);
 }
 function renderLesson(){
   const q=lessonQuestions[step]||{a:table,b:step+1,answer:table+step+1,op:'+'};
@@ -1367,9 +1346,6 @@ function renderLesson(){
   $('#lessonHint').textContent=isAdd
     ?(lang==='fa'?`${countLabel(a)} تا با ${countLabel(b)} تا می‌شود ${countLabel(answer)} تا.`:`${a} plus ${b} equals ${answer}.`)
     :(lang==='fa'?`از ${countLabel(a)} تا، ${countLabel(b)} تا کم کنیم، ${countLabel(answer)} تا باقی می‌ماند.`:`Take away ${b} from ${a}; ${answer} remain.`);
-  $('#numberLinePanel').hidden=!numberLineVisible;
-  $('#numberLineToggle').textContent=lang==='fa'?(numberLineVisible?'پنهان کردن محور اعداد':'📍 نمایش روی محور اعداد'):(numberLineVisible?'Hide number line':'📍 Show number line');
-  if(numberLineVisible)renderNumberLine(q);
   speak($('#lessonHint').textContent);
 }
 function lessonArrowAction(button,delta){
@@ -1406,7 +1382,7 @@ function shuffle(arr){for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.ra
 
 /* ============ تمرین ============ */
 function startPracticeSet(set){
-  practiceQuestionList=shuffle(set.questions.slice()).slice(0,10);
+  practiceQuestionList=shuffle(set.questions.slice()).slice(0,set.id==='add-level-8'?15:10);
   practiceWrongQuestions=[];practiceReviewMode=false;
   practiceTable=1;practiceNum=0;practiceCorrect=0;practiceWrong=0;practiceLocked=false;
   practiceChoosingOperation=false;show('practiceRun');nextPracticeQuestion();
@@ -1459,7 +1435,7 @@ function renderPracticeCurrentQuestion(){
   const q=practiceQuestionList[practiceNum-1];
   $('#practiceMeter').textContent=lang==='fa'?`سؤال ${countLabel(practiceNum)} از ${countLabel(practiceQuestionList.length)}`:`Question ${practiceNum} of ${practiceQuestionList.length}`;
   const diceVisual=q.op==='−'
-    ? `${diceFaceHTML(q.a,q.b)}`
+    ? (q.a>=20?`${diceFaceHTML(q.a,q.b/10)}`:`${diceFaceHTML(q.a)}<span class="dice-op">−</span>${diceFaceHTML(q.b)}`)
     : `${diceFaceHTML(q.a)}<span class="dice-op">+</span>${diceFaceHTML(q.b)}${q.c!==undefined?`<span class="dice-op">+</span>${diceFaceHTML(q.c)}`:''}`;
   $('#practiceQ').innerHTML=practiceQuestionHTML(q)+`<div class="dice-question">${diceVisual}</div>`;
   $('#practiceFeedback').textContent='';
