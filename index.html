@@ -1336,7 +1336,7 @@ function nextTargetRound(){
   const step=1+Math.floor(Math.random()*10),q=arithmeticQuestion(gameNumber,step,gameOperation);
   targetCurrentTarget=q.answer;targetCurrentValid=[[q.a,q.b]];targetTotalPairs=1;
   const cards=[{pair:[q.a,q.b],correct:true}],used=new Set([q.answer]);
-  while(cards.length<5){const v=1+Math.floor(Math.random()*(gameOperation==='add'?20:10));if(used.has(v))continue;used.add(v);cards.push({pair:[gameNumber,v],correct:false})}
+  while(cards.length<5){const alt=arithmeticQuestion(gameNumber,1+Math.floor(Math.random()*10),gameOperation);if(used.has(alt.answer))continue;used.add(alt.answer);cards.push({pair:[alt.a,alt.b],correct:false})}
   shuffle(cards);updateTargetMeter();
   $('#targetInstruction').innerHTML=lang==='fa'? `عبارت درست را پیدا کن؛ جواب باید <b>${countLabel(targetCurrentTarget)}</b> باشد`:`Find the expression equal to <b>${targetCurrentTarget}</b>`;
   const grid=$('#targetGrid');grid.innerHTML='';
@@ -1393,7 +1393,7 @@ $('#btnMemoryGame').onclick=()=>startMemoryGame();
 function startMemoryGame(){
   stopMemoryTimer();
   memoryGameId++;                       // ← نسل جدید
-  memoryTable=Math.floor(Math.random()*10)+1;
+  memoryTable=gameNumber;
   memoryCards=buildMemoryDeck(memoryTable);
   memoryFlipped=[];
   memoryMatched=0;
@@ -1630,7 +1630,7 @@ function nextTFRound(){
     do{shown=real+(Math.random()<.5?-1:1)*(1+Math.floor(Math.random()*5));}
     while(shown<=0||shown===real);
   }
-  $('#tfQ').innerHTML=`<span class="qg">${countLabel(a)}</span> <span class="op">×</span> <span class="qb">${countLabel(b)}</span> <span class="op">=</span> <span style="color:#d35400">${countLabel(shown)}</span>`;
+  $('#tfQ').innerHTML=`<span class="qg">${countLabel(a)}</span> <span class="op">${op}</span> <span class="qb">${countLabel(b)}</span> <span class="op">=</span> <span style="color:#d35400">${countLabel(shown)}</span>`;
   ['#tfTrue','#tfFalse'].forEach(s=>{const e=$(s);e.disabled=false;e.classList.remove('correct','wrong');});
   updateTFMeter();
   tfApplyLang();
@@ -1890,7 +1890,7 @@ function submitTypingAnswer(){
     sayWrong();
     $('#quizFeedback').textContent='✖️';
     $('#quizFeedback').style.color='#c23b36';
-    if(!isReviewing)wrongAnswers.push({a,b,userVal});
+    if(!isReviewing)wrongAnswers.push({a,b,answer,op:quizList[quizIndex].op,userVal});
   }
   quizLocked=true;quizIndex++;
   later(renderQuizQuestion,ADVANCE_DELAY);
@@ -1911,7 +1911,7 @@ function answerQuiz(btn,v,correct){
     sayWrong();
     if(!isReviewing){
       const{a,b}=quizList[quizIndex];
-      wrongAnswers.push({a,b,userVal:v});
+      wrongAnswers.push({a,b,answer:correct,op:quizList[quizIndex].op,userVal:v});
     }
   }
   quizIndex++;
