@@ -375,9 +375,12 @@ html[lang="en"] .question .qm{transform:none}
 #practiceRun .question{padding:10px 14px 12px}
 
 /* بخش تمرین: کادر سؤال هم‌عرض و هم‌راستا با دکمه‌های ۴ گزینه، و با اندازهٔ ثابت */
-#practiceRun .question{--qf:clamp(40px,11.5vw,64px);--dsz:clamp(30px,calc((min(100vw - 60px,510px) - 72px) / 5),60px);font-size:var(--qf);width:100%;max-width:510px;height:calc(var(--qf) * 1.2 + var(--dsz) * 2 + 54px);margin:6px auto 12px;padding:10px 14px 12px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center}
-#practiceRun .q-line{display:block;text-align:center;line-height:1.2;height:1.2em;max-width:100%;white-space:nowrap}
-#practiceRun .dice-row{--dsz:inherit;height:auto;margin:8px auto 0}
+#practiceRun .question{--qf:clamp(38px,10.5vw,58px);--dsz:clamp(28px,calc((min(100vw,510px) - 104px) / 5),54px);font-size:var(--qf);width:100%;max-width:510px;min-height:calc(var(--qf) * 1.2 + var(--dsz) * 2 + 48px);height:auto;margin:6px auto 12px;padding:12px 10px 14px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;overflow:visible}
+#practiceRun .q-line{display:block;text-align:center;line-height:1.2;min-height:1.2em;max-width:100%;white-space:nowrap}
+#practiceRun .dice-row{--dsz:inherit;width:100%;max-width:100%;height:auto;margin:8px auto 0;grid-template-columns:repeat(min(var(--cols),5),minmax(0,var(--dsz)));gap:7px;justify-content:center;align-content:center;overflow:visible}
+#practiceRun .pdie{width:var(--dsz);height:var(--dsz);min-width:0;min-height:0;padding:5%;box-sizing:border-box;display:grid;place-items:center;overflow:visible}
+#practiceRun .pdie svg{display:block;width:100%;height:100%;min-width:100%;min-height:100%;overflow:visible}
+@media(max-width:380px){#practiceRun .question{--dsz:clamp(27px,calc((100vw - 112px)/5),46px);padding-left:7px;padding-right:7px}#practiceRun .dice-row{gap:5px}}
 /* آزمون: کادر سؤال ثابت و هم‌عرض/هم‌راستای چهار گزینه */
 #quizQ{width:100%;max-width:510px;height:clamp(96px,25vw,132px);min-height:clamp(96px,25vw,132px);margin:6px auto 12px;padding:8px 12px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:.14em;white-space:nowrap;overflow:hidden;font-size:clamp(42px,11vw,68px);line-height:1.15}
 #quiz .answers{width:100%;max-width:510px;margin:0 auto}
@@ -1354,8 +1357,7 @@ function renderLesson(){
     visual.append(box);g.append(visual);
   };
   if(isAdd){addObjectGroup(a);addObjectGroup(b)}
-  else if(showSubtractionGroups&&(lessonCategoryName==='sub-level-1'||lessonCategoryName==='sub-level-2')){addObjectGroup(a,b)}
-  else if(showSubtractionGroups){addObjectGroup(a);addObjectGroup(b,b)}
+  else if(showSubtractionGroups){addObjectGroup(a,b)}
   else{addObjectGroup(a,b)}
   applyLessonLayout();
   $('#lessonHint').textContent=isAdd
