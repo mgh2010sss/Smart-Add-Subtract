@@ -1291,6 +1291,7 @@ function renderLesson(){
     visual.append(box);g.append(visual);
   };
   if(isAdd){addObjectGroup(a);addObjectGroup(b)}
+  else if(showHands){addObjectGroup(a);addObjectGroup(b,b)}
   else{addObjectGroup(a,b)}
   applyLessonLayout();
   $('#lessonHint').textContent=isAdd
