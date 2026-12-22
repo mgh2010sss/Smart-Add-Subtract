@@ -440,6 +440,19 @@ body{padding:0}
 
 #learnOperations[hidden],#learnTables[hidden],#practiceOperations[hidden],#practiceTables[hidden]{display:none!important}
 @media(max-width:380px){.number-children{gap:6px}.number-children .tablebtn{min-height:44px;font-size:25px}.operation-branches{gap:8px}}
+
+.operation-frame{border:3px solid #9876c9;border-radius:20px;padding:11px 10px 13px;margin:10px auto 4px;background:linear-gradient(160deg,#fbfaff,#f0eaff);box-shadow:inset 0 0 0 2px #fff,0 4px 0 #d0c2e9;width:100%;box-sizing:border-box}
+.operation-branches{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.operation-btn{min-height:54px;border:3px solid #fff;border-radius:15px;background:linear-gradient(145deg,#243b73,#4568a8);color:#fff;box-shadow:0 4px 0 #172b55;font-size:clamp(19px,5vw,25px);font-weight:1000}
+.operation-btn.selected{background:linear-gradient(145deg,#b52d70,#e75b9a);color:#fff;box-shadow:0 4px 0 #81204c;outline:2px solid #f4b8d4;outline-offset:2px}
+.active-operation-label{text-align:center;color:#61428d;font-weight:900;font-size:14px;margin:9px auto 7px}
+.number-children{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important;width:100%;margin:0 auto}
+.number-children .tablebtn{aspect-ratio:auto;min-height:clamp(36px,5.6vh,46px);max-height:46px;font-size:clamp(21px,5vw,27px);border-radius:12px;border-width:2px}
+.compact-frame{margin-top:8px;padding:10px}.picker-operations .operation-btn{min-height:56px}
+.dice-question{display:flex;align-items:center;justify-content:center;gap:7px;flex-wrap:wrap;margin:8px auto 14px;direction:ltr}
+.dice-question .dice-op{font-size:clamp(26px,7vw,36px);font-weight:1000;color:#fff}
+.dice-question .dice-row{max-width:43%;gap:4px}.dice-question .pdie{width:clamp(29px,8vw,42px);height:clamp(29px,8vw,42px);border-radius:8px;background:linear-gradient(#fff,#e7f2ff);border:2px solid #8ab7e5;box-shadow:0 2px 0 #5e91c2}.dice-question .pdie svg{width:100%;height:100%}
+@media(max-height:700px){.number-children .tablebtn{min-height:34px;max-height:39px}.operation-frame{padding:7px}.active-operation-label{margin:5px auto}}
 </style></head><body><div id="startupSplash" aria-hidden="true"></div><main id="app" class="on-home">
 <div class="top">
   <img id="topTeacher" class="top-teacher" alt="شخصیت معلم" hidden>
@@ -466,27 +479,22 @@ body{padding:0}
 
 <section id="gamesPick" class="screen">
   <div class="panel">
-    <div class="section-title" id="gamesPickTitle">عملیات و عدد را انتخاب کن</div>
-    <div class="operation-branches picker-operations" id="gamesOperations"></div>
-    <div class="section-title" style="margin-top:18px" id="gamesModeTitle">یک بازی انتخاب کن</div>
-    <div class="menu" style="gap:14px;margin-top:20px">
+    <div class="section-title" style="margin-top:8px" id="gamesModeTitle">یک بازی انتخاب کن</div>
+    <div class="operation-frame compact-frame"><div class="operation-branches picker-operations" id="gamesOperations"></div>
+    <div class="menu" style="gap:14px;margin-top:14px">
       <button class="mainbtn tf-main" id="btnTFGame">✅ صحیح یا غلط؟</button>
       <button class="mainbtn dm-main" id="btnMatchGame">✋ بکش و بگذار</button>
       <button class="mainbtn memory-btn" id="btnMemoryGame">🃏 بازی حافظه</button>
       <button class="mainbtn target-btn" id="btnTargetGame">🎯 عدد هدف</button>
       <button class="mainbtn which-btn" id="btnWhichGame">🔍 کدام درست است؟</button>
     </div>
-  </div>
+  </div></div>
 </section>
 
 <section id="learn" class="screen">
   <div class="panel">
     <div class="section-title" id="chooseTitle">عملیات مورد نظر را انتخاب کن</div>
-    <div class="operation-tree">
-      <div class="operation-branches" id="learnOperations"></div>
-      <div class="tree-connector" aria-hidden="true"></div>
-      <div class="tables number-children" id="learnTables"></div>
-    </div>
+    <div class="operation-frame" id="learnChoiceFrame"></div>
   </div>
 </section>
 
@@ -514,11 +522,7 @@ body{padding:0}
 <section id="practice" class="screen">
   <div class="panel">
     <div class="section-title" id="practiceTitle">عملیات مورد نظر را برای تمرین انتخاب کن</div>
-    <div class="operation-tree">
-      <div class="operation-branches" id="practiceOperations"></div>
-      <div class="tree-connector" aria-hidden="true"></div>
-      <div class="tables number-children" id="practiceTables"></div>
-    </div>
+    <div class="operation-frame" id="practiceChoiceFrame"></div>
   </div>
 </section>
 
@@ -654,9 +658,8 @@ body{padding:0}
 
 <section id="quizPick" class="screen">
   <div class="panel">
-    <div class="section-title" id="quizPickTitle">عملیات، عدد و نوع آزمون را انتخاب کن</div>
-    <div class="operation-branches picker-operations" id="quizOperations"></div>
-    <div class="section-title" style="margin-top:18px" id="quizModeTitle">سطح و نوع آزمون</div>
+    <div class="section-title" style="margin-top:8px" id="quizModeTitle">یک آزمون انتخاب کن</div>
+    <div class="operation-frame compact-frame"><div class="operation-branches picker-operations" id="quizOperations"></div>
     <div class="menu" style="gap:12px">
       <button class="mainbtn practice" data-level="easy" id="lvEasy">🌱 آسان — ۲۴ سؤال</button>
       <button class="mainbtn" style="background:linear-gradient(#d9caff,#a98bea);color:#493078;box-shadow:0 7px 0 rgba(0,0,0,.15),0 12px 18px #9cbeb0;" data-level="medium" id="lvMedium">🧠 متوسط — ۳۲ سؤال</button>
@@ -664,7 +667,7 @@ body{padding:0}
       <button class="mainbtn" style="background:linear-gradient(#ffe47a,#ffbd45);color:#754500;box-shadow:0 7px 0 #d69a32,0 12px 18px #9cbeb0;" data-level="typing" id="lvTyping">⌨️ آزمون کتبی</button>
       <button class="mainbtn" style="background:linear-gradient(#ffb0a7,#ed5b55);color:#6b1515;box-shadow:0 7px 0 #a83b37,0 12px 18px #9cbeb0;" id="lvDuel">⚔️ مسابقه دو نفره</button>
     </div>
-  </div>
+  </div></div>
 </section>
 
 <section id="quiz" class="screen">
@@ -1140,12 +1143,14 @@ document.addEventListener('visibilitychange',()=>{
 
 /* ============ آموزش ============ */
 function renderTables(){
-  learningChoosingOperation=true;$('#learnOperations').hidden=false;$('#learnTables').hidden=false;
-  $('#chooseTitle').textContent=lang==='fa'?'عملیات و عدد را انتخاب کن':'Choose operation and number';
-  const ops=$('#learnOperations');ops.innerHTML='';
-  [['add',lang==='fa'?'جمع':'Addition'],['subtract',lang==='fa'?'تفریق':'Subtraction']].forEach(([op,label])=>{const b=document.createElement('button');b.className='tablebtn'+(learningOperation===op?' selected':'');b.textContent=label;b.onclick=()=>{learningOperation=op;renderTables()};ops.append(b)});
-  const nums=$('#learnTables');nums.innerHTML='';
+  learningChoosingOperation=true;$('#chooseTitle').textContent=lang==='fa'?'عملیات و عدد را انتخاب کن':'Choose an operation and number';
+  const frame=$('#learnChoiceFrame');frame.innerHTML='';
+  const ops=document.createElement('div');ops.className='operation-branches';
+  [['add',lang==='fa'?'جمع':'Addition'],['subtract',lang==='fa'?'تفریق':'Subtraction']].forEach(([op,label])=>{const b=document.createElement('button');b.className='operation-btn'+(learningOperation===op?' selected':'');b.textContent=label;b.setAttribute('aria-pressed',String(learningOperation===op));b.onclick=()=>{learningOperation=op;renderTables()};ops.append(b)});
+  const label=document.createElement('div');label.className='active-operation-label';label.textContent=lang==='fa'?(learningOperation==='add'?'زیرمجموعه جمع':'زیرمجموعه تفریق'):(learningOperation==='add'?'Addition numbers':'Subtraction numbers');
+  const nums=document.createElement('div');nums.className='tables number-children';
   for(let i=1;i<=10;i++){const b=document.createElement('button');b.className='tablebtn'+(table===i?' selected':'');b.textContent=countLabel(i);b.onclick=()=>{table=i;step=0;show('lesson');renderLesson()};nums.append(b)}
+  frame.append(ops,label,nums);
 }
 function layoutFor(n){if(n<=5)return[n];if(n===6)return[3,3];if(n===7)return[4,3];if(n===8)return[4,4];if(n===9)return[5,4];return[5,5]}
 
@@ -1239,27 +1244,21 @@ function shuffle(arr){for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.ra
 
 /* ============ تمرین ============ */
 function renderPracticeTables(){
-  practiceChoosingOperation=true;$('#practiceOperations').hidden=false;$('#practiceTables').hidden=false;
-  $('#practiceTitle').textContent=lang==='fa'?'عملیات و عدد را برای تمرین انتخاب کن':'Choose operation and number to practise';
-  const ops=$('#practiceOperations');ops.innerHTML='';
-  [['add',lang==='fa'?'جمع':'Addition'],['subtract',lang==='fa'?'تفریق':'Subtraction']].forEach(([op,label])=>{const b=document.createElement('button');b.className='tablebtn'+(practiceOperation===op?' selected':'');b.textContent=label;b.onclick=()=>{practiceOperation=op;renderPracticeTables()};ops.append(b)});
-  const nums=$('#practiceTables');nums.innerHTML='';
+  practiceChoosingOperation=true;$('#practiceTitle').textContent=lang==='fa'?'عملیات و عدد را برای تمرین انتخاب کن':'Choose an operation and number to practise';
+  const frame=$('#practiceChoiceFrame');frame.innerHTML='';
+  const ops=document.createElement('div');ops.className='operation-branches';
+  [['add',lang==='fa'?'جمع':'Addition'],['subtract',lang==='fa'?'تفریق':'Subtraction']].forEach(([op,label])=>{const b=document.createElement('button');b.className='operation-btn'+(practiceOperation===op?' selected':'');b.textContent=label;b.setAttribute('aria-pressed',String(practiceOperation===op));b.onclick=()=>{practiceOperation=op;renderPracticeTables()};ops.append(b)});
+  const label=document.createElement('div');label.className='active-operation-label';label.textContent=lang==='fa'?(practiceOperation==='add'?'زیرمجموعه جمع':'زیرمجموعه تفریق'):(practiceOperation==='add'?'Addition numbers':'Subtraction numbers');
+  const nums=document.createElement('div');nums.className='tables number-children';
   for(let i=1;i<=10;i++){const b=document.createElement('button');b.className='tablebtn'+(practiceTable===i?' selected':'');b.textContent=countLabel(i);b.onclick=()=>{practiceTable=i;practiceNum=0;practiceCorrect=0;practiceWrong=0;practiceLocked=false;show('practiceRun');nextPracticeQuestion()};nums.append(b)}
+  frame.append(ops,label,nums);
 }
-function renderOperationNumberPicker(prefix,operation,number,onChange){
-  const ops=$('#'+prefix+'Operations');if(!ops)return;
-  ops.innerHTML='';
-  [['add',lang==='fa'?'جمع':'Addition'],['subtract',lang==='fa'?'تفریق':'Subtraction']].forEach(([op,label])=>{
-    const b=document.createElement('button');
-    b.className='operation-btn'+(operation===op?' selected':'');
-    b.textContent=label;
-    b.setAttribute('aria-pressed',String(operation===op));
-    b.onclick=()=>onChange(op,number);
-    ops.append(b);
-  });
+function renderOperationNumberPicker(prefix,operation,onChange){
+  const ops=$('#'+prefix+'Operations');if(!ops)return;ops.innerHTML='';
+  [['add',lang==='fa'?'جمع':'Addition'],['subtract',lang==='fa'?'تفریق':'Subtraction']].forEach(([op,label])=>{const b=document.createElement('button');b.className='operation-btn'+(operation===op?' selected':'');b.textContent=label;b.setAttribute('aria-pressed',String(operation===op));b.onclick=()=>onChange(op);ops.append(b)});
 }
-function renderGamePicker(){renderOperationNumberPicker('games',gameOperation,gameNumber,(op,n)=>{gameOperation=op;gameNumber=n;renderGamePicker()})}
-function renderQuizPicker(){renderOperationNumberPicker('quiz',quizOperation,quizNumber,(op,n)=>{quizOperation=op;quizNumber=n;renderQuizPicker()})}
+function renderGamePicker(){renderOperationNumberPicker('games',gameOperation,op=>{gameOperation=op;renderGamePicker()})}
+function renderQuizPicker(){renderOperationNumberPicker('quiz',quizOperation,op=>{quizOperation=op;renderQuizPicker()})}
 function arithmeticQuestion(base,step,operation){return operation==='subtract'?{a:base+step,b:base,answer:step,op:'−'}:{a:base,b:step,answer:base+step,op:'+'}}
 function practiceQuestionHTML(a,b){
   const first=practiceOperation==='add'?a:a+b;
@@ -1275,7 +1274,9 @@ function nextPracticeQuestion(){
   const a=practiceTable,b=practiceNum;
   const answer=practiceOperation==='add'?a+b:b;
   $('#practiceMeter').textContent=lang==='fa'?`سؤال ${countLabel(practiceNum)} از ۱۰`:`Question ${practiceNum} of 10`;
-  $('#practiceQ').innerHTML=practiceQuestionHTML(a,b);
+  const first=practiceOperation==='add'?a:a+b, second=practiceOperation==='add'?b:a;
+  const op=practiceOperation==='add'?'+':'−';
+  $('#practiceQ').innerHTML=practiceQuestionHTML(a,b)+`<div class="dice-question">${diceHTML(first,1)}<span class="dice-op">${op}</span>${diceHTML(second,1)}</div>`;
   $('#practiceFeedback').textContent='';
   const root=$('#practiceAnswers');root.innerHTML='';
   makeChoices(answer,5).forEach(v=>{
