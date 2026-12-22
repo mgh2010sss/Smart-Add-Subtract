@@ -1172,18 +1172,18 @@ function curriculumSets(operation){
   const addSet=(id,title,description,questions)=>sets.push({id,title,description,questions});
   if(operation==='add'){
     const finger=[];for(let a=1;a<=9;a++)for(let b=a;b<=9;b++)if(a+b<=10)finger.push({a,b,answer:a+b,op:'+'});
-    addSet('finger-add','جمع انگشتی','جمع دو عدد یک‌رقمی با پاسخ ۲ تا ۱۰',finger);
+    addSet('finger-add',lang==='fa'?'جمع انگشتی':'Finger Addition',lang==='fa'?'جمع دو عدد یک‌رقمی با پاسخ ۲ تا ۱۰':'Single-digit addition with answers from 2 to 10',finger);
     const bridge=[];for(let a=2;a<=9;a++)for(let b=a;b<=9;b++)if(a+b>=11&&a+b<=18)bridge.push({a,b,answer:a+b,op:'+'});
-    addSet('single-add-11-18','جمع یک‌رقمی‌ها تا ۱۸','جمع دو عدد یک‌رقمی با پاسخ ۱۱ تا ۱۸',bridge);
+    addSet('single-add-11-18',lang==='fa'?'جمع یک‌رقمی‌ها تا ۱۸':'Single-Digit Addition up to 18',lang==='fa'?'جمع دو عدد یک‌رقمی با پاسخ ۱۱ تا ۱۸':'Single-digit addition with answers from 11 to 18',bridge);
     const tenPlus=[];for(let b=1;b<=9;b++)tenPlus.push({a:10,b,answer:10+b,op:'+'});
-    addSet('ten-plus-single','جمع ۱۰ با یک‌رقمی‌ها','۱۰ به‌علاوه عددهای ۱ تا ۹',tenPlus);
+    addSet('ten-plus-single',lang==='fa'?'جمع ۱۰ با یک‌رقمی‌ها':'Adding 10 and a Single Digit',lang==='fa'?'۱۰ به‌علاوه عددهای ۱ تا ۹':'10 plus numbers from 1 to 9',tenPlus);
     const tens=[];for(let a=10;a<=90;a+=10)for(let b=a;b<=100-a;b+=10)tens.push({a,b,answer:a+b,op:'+'});
-    addSet('tens-add','جمع دسته‌های ده‌تایی','جمع ده‌تایی‌ها با پاسخ ۲۰ تا ۱۰۰',tens);
+    addSet('tens-add',lang==='fa'?'جمع دسته‌های ده‌تایی':'Adding Tens',lang==='fa'?'جمع ده‌تایی‌ها با پاسخ ۲۰ تا ۱۰۰':'Tens addition with answers from 20 to 100',tens);
   }else{
     const finger=[];for(let a=1;a<=10;a++)for(let b=1;b<=a;b++)finger.push({a,b,answer:a-b,op:'−'});
-    addSet('finger-sub','تفریق انگشتی','تفریق در محدوده ۰ تا ۱۰',finger);
+    addSet('finger-sub',lang==='fa'?'تفریق انگشتی':'Finger Subtraction',lang==='fa'?'تفریق در محدوده ۰ تا ۱۰':'Subtraction within 0 to 10',finger);
     const tens=[];for(let a=20;a<=100;a+=10)for(let b=10;b<a;b+=10){const answer=a-b;if(answer>=10&&answer<=90)tens.push({a,b,answer,op:'−'});}
-    addSet('tens-sub','تفریق دسته‌های ده‌تایی','تفریق ده‌تایی‌ها با پاسخ ۱۰ تا ۹۰',tens);
+    addSet('tens-sub',lang==='fa'?'تفریق دسته‌های ده‌تایی':'Subtracting Tens',lang==='fa'?'تفریق ده‌تایی‌ها با پاسخ ۱۰ تا ۹۰':'Tens subtraction with answers from 10 to 90',tens);
   }
   return sets;
 }
