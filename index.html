@@ -486,7 +486,7 @@ body{padding:0}
 .dice-question{display:flex;align-items:center;justify-content:center;gap:7px;flex-wrap:wrap;margin:8px auto 14px;direction:ltr}
 .dice-question{--dsz:clamp(30px,calc((min(100vw - 60px,510px) - 72px) / 5),60px)}
 .dice-question .dice-op{font-size:clamp(38px,9vw,54px);font-weight:1000;color:#176a50;text-shadow:0 2px 0 #fff,0 0 3px #fff;line-height:1}
-.dice-face-group{display:flex;gap:4px;align-items:center;justify-content:center}.dice-question .pdie{width:var(--dsz);height:var(--dsz);flex:0 0 var(--dsz);border-radius:16%;background:#fff;border:1px solid #eadfcc;box-shadow:0 4px 0 #d3d3d3;padding:7%;box-sizing:border-box}.dice-question .pdie svg{width:100%;height:100%;display:block}
+.dice-face-group{display:flex;gap:4px;align-items:center;justify-content:center}.dice-face-group .pdie.removed{opacity:.28;position:relative}.dice-face-group .pdie.removed:after{content:'';position:absolute;left:8%;right:8%;top:48%;height:3px;background:#d62828;border-radius:3px;transform:rotate(-28deg);box-shadow:0 0 1px #fff}.dice-question .pdie{width:var(--dsz);height:var(--dsz);flex:0 0 var(--dsz);border-radius:16%;background:#fff;border:1px solid #eadfcc;box-shadow:0 4px 0 #d3d3d3;padding:7%;box-sizing:border-box}.dice-question .pdie svg{width:100%;height:100%;display:block}
 @media(max-height:700px){.number-children .tablebtn{min-height:58px;max-height:64px}.operation-frame{padding:25px 7px 9px}}
 
 
@@ -1248,6 +1248,9 @@ function curriculumSets(operation){
       else if(q.answer<=100)tens2.push(q);
     }
     addSet('add-level-6',tens1);addSet('add-level-7',tens2);
+    const threeDigitSums=[];
+    for(let a=1;a<=9;a++)for(let b=1;b<=9;b++)for(let c=1;c<=9;c++)threeDigitSums.push({a,b,c,answer:a+b+c,op:'+'});
+    addSet('add-level-8',threeDigitSums);
   }else{
     const level1=[],level2=[];
     for(let a=1;a<=10;a++)for(let b=1;b<a;b++){
@@ -1325,10 +1328,10 @@ function toggleNumberLine(){
 }
 function renderLesson(){
   const q=lessonQuestions[step]||{a:table,b:step+1,answer:table+step+1,op:'+'};
-  const {a,b,answer,op}=q;const isAdd=op==='+';
+  const {a,b,c,answer,op}=q;const isAdd=op==='+';
   // نمایش دو دستهٔ تصویری جداگانه در تمام چهار سطح تفریق؛ بدون تصویر انگشت زیر معادله.
   const showSubtractionGroups=lessonCategoryName.startsWith('sub-level-');
-  $('#lessonEq').innerHTML=`<span class="n1">${countLabel(a)}</span><span class="mul">${op}</span><span class="n2">${countLabel(b)}</span><span class="eq">=</span><span class="ans">${countLabel(answer)}</span>`;
+  $('#lessonEq').innerHTML=`<span class="n1">${countLabel(a)}</span><span class="mul">${op}</span><span class="n2">${countLabel(b)}</span>${c!==undefined?`<span class="mul">+</span><span class="n2">${countLabel(c)}</span>`:''}<span class="eq">=</span><span class="ans">${countLabel(answer)}</span>`;
   const picked=objectChoice(Math.min(10,Math.max(1,a)),Math.min(10,Math.max(1,b)));
   const g=$('#lessonGroups');g.innerHTML='';g.classList.add('lesson-groups-grid');g.style.direction='ltr';
   const addObjectGroup=(count,removed=0)=>{
@@ -1357,7 +1360,7 @@ function renderLesson(){
     }
     visual.append(box);g.append(visual);
   };
-  if(isAdd){addObjectGroup(a);addObjectGroup(b)}
+  if(isAdd){addObjectGroup(a);addObjectGroup(b);if(c!==undefined)addObjectGroup(c)}
   else if(showSubtractionGroups){addObjectGroup(a,b)}
   else{addObjectGroup(a,b)}
   applyLessonLayout();
@@ -1390,12 +1393,13 @@ function questionHTML(a,b,op){
   return `<span class="qg">${countLabel(a)}</span> <span class="op">${op||'×'}</span> <span class="qb">${countLabel(b)}</span> <span class="op">=</span> <span class="qm">${qm}</span>`;
 }
 function makeChoices(answer,spread){
+  const max=Math.max(10,Math.min(27,answer+spread));
   const set=new Set([answer]);let guard=0;
-  while(set.size<4&&guard++<200){
-    const v=Math.max(0,Math.min(10,answer+Math.floor(Math.random()*(spread*2+1))-spread));
+  while(set.size<4&&guard++<300){
+    const v=Math.max(0,Math.min(max,answer+Math.floor(Math.random()*(spread*2+1))-spread));
     if(v!==answer)set.add(v);
   }
-  for(let v=0;v<=10&&set.size<4;v++)set.add(v);
+  for(let v=0;v<=max&&set.size<4;v++)set.add(v);
   return shuffle([...set]);
 }
 function shuffle(arr){for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]]}return arr}
@@ -1448,13 +1452,16 @@ function arithmeticQuestion(base,step,operation){
   return{a,b,answer:a+b,op:'+'};
 }
 function practiceQuestionHTML(q){
-  return `<div class="q-line"><span class="qg">${countLabel(q.a)}</span> <span class="op">${q.op}</span> <span class="qb">${countLabel(q.b)}</span> <span class="op">=</span> <span class="qm">${lang==='fa'?'؟':'?'}</span></div>`;
+  return `<div class="q-line"><span class="qg">${countLabel(q.a)}</span> <span class="op">${q.op}</span> <span class="qb">${countLabel(q.b)}</span>${q.c!==undefined?` <span class="op">+</span> <span class="qb">${countLabel(q.c)}</span>`:''} <span class="op">=</span> <span class="qm">${lang==='fa'?'؟':'?'}</span></div>`;
 }
 function renderPracticeCurrentQuestion(){
   if(!$('#practiceRun').classList.contains('active')||practiceNum<1||practiceNum>practiceQuestionList.length)return;
   const q=practiceQuestionList[practiceNum-1];
   $('#practiceMeter').textContent=lang==='fa'?`سؤال ${countLabel(practiceNum)} از ${countLabel(practiceQuestionList.length)}`:`Question ${practiceNum} of ${practiceQuestionList.length}`;
-  $('#practiceQ').innerHTML=practiceQuestionHTML(q)+`<div class="dice-question">${diceFaceHTML(q.a)}<span class="dice-op">${q.op}</span>${diceFaceHTML(q.b)}</div>`;
+  const diceVisual=q.op==='−'
+    ? `${diceFaceHTML(q.a,q.b)}`
+    : `${diceFaceHTML(q.a)}<span class="dice-op">+</span>${diceFaceHTML(q.b)}${q.c!==undefined?`<span class="dice-op">+</span>${diceFaceHTML(q.c)}`:''}`;
+  $('#practiceQ').innerHTML=practiceQuestionHTML(q)+`<div class="dice-question">${diceVisual}</div>`;
   $('#practiceFeedback').textContent='';
   const root=$('#practiceAnswers');root.innerHTML='';
   makeChoices(q.answer,Math.max(5,Math.ceil(q.answer*.2))).forEach(v=>{
@@ -1514,12 +1521,12 @@ function diceHTML(a,b){
   const cols=a<=5?a:Math.ceil(a/2);
   return `<div class="dice-row" style="--cols:${cols}" aria-hidden="true">`+Array.from({length:a},()=>`<div class="pdie">${dieSVG(b)}</div>`).join('')+`</div>`;
 }
-function diceFaceHTML(n){
+function diceFaceHTML(n,removed=0){
   let faces;
   if(n<=10)faces=[n];
   else if(n%10===0)faces=Array.from({length:n/10},()=>10);
   else faces=[10,n-10];
-  return `<div class="dice-face-group" aria-hidden="true">`+faces.map(v=>`<div class="pdie">${dieSVG(Math.min(10,Math.max(1,v)))}</div>`).join('')+`</div>`;
+  return `<div class="dice-face-group" aria-hidden="true">`+faces.map((v,index)=>`<div class="pdie${index<removed?' removed':''}">${dieSVG(Math.min(10,Math.max(1,v)))}</div>`).join('')+`</div>`;
 }
 
 
