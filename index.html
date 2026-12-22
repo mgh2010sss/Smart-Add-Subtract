@@ -1298,14 +1298,14 @@ function renderQuickReview(){
 }
 function renderNumberLine(q){
   const panel=$('#numberLinePanel');if(!panel)return;
-  const maxValue=Math.max(q.a,q.answer,10),range=maxValue<=20?20:100;
+  const maxValue=Math.max(q.a,q.answer,10),range=maxValue<=20?20:Math.ceil(maxValue/100)*100;
   const x=value=>18+(value/range)*284;
-  const tickStep=range===20?2:10;
+  const tickStep=range===20?1:range/10;
   let ticks='';
-  for(let value=0;value<=range;value++){
+  for(let value=0;value<=range;value+=tickStep){
     const px=x(value),major=value%tickStep===0;
     ticks+=`<line x1="${px}" y1="48" x2="${px}" y2="${major?60:54}" stroke="${major?'#55736a':'#a9bcb4'}" stroke-width="${major?1.8:1}"/>`;
-    if(major)ticks+=`<text x="${px}" y="76" text-anchor="middle" font-size="${range===20?10:11}" fill="#29483e">${countLabel(value)}</text>`;
+    if(major&&(range!==20||value%2===0))ticks+=`<text x="${px}" y="76" text-anchor="middle" font-size="${range===20?10:11}" fill="#29483e">${countLabel(value)}</text>`;
   }
   const sx=x(q.a),ex=x(q.answer),direction=ex>=sx?1:-1;
   const arrow=sx===ex?'':`<path d="M ${sx} 29 L ${ex-direction*4} 29" stroke="#e49a24" stroke-width="3" stroke-linecap="round" marker-end="url(#numberArrow)"/>`;
@@ -1437,14 +1437,8 @@ function arithmeticQuestion(base,step,operation){return operation==='subtract'?{
 function practiceQuestionHTML(q){
   return `<div class="q-line"><span class="qg">${countLabel(q.a)}</span> <span class="op">${q.op}</span> <span class="qb">${countLabel(q.b)}</span> <span class="op">=</span> <span class="qm">${lang==='fa'?'؟':'?'}</span></div>`;
 }
-function nextPracticeQuestion(){
-  if(!$('#practiceRun').classList.contains('active'))return;
-  if(practiceNum>=practiceQuestionList.length){
-    $('#practiceDoneText').textContent=lang==='fa'?`${countLabel(practiceQuestionList.length)} سؤال؛ ${countLabel(practiceCorrect)} پاسخ درست و ${countLabel(practiceWrong)} پاسخ نادرست.`:`${practiceQuestionList.length} questions: ${practiceCorrect} correct and ${practiceWrong} incorrect.`;
-    $('#practiceReviewBtn').style.display=(!practiceReviewMode&&practiceWrongQuestions.length)?'flex':'none';
-    show('practiceDone');showOutcomeEffect(practiceWrong<=4,'practice');return
-  }
-  practiceLocked=false;practiceNum++;
+function renderPracticeCurrentQuestion(){
+  if(!$('#practiceRun').classList.contains('active')||practiceNum<1||practiceNum>practiceQuestionList.length)return;
   const q=practiceQuestionList[practiceNum-1];
   $('#practiceMeter').textContent=lang==='fa'?`سؤال ${countLabel(practiceNum)} از ${countLabel(practiceQuestionList.length)}`:`Question ${practiceNum} of ${practiceQuestionList.length}`;
   $('#practiceQ').innerHTML=practiceQuestionHTML(q)+`<div class="dice-question">${diceFaceHTML(q.a)}<span class="dice-op">${q.op}</span>${diceFaceHTML(q.b)}</div>`;
@@ -1454,6 +1448,16 @@ function nextPracticeQuestion(){
     const btn=document.createElement('button');btn.className='choice';btn.textContent=countLabel(v);
     btn.onclick=()=>answerPractice(btn,v,q.answer);root.append(btn);
   });
+}
+function nextPracticeQuestion(){
+  if(!$('#practiceRun').classList.contains('active'))return;
+  if(practiceNum>=practiceQuestionList.length){
+    $('#practiceDoneText').textContent=lang==='fa'?`${countLabel(practiceQuestionList.length)} سؤال؛ ${countLabel(practiceCorrect)} پاسخ درست و ${countLabel(practiceWrong)} پاسخ نادرست.`:`${practiceQuestionList.length} questions: ${practiceCorrect} correct and ${practiceWrong} incorrect.`;
+    $('#practiceReviewBtn').style.display=(!practiceReviewMode&&practiceWrongQuestions.length)?'flex':'none';
+    show('practiceDone');showOutcomeEffect(practiceWrong<=4,'practice');return
+  }
+  practiceLocked=false;practiceNum++;
+  renderPracticeCurrentQuestion();
 }
 function answerPractice(btn,v,correct){
   if(practiceLocked)return;
@@ -2382,7 +2386,6 @@ function setLang(v){
   $('#keySubmit').textContent=v==='fa'?'ثبت':v==='ar'?'إرسال':'Submit';
   document.querySelectorAll('.key[data-d]').forEach(k=>k.textContent=countLabel(k.dataset.d));
   $('#btnQuickReview').textContent=v==='fa'?'🔍 مرور سریع':v==='ar'?'🔍 مراجعة سريعة':'🔍 Quick Review';
-  if($('#missingNumber').classList.contains('active'))renderMissingPrompt();
   $('#btnBackToLearn').textContent=v==='fa'?'🔙 بازگشت به آموزش':v==='ar'?'🔙 العودة إلى التعلّم':'🔙 Back to Learn';
   $('#duelDoneTitle').textContent=v==='fa'?'پایان مسابقه!':v==='ar'?'انتهت المنافسة!':'Game Over!';
   $('#duelAgainBtn').textContent=v==='fa'?'🔁 مسابقه مجدد':v==='ar'?'🔁 أعد المنافسة':'🔁 Play Again';
@@ -2405,7 +2408,7 @@ function setLang(v){
     renderQuickReview(table);
   }
   if($('#practice').classList.contains('active'))renderPracticeTables();
-  if($('#practiceRun').classList.contains('active'))nextPracticeQuestion();
+  if($('#practiceRun').classList.contains('active'))renderPracticeCurrentQuestion();
   if($('#targetGame').classList.contains('active')&&targetCurrentTarget){
     updateTargetMeter();
     $('#targetInstruction').innerHTML=lang==='fa'
