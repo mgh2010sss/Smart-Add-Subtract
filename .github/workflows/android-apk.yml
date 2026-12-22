@@ -1,0 +1,102 @@
+name: Build Smart Addition Subtraction APK
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'app-icon.svg'
+      - 'manifest.webmanifest'
+      - '.github/workflows/android-apk.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+      - name: Install Android platform and build tools
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - name: Validate web source
+        run: |
+          node --check <(sed -n '/<script>/,/<\/script>/p' index.html | sed '1d;$d')
+      - name: Prepare Capacitor Android project
+        run: |
+          mkdir -p www resources
+          cp index.html www/index.html
+          cp manifest.webmanifest www/manifest.webmanifest
+          cp app-icon.svg www/app-icon.svg
+          cat > package.json <<'EOF'
+          {
+            "name": "smart-addition-subtraction",
+            "version": "1.0.0",
+            "private": true,
+            "description": "جمع و تفریق هوشمند Android app"
+          }
+          EOF
+          cat > capacitor.config.json <<'EOF'
+          {
+            "appId": "com.mgh2010sss.jamvetafriqhooshmand",
+            "appName": "جمع و تفریق هوشمند",
+            "webDir": "www",
+            "bundledWebRuntime": false
+          }
+          EOF
+          npm install @capacitor/core@7 @capacitor/android@7 @capacitor/cli@7 @capacitor/app@7 @capacitor/status-bar@7 @capacitor/splash-screen@7 sharp
+          node -e "require('sharp')('app-icon.svg').resize(1024,1024).png().toFile('resources/icon.png')"
+          npx cap add android
+          npx capacitor-assets generate --android
+          npx cap sync android
+      - name: Configure Android metadata
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          p=Path("android/app/src/main/AndroidManifest.xml")
+          s=p.read_text()
+          s=s.replace('android:exported="true"', 'android:exported="true" android:screenOrientation="portrait"')
+          p.write_text(s)
+          g=Path("android/app/build.gradle")
+          s=g.read_text()
+          s=re.sub(r'versionCode\s+\d+', 'versionCode 1', s, count=1)
+          s=re.sub(r"versionName\s+.*", 'versionName "1.0.0"', s, count=1)
+          s=re.sub(r'release\s*\{\s*minifyEnabled\s+false', 'release {\\n            signingConfig signingConfigs.debug\\n            minifyEnabled false', s, count=1)
+          g.write_text(s)
+          PY
+      - name: Build APKs
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleDebug assembleRelease
+          mkdir -p ../dist
+          cp app/build/outputs/apk/debug/app-debug.apk ../dist/jam-va-tafriq-hooshmand-debug.apk
+          cp app/build/outputs/apk/release/app-release.apk ../dist/jam-va-tafriq-hooshmand-release.apk
+          test -s ../dist/jam-va-tafriq-hooshmand-debug.apk
+          test -s ../dist/jam-va-tafriq-hooshmand-release.apk
+          ls -lh ../dist/*.apk
+      - name: Verify APK signatures
+        run: |
+          APKSIGNER="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -n1)/apksigner"
+          "$APKSIGNER" verify --verbose dist/jam-va-tafriq-hooshmand-debug.apk
+          "$APKSIGNER" verify --verbose dist/jam-va-tafriq-hooshmand-release.apk
+      - name: Upload APK artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: smart-add-subtract-apks
+          path: dist/*.apk
+          if-no-files-found: error
+          retention-days: 90
