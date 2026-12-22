@@ -79,7 +79,7 @@
 .picker-operations .operation-btn{min-height:64px;font-size:clamp(22px,5.5vw,28px)}
 .tablebtn{aspect-ratio:1.55;border-radius:17px;background:linear-gradient(#fff,#dcefe5);box-shadow:0 5px 0 #a6c8b7,0 8px 12px #789d8a55;font-weight:1000;font-size:50px;color:#176a50;border:3px solid white;text-shadow:0 1px #fff;transition:.12s;display:flex;align-items:center;justify-content:center}
 .tablebtn:active{transform:translateY(4px);box-shadow:0 1px 0 #a6c8b7}
-.tablebtn.selected{outline:4px solid #176a50;outline-offset:2px;filter:saturate(1.15);}
+.tablebtn.selected{outline:none;filter:none;}
 .tablebtn:nth-child(6n+1){background:linear-gradient(#ffe98b,#ffc34d);color:#754500;box-shadow:0 5px 0 #d69a32}
 .tablebtn:nth-child(6n+2){background:linear-gradient(#baf2d4,#63d2a0);color:#075b3c;box-shadow:0 5px 0 #36a979}
 .tablebtn:nth-child(6n+3){background:linear-gradient(#bceaff,#65c8f2);color:#075275;box-shadow:0 5px 0 #369bc8}
@@ -165,7 +165,7 @@ html[lang="en"] .question .qm{transform:none}
 .target-progress{font-size:13px;font-weight:bold;color:#754500;line-height:1.5}
 .target-instruction{text-align:center;font-size:15px;font-weight:bold;color:#176a50;margin-bottom:12px;line-height:1.6}
 .target-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-width:420px;margin:0 auto;direction:ltr}
-.target-pair{min-height:64px;border-radius:14px;border:3px solid #141414;background:linear-gradient(145deg,#fff,#d9f1ff);box-shadow:0 5px 0 #80afc8,0 8px 12px rgba(0,0,0,0.1);color:#174e68;font-size:clamp(22px,6vw,30px);font-weight:1000;display:flex;align-items:center;justify-content:center;gap:4px;transition:0.15s;direction:ltr;padding:8px 4px;text-shadow:none}
+.target-pair{min-height:72px;border-radius:14px;border:3px solid #141414;background:linear-gradient(145deg,#fff,#d9f1ff);box-shadow:0 5px 0 #80afc8,0 8px 12px rgba(0,0,0,0.1);color:#174e68;font-size:clamp(22px,6vw,30px);font-weight:1000;display:flex;align-items:center;justify-content:center;gap:4px;transition:0.15s;direction:ltr;padding:8px 4px;text-shadow:none}
 .target-pair:active{transform:translateY(4px);box-shadow:0 1px 0 #80afc8}
 .target-pair.correct{background:linear-gradient(145deg,#a9f1bd,#36c56d);box-shadow:0 5px 0 #21864b;color:#064c29;cursor:default;pointer-events:none;animation:targetPop 0.45s cubic-bezier(0.175,0.885,0.32,1.275)}
 .target-pair.wrong{background:linear-gradient(145deg,#ffb0a7,#ed5b55);box-shadow:0 5px 0 #a83b37;color:#6b1515;animation:shake 0.4s}
@@ -441,6 +441,7 @@ body{padding:0}
 #learnOperations[hidden],#learnTables[hidden],#practiceOperations[hidden],#practiceTables[hidden]{display:none!important}
 @media(max-width:380px){.number-children{gap:6px}.number-children .tablebtn{min-height:44px;font-size:25px}.operation-branches{gap:8px}}
 
+.operation-selector{margin:12px auto 10px;width:100%;max-width:560px;gap:14px}.operation-selector .operation-btn{min-height:clamp(82px,12vh,96px);font-size:clamp(26px,6.5vw,34px);border-radius:19px;box-shadow:0 6px 0 #172b55,0 9px 14px #789d8a44}.operation-selector .operation-btn.selected{box-shadow:0 6px 0 #81204c,0 9px 14px #789d8a44;outline:3px solid #f4b8d4;outline-offset:2px}
 .operation-frame{border:3px solid #9876c9;border-radius:20px;padding:11px 10px 13px;margin:10px auto 4px;background:linear-gradient(160deg,#fbfaff,#f0eaff);box-shadow:inset 0 0 0 2px #fff,0 4px 0 #d0c2e9;width:100%;box-sizing:border-box}
 .operation-branches{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .operation-btn{min-height:54px;border:3px solid #fff;border-radius:15px;background:linear-gradient(145deg,#243b73,#4568a8);color:#fff;box-shadow:0 4px 0 #172b55;font-size:clamp(19px,5vw,25px);font-weight:1000}
@@ -1146,27 +1147,26 @@ document.addEventListener('visibilitychange',()=>{
 
 /* ============ آموزش ============ */
 function buildOperationTab(frame,host,operation,onChange){
-  host.innerHTML='';
-  const activeLabel=operation==='add'?(lang==='fa'?'جمع':'Addition'):(lang==='fa'?'تفریق':'Subtraction');
-  const otherOperation=operation==='add'?'subtract':'add';
-  const otherLabel=otherOperation==='add'?(lang==='fa'?'جمع':'Addition'):(lang==='fa'?'تفریق':'Subtraction');
+  const old=frame.parentElement.querySelector(':scope > .operation-selector');
+  if(old)old.remove();
   const branches=document.createElement('div');
-  branches.className='operation-branches';
-  [[operation,activeLabel,true],[otherOperation,otherLabel,false]].forEach(([op,label,selected])=>{
+  branches.className='operation-branches operation-selector';
+  [['add',lang==='fa'?'جمع':'Addition'],['subtract',lang==='fa'?'تفریق':'Subtraction']].forEach(([op,label])=>{
     const button=document.createElement('button');
+    const selected=op===operation;
     button.className='operation-btn'+(selected?' selected':'');
     button.textContent=label;
     button.setAttribute('aria-pressed',selected?'true':'false');
     button.onclick=()=>onChange(op);
     branches.append(button);
   });
-  host.append(branches);
+  frame.parentElement.insertBefore(branches,frame);
 }
 function renderTables(){
   learningChoosingOperation=true;$('#chooseTitle').textContent=lang==='fa'?'عملیات و عدد را انتخاب کن':'Choose an operation and number';
   const frame=$('#learnChoiceFrame');
   const nums=document.createElement('div');nums.className='tables number-children';
-  for(let i=1;i<=10;i++){const b=document.createElement('button');b.className='tablebtn'+(table===i?' selected':'');b.textContent=countLabel(i);b.onclick=()=>{table=i;step=0;show('lesson');renderLesson()};nums.append(b)}
+  for(let i=1;i<=10;i++){const b=document.createElement('button');b.className='tablebtn';b.textContent=countLabel(i);b.onclick=()=>{table=i;step=0;show('lesson');renderLesson()};nums.append(b)}
   buildOperationTab(frame,frame,learningOperation,op=>{learningOperation=op;renderTables()});
   frame.append(nums);
 }
@@ -1265,7 +1265,7 @@ function renderPracticeTables(){
   practiceChoosingOperation=true;$('#practiceTitle').textContent=lang==='fa'?'عملیات و عدد را برای تمرین انتخاب کن':'Choose an operation and number to practise';
   const frame=$('#practiceChoiceFrame');
   const nums=document.createElement('div');nums.className='tables number-children';
-  for(let i=1;i<=10;i++){const b=document.createElement('button');b.className='tablebtn'+(practiceTable===i?' selected':'');b.textContent=countLabel(i);b.onclick=()=>{practiceTable=i;practiceNum=0;practiceCorrect=0;practiceWrong=0;practiceLocked=false;show('practiceRun');nextPracticeQuestion()};nums.append(b)}
+  for(let i=1;i<=10;i++){const b=document.createElement('button');b.className='tablebtn';b.textContent=countLabel(i);b.onclick=()=>{practiceTable=i;practiceNum=0;practiceCorrect=0;practiceWrong=0;practiceLocked=false;show('practiceRun');nextPracticeQuestion()};nums.append(b)}
   buildOperationTab(frame,frame,practiceOperation,op=>{practiceOperation=op;renderPracticeTables()});
   frame.append(nums);
 }
@@ -1383,12 +1383,34 @@ function nextTargetRound(){
   if(!$('#targetGame').classList.contains('active'))return;
   targetRound++;if(targetRound>TARGET_ROUNDS){finishTargetGame();return}
   targetLocked=false;targetFoundPairs=0;
-  const step=1+Math.floor(Math.random()*10),q=arithmeticQuestion(gameNumber,step,gameOperation);
-  targetCurrentTarget=q.answer;targetCurrentValid=[[q.a,q.b]];targetTotalPairs=1;
-  const cards=[{pair:[q.a,q.b],correct:true}],used=new Set([q.answer]);
-  while(cards.length<5){const alt=arithmeticQuestion(gameNumber,1+Math.floor(Math.random()*10),gameOperation);if(used.has(alt.answer))continue;used.add(alt.answer);cards.push({pair:[alt.a,alt.b],correct:false})}
+  let pairs=[],target=0;
+  if(gameOperation==='add'){
+    const candidates=[];
+    for(let total=6;total<=18;total++){
+      const valid=[];
+      for(let a=1;a<=10;a++)for(let b=a;b<=10;b++)if(a+b===total)valid.push([a,b]);
+      if(valid.length>=3&&valid.length<=5)candidates.push({target:total,pairs:valid});
+    }
+    const chosen=pick(candidates);target=chosen.target;pairs=shuffle([...chosen.pairs]);
+  }else{
+    const difference=1+Math.floor(Math.random()*10);
+    target=difference;
+    pairs=shuffle(Array.from({length:10},(_,i)=>[i+1+difference,i+1]));
+    if(pairs.length>5)pairs=pairs.slice(0,5);
+  }
+  targetCurrentTarget=target;targetCurrentValid=pairs;targetTotalPairs=pairs.length;
+  const cards=pairs.map(pair=>({pair,correct:true}));
+  const used=new Set(pairs.map(pair=>pair.join(':')));
+  while(cards.length<8){
+    let a,b;
+    if(gameOperation==='add'){a=1+Math.floor(Math.random()*10);b=1+Math.floor(Math.random()*10);if(a>b)[a,b]=[b,a];}
+    else{b=1+Math.floor(Math.random()*10);a=b+1+Math.floor(Math.random()*10);}
+    const key=a+':'+b;
+    if(used.has(key))continue;
+    used.add(key);cards.push({pair:[a,b],correct:false});
+  }
   shuffle(cards);updateTargetMeter();
-  $('#targetInstruction').innerHTML=lang==='fa'? `عبارت درست را پیدا کن؛ جواب باید <b>${countLabel(targetCurrentTarget)}</b> باشد`:`Find the expression equal to <b>${targetCurrentTarget}</b>`;
+  $('#targetInstruction').innerHTML=lang==='fa'? `همه عبارت‌هایی را پیدا کن که جوابشان <b>${countLabel(targetCurrentTarget)}</b> می‌شود`:`Find all expressions equal to <b>${targetCurrentTarget}</b>`;
   const grid=$('#targetGrid');grid.innerHTML='';
   cards.forEach(card=>{const btn=document.createElement('button');btn.className='target-pair';btn.innerHTML=`<span>${countLabel(card.pair[0])}</span><span>${gameOperation==='add'?'+':'−'}</span><span>${countLabel(card.pair[1])}</span>`;btn.onclick=()=>handleTargetTap(btn,card.correct);grid.appendChild(btn)});
 }
