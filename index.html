@@ -1952,13 +1952,12 @@ function nextMatchRound(){
     if(used.has(q.answer))continue;used.add(q.answer);items.push({a:q.a,b:q.b,op:q.op,ans:q.answer,done:false});
   }
   /* یک گزینهٔ اشتباه: نزدیک به یکی از جواب‌ها ولی برابر هیچ‌کدام نیست */
-  let wrong=0;guard=0;
+  let wrong=-1;guard=0;
   while(guard++<500){
-    const base=items[Math.floor(Math.random()*items.length)].ans;
     const candidates=Array.from({length:11},(_,i)=>i).filter(v=>!used.has(v));
     if(candidates.length){wrong=pick(candidates);break}
   }
-  if(!wrong)wrong=Math.max(...items.map(i=>i.ans))+1;
+  if(wrong<0)wrong=Math.max(...items.map(i=>i.ans))+1;
   matchItems=items;
   matchChips=shuffle([...items.map((it,i)=>({id:'c'+i,val:it.ans,used:false,extra:false})),{id:'cx',val:wrong,used:false,extra:true}]);
   renderMatch();updateMatchMeter();matchApplyLang();
