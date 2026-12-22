@@ -1244,7 +1244,8 @@ function curriculumSets(operation){
     const tens1=[],tens2=[];
     for(let a=10;a<=90;a+=10)for(let b=a;b<=90;b+=10){
       const q={a,b,answer:a+b,op:'+'};
-      if(a<=50&&b<=50)tens1.push(q);else tens2.push(q);
+      if(a<=50&&b<=50)tens1.push(q);
+      else if(q.answer<=100)tens2.push(q);
     }
     addSet('add-level-6',tens1);addSet('add-level-7',tens2);
   }else{
@@ -1524,19 +1525,11 @@ function diceFaceHTML(n){
 
 /* ============ عدد هدف ============ */
 function buildTargetQueue(){
-  const base=shuffle([...TARGET_CANDIDATES]);
-  const repeatPool=shuffle([...TARGET_CANDIDATES]);
-  const extras=[repeatPool[0],repeatPool[1]];
-  let queue=shuffle([...base,...extras]);
-  for(let i=1;i<queue.length;i++){
-    if(queue[i]===queue[i-1]){
-      for(let j=i+1;j<queue.length;j++){
-        if(queue[j]!==queue[i-1]){
-          [queue[i],queue[j]]=[queue[j],queue[i]];
-          break;
-        }
-      }
-    }
+  const candidates=gameOperation==='add'?[6,7]:[3,4,5];
+  const queue=[];
+  while(queue.length<TARGET_ROUNDS){
+    const available=candidates.filter(value=>value!==queue[queue.length-1]);
+    queue.push(shuffle(available)[0]);
   }
   return queue;
 }
@@ -1553,11 +1546,10 @@ function nextTargetRound(){
   targetRound++;if(targetRound>TARGET_ROUNDS){finishTargetGame();return}
   targetLocked=false;targetFoundPairs=0;
   let target=0,pairs=[];
+  target=targetQueue[targetRound-1];
   if(gameOperation==='add'){
-    target=pick([6,7]);
     for(let a=1;a<=5;a++)for(let b=a;b<=5;b++)if(a+b===target)pairs.push([a,b]);
   }else{
-    target=pick([3,4,5]);
     for(let a=2;a<=10;a++)for(let b=1;b<a;b++)if(a-b===target)pairs.push([a,b]);
     pairs=shuffle(pairs).slice(0,3);
   }
@@ -1915,7 +1907,7 @@ $('#tfBack').onclick=()=>show('gamesPick');
 /* ============ بکش و بگذار ============ */
 const MATCH_ROUNDS=3;
 let matchRound=0,matchMistakes=0,matchLocked=false,matchItems=[],matchChips=[],matchSel=null,matchDrag=null,matchNoClickUntil=0;
-function matchCount(){return 3}
+function matchCount(){return 4}
 function matchApplyLang(){
   const fa=lang==='fa', ar=lang==='ar';
   $('#btnMatchGame').textContent=fa?'✋ بکش و بگذار':ar?'✋ اسحب وأفلت':'✋ Drag & Drop';
