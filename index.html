@@ -1271,7 +1271,8 @@ function renderPracticeTables(){
 }
 function renderOperationNumberPicker(prefix,operation,onChange){
   const ops=$('#'+prefix+'Operations');if(!ops)return;
-  buildOperationTab(ops,ops,operation,onChange);
+  const frame=ops.closest('.operation-frame')||ops;
+  buildOperationTab(frame,ops,operation,onChange);
 }
 function renderGamePicker(){
   $('#gamesModeTitle').textContent=lang==='fa'?'یک بازی انتخاب کن':'Choose a game';
