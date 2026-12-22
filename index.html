@@ -2267,7 +2267,7 @@ function renderInfoText(value,kind){
   // فاصله‌های دوبلِ متن به یک شکست خط تبدیل می‌شوند تا فاصله پاراگراف‌ها با فاصله خطوط یکسان باشد.
   const normalized=String(value).replace(/\r\n?/g,'\n').replace(/\n{2,}/g,'\n');
   const safe=normalized.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-  if(kind==='about')return safe.replace(/(با سلام و احترام؛|چرا جدول ضرب هوشمند؟|ساختار و امکانات اپلیکیشن؛|هدف ما؛|سخن پایانی؛)/g,'<strong class="info-heading">$1</strong>');
+  if(kind==='about')return safe.replace(/(با سلام و احترام؛|ساختار برنامه؛|هدف ما؛)/g,'<strong class="info-heading">$1</strong>');
   return safe.replace(/(اول آموزش:|دوم تمرین:|سوم بازی و آزمون:)/g,'<strong>$1</strong>');
 }
 function updateExitRatingLabels(){
