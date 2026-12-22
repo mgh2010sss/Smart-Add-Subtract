@@ -1262,8 +1262,8 @@ function renderQuickReview(){
 function renderLesson(){
   const q=lessonQuestions[step]||{a:table,b:step+1,answer:table+step+1,op:'+'};
   const {a,b,answer,op}=q;const isAdd=op==='+';
-  // نمایش دو دستهٔ جداگانه در سطح اول تفریق؛ بدون تصویر انگشت زیر معادله.
-  const showHands=lessonCategoryName==='sub-level-1';
+  // نمایش دو دستهٔ تصویری جداگانه در تمام چهار سطح تفریق؛ بدون تصویر انگشت زیر معادله.
+  const showSubtractionGroups=lessonCategoryName.startsWith('sub-level-');
   $('#lessonEq').innerHTML=`<span class="n1">${countLabel(a)}</span><span class="mul">${op}</span><span class="n2">${countLabel(b)}</span><span class="eq">=</span><span class="ans">${countLabel(answer)}</span>`;
   const picked=objectChoice(Math.min(10,Math.max(1,a)),Math.min(10,Math.max(1,b)));
   const g=$('#lessonGroups');g.innerHTML='';g.classList.add('lesson-groups-grid');g.style.direction='ltr';
@@ -1294,7 +1294,7 @@ function renderLesson(){
     visual.append(box);g.append(visual);
   };
   if(isAdd){addObjectGroup(a);addObjectGroup(b)}
-  else if(showHands){addObjectGroup(a);addObjectGroup(b,b)}
+  else if(showSubtractionGroups){addObjectGroup(a);addObjectGroup(b,b)}
   else{addObjectGroup(a,b)}
   applyLessonLayout();
   $('#lessonHint').textContent=isAdd
