@@ -848,7 +848,7 @@ let practiceTable=2, practiceNum=0, practiceLocked=false, practiceCorrect=0, pra
 let practiceWrongQuestions=[],practiceReviewMode=false;
 let numberLineVisible=false;
 let missingRound=0,missingScore=0,missingLocked=false,missingQuestion=null,missingAnsweredValue=null;
-const MISSING_ROUNDS=10;
+const MISSING_ROUNDS=5;
 let lessonQuestions=[], practiceQuestionList=[], lessonCategoryName='';
 let quizLevel='easy', quizList=[], quizIndex=0, quizScore=0, quizLocked=false;
 let quizMode='choices';
@@ -864,15 +864,15 @@ function later(fn,ms){const id=window.setTimeout(()=>{timers.delete(id);fn()},ms
 function clearTimers(){timers.forEach(id=>window.clearTimeout(id));timers.clear()}
 
 let duelRound=0;
-let duelMaxRounds=20;
+let duelMaxRounds=5;
 let duelP1Score=0;
 let duelP2Score=0;
 let duelLocked=false;
 let duelP1HasAnswered=false;
 let duelP2HasAnswered=false;
 
-const TARGET_ROUNDS=10;
-const TARGET_CANDIDATES=[12,16,18,20,24,30,36,40];
+const TARGET_ROUNDS=5;
+const TARGET_CANDIDATES=[5,6,7];
 let targetQueue=[];
 let targetRound=0;
 let targetWrongCount=0;
@@ -882,7 +882,7 @@ let targetCurrentValid=[];
 let targetLocked=false;
 let targetCurrentTarget=0;
 
-const MEMORY_PAIRS=6;
+const MEMORY_PAIRS=4;
 let memoryTable=2;
 let memoryCards=[];
 let memoryFlipped=[];
@@ -894,12 +894,12 @@ let memoryLocked=false;
 /* نسل بازی حافظه — جلوگیری از race condition */
 let memoryGameId=0;
 
-const WHICH_ROUNDS=10;
+const WHICH_ROUNDS=5;
 let whichRound=0;
 let whichWrongCount=0;
 let whichLocked=false;let whichOptions=[];
 
-const TF_ROUNDS=10;
+const TF_ROUNDS=6;
 let tfQueue=[],tfRound=0,tfWrong=0,tfLocked=false,tfIsTrue=true,tfCorrectStreak=0,tfWrongStreak=0;
 
 /* ============ پول‌های ایموجی — فقط large + medium، بدون سیب سبز ============ */
@@ -1387,12 +1387,12 @@ function questionHTML(a,b,op){
 }
 function makeChoices(answer,spread){
   const set=new Set([answer]);let guard=0;
-  while(set.size<4&&guard++<300){
-    const v=Math.max(1,answer+Math.floor(Math.random()*(spread*2+1))-spread);
+  while(set.size<4&&guard++<200){
+    const v=Math.max(0,Math.min(10,answer+Math.floor(Math.random()*(spread*2+1))-spread));
     if(v!==answer)set.add(v);
   }
-  let x=1;while(set.size<4){set.add(answer+x);x++}
-  return[...set].sort(()=>Math.random()-.5);
+  for(let v=0;v<=10&&set.size<4;v++)set.add(v);
+  return shuffle([...set]);
 }
 function shuffle(arr){for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]]}return arr}
 
@@ -1435,7 +1435,14 @@ function renderQuizPicker(){
   $('#quizModeTitle').textContent=lang==='fa'?'یک آزمون انتخاب کن':'Choose a quiz';
   renderOperationNumberPicker('quiz',quizOperation,op=>{quizOperation=op;renderQuizPicker()});
 }
-function arithmeticQuestion(base,step,operation){return operation==='subtract'?{a:base+step,b:base,answer:step,op:'−'}:{a:base,b:step,answer:base+step,op:'+'}}
+function arithmeticQuestion(base,step,operation){
+  if(operation==='subtract'){
+    const a=2+Math.floor(Math.random()*9),b=1+Math.floor(Math.random()*(a-1));
+    return{a,b,answer:a-b,op:'−'};
+  }
+  const a=1+Math.floor(Math.random()*9),b=1+Math.floor(Math.random()*(10-a));
+  return{a,b,answer:a+b,op:'+'};
+}
 function practiceQuestionHTML(q){
   return `<div class="q-line"><span class="qg">${countLabel(q.a)}</span> <span class="op">${q.op}</span> <span class="qb">${countLabel(q.b)}</span> <span class="op">=</span> <span class="qm">${lang==='fa'?'؟':'?'}</span></div>`;
 }
@@ -1640,8 +1647,11 @@ function startMemoryGame(){
   speak(lang==='fa'?`بازی حافظه جدول ${countLabel(memoryTable)}`:lang==='ar'?`لعبة الذاكرة لجدول الضرب ${countLabel(memoryTable)}`:`Memory game of table ${memoryTable}`);
 }
 function buildMemoryDeck(table){
-  const steps=shuffle([1,2,3,4,5,6,7,8,9,10]).slice(0,MEMORY_PAIRS),cards=[];
-  steps.forEach((step,idx)=>{const q=arithmeticQuestion(table,step,gameOperation);cards.push({pairId:idx,type:'equation',a:q.a,b:q.b,op:q.op});cards.push({pairId:idx,type:'answer',value:q.answer})});
+  const cards=[];
+  for(let idx=0;idx<MEMORY_PAIRS;idx++){
+    const q=arithmeticQuestion(table,1,gameOperation);
+    cards.push({pairId:idx,type:'equation',a:q.a,b:q.b,op:q.op});cards.push({pairId:idx,type:'answer',value:q.answer});
+  }
   return shuffle(cards);
 }
 function updateMemoryStats(){
@@ -1752,8 +1762,14 @@ function startWhichGame(){
   nextWhichRound();
 }
 function generateWhichRound(){
-  const steps=shuffle([1,2,3,4,5,6,7,8,9,10]).slice(0,4);
-  return shuffle(steps.map((step,index)=>{const q=arithmeticQuestion(gameNumber,step,gameOperation);let display=index===0?q.answer:q.answer+(Math.random()<.5?-1:1)*(1+Math.floor(Math.random()*4));if(display<0)display=q.answer+1+Math.floor(Math.random()*4);return{a:q.a,b:q.b,op:q.op,display,isCorrect:index===0}}));
+  const correctIndex=Math.floor(Math.random()*3),options=[];
+  for(let i=0;i<3;i++){
+    const q=arithmeticQuestion(gameNumber,1,gameOperation);
+    let display=q.answer;
+    if(i!==correctIndex){const alternatives=Array.from({length:11},(_,v)=>v).filter(v=>v!==q.answer);display=pick(alternatives);}
+    options.push({a:q.a,b:q.b,op:q.op,display,isCorrect:i===correctIndex});
+  }
+  return shuffle(options);
 }
 function renderWhichGrid(){
   const grid=$('#whichGrid');
@@ -1853,8 +1869,7 @@ function nextTFRound(){
   tfRound++;
   if(tfRound>TF_ROUNDS){finishTFGame();return}
   tfLocked=false;
-  const step=1+Math.floor(Math.random()*10);
-  const q=arithmeticQuestion(gameNumber,step,gameOperation);
+  const q=arithmeticQuestion(gameNumber,1,gameOperation);
   const {a,b,answer:real,op}=q;
   tfIsTrue=tfQueue[tfRound-1];
   let shown=real;
@@ -1900,7 +1915,7 @@ $('#tfBack').onclick=()=>show('gamesPick');
 /* ============ بکش و بگذار ============ */
 const MATCH_ROUNDS=3;
 let matchRound=0,matchMistakes=0,matchLocked=false,matchItems=[],matchChips=[],matchSel=null,matchDrag=null,matchNoClickUntil=0;
-function matchCount(){return window.innerHeight<620?4:5}
+function matchCount(){return 3}
 function matchApplyLang(){
   const fa=lang==='fa', ar=lang==='ar';
   $('#btnMatchGame').textContent=fa?'✋ بکش و بگذار':ar?'✋ اسحب وأفلت':'✋ Drag & Drop';
@@ -1936,15 +1951,15 @@ function nextMatchRound(){
   const items=[],used=new Set();
   let guard=0;
   while(items.length<n&&guard++<500){
-    const step=1+Math.floor(Math.random()*10),q=arithmeticQuestion(gameNumber,step,gameOperation);
+    const q=arithmeticQuestion(gameNumber,1,gameOperation);
     if(used.has(q.answer))continue;used.add(q.answer);items.push({a:q.a,b:q.b,op:q.op,ans:q.answer,done:false});
   }
   /* یک گزینهٔ اشتباه: نزدیک به یکی از جواب‌ها ولی برابر هیچ‌کدام نیست */
   let wrong=0;guard=0;
   while(guard++<500){
     const base=items[Math.floor(Math.random()*items.length)].ans;
-    const v=base+(Math.random()<.5?-1:1)*(1+Math.floor(Math.random()*4));
-    if(v>0&&!used.has(v)){wrong=v;break}
+    const candidates=Array.from({length:11},(_,i)=>i).filter(v=>!used.has(v));
+    if(candidates.length){wrong=pick(candidates);break}
   }
   if(!wrong)wrong=Math.max(...items.map(i=>i.ans))+1;
   matchItems=items;
@@ -2052,16 +2067,16 @@ $('#matchBack').onclick=()=>show('gamesPick');
 function generateUniqueQuestions(maxOperand,count){
   const pool=[];
   for(let a=1;a<=maxOperand;a++)for(let b=1;b<=maxOperand;b++){
-    if(quizOperation==='add'&&a<=b)pool.push({a,b,answer:a+b,op:'+'});
+    if(quizOperation==='add'&&a<=b&&a+b<=10)pool.push({a,b,answer:a+b,op:'+'});
     else if(quizOperation==='subtract'&&a>=b)pool.push({a,b,answer:a-b,op:'−'});
   }
   return shuffle(pool).slice(0,Math.min(count,pool.length));
 }
 function buildQuizList(level){
-  if(level==='easy')return generateUniqueQuestions(7,24);
-  if(level==='medium')return generateUniqueQuestions(9,32);
-  if(level==='hard')return generateUniqueQuestions(10,40);
-  if(level==='typing')return generateUniqueQuestions(10,20);
+  if(level==='easy')return generateUniqueQuestions(5,5);
+  if(level==='medium')return generateUniqueQuestions(7,7);
+  if(level==='hard')return generateUniqueQuestions(10,10);
+  if(level==='typing')return generateUniqueQuestions(10,5);
   return[];
 }
 function startQuiz(level){
@@ -2095,7 +2110,7 @@ function renderQuizQuestion(){
   $('#quizFeedback').textContent='';
   announceMultiplicationQuestion(a,b);
   if(quizMode==='choices'){
-    const spread=quizLevel==='hard'?3:(quizLevel==='medium'?5:8);
+    const spread=quizLevel==='hard'?3:2;
     const root=$('#answers');root.innerHTML='';
     makeChoices(answer,spread).forEach(v=>{
       const btn=document.createElement('button');
@@ -2183,8 +2198,8 @@ function nextMissingQuestion(){
   }
   missingRound++;missingLocked=false;missingAnsweredValue=null;
   const op=quizOperation==='add'?'+':'−';let a,b,answer;
-  if(op==='+'){a=1+Math.floor(Math.random()*9);b=1+Math.floor(Math.random()*9);answer=a+b;}
-  else{a=2+Math.floor(Math.random()*17);b=1+Math.floor(Math.random()*(a-1));answer=a-b;}
+  if(op==='+'){a=1+Math.floor(Math.random()*9);b=1+Math.floor(Math.random()*(10-a));answer=a+b;}
+  else{a=2+Math.floor(Math.random()*9);b=1+Math.floor(Math.random()*(a-1));answer=a-b;}
   const hidden=Math.floor(Math.random()*3);
   missingQuestion={a,b,answer,op,hidden,correct:hidden===0?a:hidden===1?b:answer};
   renderMissingPrompt();
@@ -2248,9 +2263,8 @@ function nextDuelQuestion(){
 function generatePlayerOptions(correct){
   let opts=new Set([correct]);
   while(opts.size<3){
-    let offset=Math.floor(Math.random()*12)-6;
-    let v=correct+offset;
-    if(v>0&&v!==correct)opts.add(v);
+    let v=Math.floor(Math.random()*11);
+    if(v!==correct)opts.add(v);
   }
   return shuffle([...opts]);
 }
@@ -2379,10 +2393,10 @@ function setLang(v){
   tfApplyLang();
   matchApplyLang();
 
-  $('#lvEasy').textContent=v==='fa'?'🌱 آسان — ۲۴ سؤال':v==='ar'?'🌱 سهل — ٢٤ سؤالاً':'🌱 Easy — 24 questions';
-  $('#lvMedium').textContent=v==='fa'?'🧠 متوسط — ۳۲ سؤال':v==='ar'?'🧠 متوسط — ٣٢ سؤالاً':'🧠 Medium — 32 questions';
-  $('#lvHard').textContent=v==='fa'?'🔥 سخت — ۴۰ سؤال':v==='ar'?'🔥 صعب — ٤٠ سؤالاً':'🔥 Hard — 40 questions';
-  $('#lvTyping').textContent=v==='fa'?'⌨️ آزمون کتبی':v==='ar'?'⌨️ اختبار كتابي':'⌨️ Written Quiz';
+  $('#lvEasy').textContent=v==='fa'?'🌱 آسان — ۵ سؤال':v==='ar'?'🌱 سهل — ٥ أسئلة':'🌱 Easy — 5 questions';
+  $('#lvMedium').textContent=v==='fa'?'🌼 متوسط — ۷ سؤال':v==='ar'?'🌼 متوسط — ٧ أسئلة':'🌼 Medium — 7 questions';
+  $('#lvHard').textContent=v==='fa'?'⭐ چالشی — ۱۰ سؤال':v==='ar'?'⭐ تحدّي — ١٠ أسئلة':'⭐ Challenge — 10 questions';
+  $('#lvTyping').textContent=v==='fa'?'⌨️ آزمون کتبی — ۵ سؤال':v==='ar'?'⌨️ اختبار كتابي — ٥ أسئلة':'⌨️ Written Quiz — 5 questions';
   $('#lvDuel').textContent=v==='fa'?'⚔️ مسابقه دو نفره':v==='ar'?'⚔️ منافسة لاعبين':'⚔️ Two-Player Duel';
   $('#quizDoneTitle').textContent=v==='fa'?'آزمون تمام شد':v==='ar'?'انتهى الاختبار':'Quiz finished';
   $('#quizAgain').textContent=v==='fa'?'🔁 دوباره همین سطح':v==='ar'?'🔁 أعد المستوى نفسه':'🔁 Play again';
