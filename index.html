@@ -455,14 +455,6 @@ body{padding:0}
 .dice-face-group{display:flex;gap:4px;align-items:center;justify-content:center}.dice-question .pdie{width:var(--dsz);height:var(--dsz);flex:0 0 var(--dsz);border-radius:16%;background:#fff;border:1px solid #eadfcc;box-shadow:0 4px 0 #d3d3d3;padding:7%;box-sizing:border-box}.dice-question .pdie svg{width:100%;height:100%;display:block}
 @media(max-height:700px){.number-children .tablebtn{min-height:58px;max-height:64px}.operation-frame{padding:25px 7px 9px}}
 
-.operation-picker-wrap{position:relative;width:100%;padding-top:27px}
-.operation-picker-wrap>.operation-frame{position:relative;margin:0 auto 4px;padding:27px 10px 13px;border:3px solid #9876c9;border-radius:20px;background:linear-gradient(160deg,#fbfaff,#f0eaff);box-shadow:inset 0 0 0 2px #fff,0 4px 0 #d0c2e9}
-.operation-picker-wrap .operation-tab{position:absolute;top:-27px;width:calc(50% - 14px);height:55px;min-height:55px;border-radius:15px 15px 0 0;border:3px solid #9876c9;border-bottom-color:#fbfaff;box-shadow:none;z-index:3}
-.operation-picker-wrap>.operation-outside{position:absolute;top:0;width:calc(50% - 14px);height:55px;min-height:55px;border:3px solid #fff;border-radius:15px;background:linear-gradient(145deg,#243b73,#4568a8);color:#fff;box-shadow:0 4px 0 #172b55;font-size:clamp(19px,5vw,25px);font-weight:1000;z-index:2}
-.operation-picker-wrap .operation-frame>.operation-branches{display:block;height:0;min-height:0}
-.operation-picker-wrap .operation-frame .number-children{margin-top:0}
-.operation-picker-wrap .compact-frame{padding-top:28px}
-.operation-picker-wrap .compact-frame .menu{margin-top:12px!important}
 
 </style></head><body><div id="startupSplash" aria-hidden="true"></div><main id="app" class="on-home">
 <div class="top">
@@ -1154,28 +1146,21 @@ document.addEventListener('visibilitychange',()=>{
 
 /* ============ آموزش ============ */
 function buildOperationTab(frame,host,operation,onChange){
-  const wrap=frame.parentElement.classList.contains('operation-picker-wrap')?frame.parentElement:(()=>{
-    const w=document.createElement('div');w.className='operation-picker-wrap';
-    frame.parentNode.insertBefore(w,frame);w.appendChild(frame);return w;
-  })();
-  wrap.querySelectorAll(':scope > .operation-outside').forEach(x=>x.remove());
   host.innerHTML='';
   const activeLabel=operation==='add'?(lang==='fa'?'جمع':'Addition'):(lang==='fa'?'تفریق':'Subtraction');
   const otherOperation=operation==='add'?'subtract':'add';
   const otherLabel=otherOperation==='add'?(lang==='fa'?'جمع':'Addition'):(lang==='fa'?'تفریق':'Subtraction');
-  const active=document.createElement('button');
-  active.className='operation-btn selected operation-tab';
-  active.textContent=activeLabel;active.setAttribute('aria-pressed','true');
-  active.onclick=()=>onChange(operation);
-  active.style.left=operation==='add'?'10px':'calc(50% + 2px)';
-  host.append(active);
-  const outside=document.createElement('button');
-  outside.className='operation-btn operation-outside';
-  outside.textContent=otherLabel;outside.setAttribute('aria-pressed','false');
-  outside.onclick=()=>onChange(otherOperation);
-  outside.style.right=operation==='add'?'10px':'calc(50% + 2px)';
-  outside.style.left=operation==='add'?'calc(50% + 2px)':'10px';
-  wrap.append(outside);
+  const branches=document.createElement('div');
+  branches.className='operation-branches';
+  [[operation,activeLabel,true],[otherOperation,otherLabel,false]].forEach(([op,label,selected])=>{
+    const button=document.createElement('button');
+    button.className='operation-btn'+(selected?' selected':'');
+    button.textContent=label;
+    button.setAttribute('aria-pressed',selected?'true':'false');
+    button.onclick=()=>onChange(op);
+    branches.append(button);
+  });
+  host.append(branches);
 }
 function renderTables(){
   learningChoosingOperation=true;$('#chooseTitle').textContent=lang==='fa'?'عملیات و عدد را انتخاب کن':'Choose an operation and number';
@@ -1286,8 +1271,15 @@ function renderPracticeTables(){
 }
 function renderOperationNumberPicker(prefix,operation,onChange){
   const ops=$('#'+prefix+'Operations');if(!ops)return;
-  const frame=ops.closest('.compact-frame');if(!frame)return;
-  buildOperationTab(frame,ops,operation,onChange);
+  buildOperationTab(ops,ops,operation,onChange);
+}
+function renderGamePicker(){
+  $('#gamesModeTitle').textContent=lang==='fa'?'یک بازی انتخاب کن':'Choose a game';
+  renderOperationNumberPicker('games',gameOperation,op=>{gameOperation=op;renderGamePicker()});
+}
+function renderQuizPicker(){
+  $('#quizModeTitle').textContent=lang==='fa'?'یک آزمون انتخاب کن':'Choose a quiz';
+  renderOperationNumberPicker('quiz',quizOperation,op=>{quizOperation=op;renderQuizPicker()});
 }
 function arithmeticQuestion(base,step,operation){return operation==='subtract'?{a:base+step,b:base,answer:step,op:'−'}:{a:base,b:step,answer:base+step,op:'+'}}
 function practiceQuestionHTML(a,b){
