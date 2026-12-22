@@ -450,6 +450,16 @@ body{padding:0}
 .operation-btn{background:linear-gradient(145deg,#4568a8,#6388c5);color:#fff;box-shadow:0 4px 0 #294777;opacity:.68;filter:saturate(.82)}.operation-btn.selected{background:linear-gradient(145deg,#243b73,#4568a8);color:#fff;box-shadow:0 6px 0 #172b55;opacity:1;filter:saturate(1.2);outline:2px solid #a9c5f2;outline-offset:2px}
 .active-operation-label{text-align:center;color:#61428d;font-weight:900;font-size:14px;margin:9px auto 7px}
 .curriculum-list{width:100%;box-sizing:border-box}
+.level-picker{width:100%;margin:12px 0 0;gap:14px}
+.level-button{width:100%;min-height:76px;margin:0!important;font-size:clamp(23px,6vw,29px)!important}
+.lesson-groups-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%;align-items:start;justify-items:stretch;max-height:48vh;overflow-y:auto;overflow-x:hidden;padding:4px}
+.lesson-groups-grid.single{grid-template-columns:minmax(0,1fr)}
+.lesson-visual-group{min-width:0;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:5px}
+.finger-hand{width:100%;height:52px;display:flex;align-items:center;justify-content:center}
+.finger-hand svg{width:58px;height:52px;display:block}
+.lesson-object-group{width:100%;max-width:100%;min-width:0;display:grid;grid-auto-flow:row;gap:2px;justify-items:center;align-content:start;padding:5px;overflow:hidden}
+.lesson-object-group .obj{width:clamp(17px,4vw,27px);height:clamp(17px,4vw,27px);font-size:clamp(14px,3.5vw,22px);min-width:0;min-height:0}
+@media(max-width:380px){.lesson-groups-grid{gap:4px;padding:2px}.lesson-object-group{padding:3px;gap:1px}.lesson-object-group .obj{width:clamp(15px,3.8vw,20px);height:clamp(15px,3.8vw,20px);font-size:clamp(12px,3.2vw,17px)}}
 .curriculum-card{background:linear-gradient(145deg,#fff,#edf7ff);border:2px solid #d5e5f4;border-radius:17px;padding:12px;margin:12px 0;box-shadow:0 4px 0 #c9dce9;display:flex;flex-direction:column;gap:8px}
 .curriculum-card-title{text-align:center;font-size:20px;font-weight:1000;color:#214b70}
 .curriculum-card-desc{text-align:center;font-size:14px;font-weight:800;color:#526b7d}
@@ -1169,55 +1179,73 @@ function buildOperationTab(frame,host,operation,onChange){
 }
 function curriculumSets(operation){
   const sets=[];
-  const addSet=(id,title,description,questions)=>sets.push({id,title,description,questions});
+  const addSet=(id,questions)=>sets.push({id,questions});
   if(operation==='add'){
-    const finger=[];for(let a=1;a<=9;a++)for(let b=a;b<=9;b++)if(a+b<=10)finger.push({a,b,answer:a+b,op:'+'});
-    addSet('finger-add',lang==='fa'?'جمع انگشتی':'Finger Addition',lang==='fa'?'جمع دو عدد یک‌رقمی با پاسخ ۲ تا ۱۰':'Single-digit addition with answers from 2 to 10',finger);
-    const bridge=[];for(let a=2;a<=9;a++)for(let b=a;b<=9;b++)if(a+b>=11&&a+b<=18)bridge.push({a,b,answer:a+b,op:'+'});
-    addSet('single-add-11-18',lang==='fa'?'جمع یک‌رقمی‌ها تا ۱۸':'Single-Digit Addition up to 18',lang==='fa'?'جمع دو عدد یک‌رقمی با پاسخ ۱۱ تا ۱۸':'Single-digit addition with answers from 11 to 18',bridge);
+    const level1=[],level2=[];
+    for(let a=1;a<=9;a++)for(let b=a;b<=9;b++){
+      if(a+b<=10){
+        const q={a,b,answer:a+b,op:'+'};
+        if(a<=5&&b<=5)level1.push(q);else level2.push(q);
+      }
+    }
+    addSet('add-level-1',level1);addSet('add-level-2',level2);
+    const level3=[],level4=[];
+    for(let a=1;a<=9;a++)for(let b=a;b<=9;b++){
+      const sum=a+b;
+      if(sum>=11&&sum<=14)level3.push({a,b,answer:sum,op:'+'});
+      else if(sum>=15&&sum<=18)level4.push({a,b,answer:sum,op:'+'});
+    }
+    addSet('add-level-3',level3);addSet('add-level-4',level4);
     const tenPlus=[];for(let b=1;b<=9;b++)tenPlus.push({a:10,b,answer:10+b,op:'+'});
-    addSet('ten-plus-single',lang==='fa'?'جمع ۱۰ با یک‌رقمی‌ها':'Adding 10 and a Single Digit',lang==='fa'?'۱۰ به‌علاوه عددهای ۱ تا ۹':'10 plus numbers from 1 to 9',tenPlus);
-    const tens=[];for(let a=10;a<=90;a+=10)for(let b=a;b<=100-a;b+=10)tens.push({a,b,answer:a+b,op:'+'});
-    addSet('tens-add',lang==='fa'?'جمع دسته‌های ده‌تایی':'Adding Tens',lang==='fa'?'جمع ده‌تایی‌ها با پاسخ ۲۰ تا ۱۰۰':'Tens addition with answers from 20 to 100',tens);
+    addSet('add-level-5',tenPlus);
+    const tens1=[],tens2=[];
+    for(let a=10;a<=90;a+=10)for(let b=a;b<=100-a;b+=10){
+      const q={a,b,answer:a+b,op:'+'};
+      if(a<=50&&b<=50)tens1.push(q);else tens2.push(q);
+    }
+    addSet('add-level-6',tens1);addSet('add-level-7',tens2);
   }else{
-    const finger=[];for(let a=1;a<=10;a++)for(let b=1;b<=a;b++)finger.push({a,b,answer:a-b,op:'−'});
-    addSet('finger-sub',lang==='fa'?'تفریق انگشتی':'Finger Subtraction',lang==='fa'?'تفریق در محدوده ۰ تا ۱۰':'Subtraction within 0 to 10',finger);
-    const tens=[];for(let a=20;a<=100;a+=10)for(let b=10;b<a;b+=10){const answer=a-b;if(answer>=10&&answer<=90)tens.push({a,b,answer,op:'−'});}
-    addSet('tens-sub',lang==='fa'?'تفریق دسته‌های ده‌تایی':'Subtracting Tens',lang==='fa'?'تفریق ده‌تایی‌ها با پاسخ ۱۰ تا ۹۰':'Tens subtraction with answers from 10 to 90',tens);
+    const level1=[],level2=[];
+    for(let a=1;a<=10;a++)for(let b=1;b<=a;b++){
+      const q={a,b,answer:a-b,op:'−'};
+      if(a<=5&&b<=5)level1.push(q);else level2.push(q);
+    }
+    addSet('sub-level-1',level1);addSet('sub-level-2',level2);
+    const tens1=[],tens2=[];
+    for(let a=20;a<=100;a+=10)for(let b=10;b<a;b+=10){
+      const answer=a-b;
+      if(answer>=10&&answer<=90){
+        const q={a,b,answer,op:'−'};
+        if(a<=50&&b<=50)tens1.push(q);else tens2.push(q);
+      }
+    }
+    addSet('sub-level-3',tens1);addSet('sub-level-4',tens2);
   }
   return sets;
 }
 function startLessonSet(set){
-  lessonQuestions=set.questions.slice();lessonCategoryName=set.title;step=0;table=lessonQuestions[0]?.a||1;
+  lessonQuestions=set.questions.slice();lessonCategoryName=set.id;step=0;table=lessonQuestions[0]?.a||1;
   learningChoosingOperation=false;show('lesson');renderLesson();
 }
 function renderTables(){
   learningChoosingOperation=true;
-  $('#chooseTitle').textContent=lang==='fa'?'عملیات و مبحث آموزشی را انتخاب کن':'Choose an operation and topic';
+  $('#chooseTitle').textContent=lang==='fa'?'عملیات مورد نظر را انتخاب کن':'Choose an operation';
   const frame=$('#learnChoiceFrame');frame.innerHTML='';
   buildOperationTab(frame,frame,learningOperation,op=>{learningOperation=op;renderTables()});
-  curriculumSets(learningOperation).forEach(set=>{
-    const card=document.createElement('div');card.className='curriculum-card';
-    const title=document.createElement('div');title.className='curriculum-card-title';title.textContent=set.title;
-    const desc=document.createElement('div');desc.className='curriculum-card-desc';desc.textContent=set.description+' · '+countLabel(set.questions.length)+' مثال';
-    const btn=document.createElement('button');btn.className='mainbtn curriculum-start';btn.textContent=lang==='fa'?'📘 شروع آموزش':'📘 Start learning';btn.onclick=()=>startLessonSet(set);
-    card.append(title,desc,btn);frame.append(card);
+  const levels=document.createElement('div');levels.className='menu picker-menu level-picker';
+  curriculumSets(learningOperation).forEach((set,index)=>{
+    const btn=document.createElement('button');btn.className='mainbtn practice level-button';
+    btn.textContent=lang==='fa'?'سطح '+countLabel(index+1):'Level '+(index+1);
+    btn.onclick=()=>startLessonSet(set);levels.append(btn);
   });
+  frame.append(levels);
 }
 function layoutFor(n){if(n<=5)return[n];if(n===6)return[3,3];if(n===7)return[4,3];if(n===8)return[4,4];if(n===9)return[5,4];return[5,5]}
 
 function applyLessonLayout(){
   const g=$('#lessonGroups');if(!g)return;
-  const total=learningOperation==='add'?table+(step+1):table+(step+1);
-  const forceTwo=total>10;
-  g.classList.toggle('twocol',forceTwo);
-  g.classList.remove('twocol-large');
-  if(!forceTwo){
-    requestAnimationFrame(()=>{
-      const avail=Math.max(200,window.innerHeight*0.4);
-      if(g.scrollHeight>avail)g.classList.add('twocol');
-    });
-  }
+  g.classList.remove('twocol','twocol-large');
+  g.classList.toggle('single',g.children.length===1);
 }
 window.addEventListener('resize',()=>{if($('#lesson').classList.contains('active'))applyLessonLayout()});
 
@@ -1229,26 +1257,38 @@ function renderQuickReview(){
     qrGrid.appendChild(item);
   });
 }
+function fingerHandSVG(n){
+  const count=Math.max(1,Math.min(5,Number(n)||1));
+  const fingerXs=count===1?[31]:count===2?[25,37]:count===3?[19,31,43]:[13,25,37,49];
+  const fingers=fingerXs.map(x=>`<rect x="${x}" y="10" width="9" height="31" rx="4.5" fill="#ffe0bd" stroke="#8a5638" stroke-width="1.5"/>`).join('');
+  const thumb=count===5?'<path d="M53 48 Q66 39 61 29 Q57 22 51 29 L45 40" fill="#ffe0bd" stroke="#8a5638" stroke-width="1.5"/>':'';
+  return `<svg viewBox="0 0 72 66" role="img" aria-label="${count} fingers"><path d="M13 38 Q13 32 19 32 H51 Q58 32 58 39 V57 Q58 63 52 63 H20 Q13 63 13 56 Z" fill="#ffe0bd" stroke="#8a5638" stroke-width="1.5"/>${fingers}${thumb}</svg>`;
+}
 function renderLesson(){
   const q=lessonQuestions[step]||{a:table,b:step+1,answer:table+step+1,op:'+'};
   const {a,b,answer,op}=q;const isAdd=op==='+';
   $('#lessonEq').innerHTML=`<span class="n1">${countLabel(a)}</span><span class="mul">${op}</span><span class="n2">${countLabel(b)}</span><span class="eq">=</span><span class="ans">${countLabel(answer)}</span>`;
   const picked=objectChoice(Math.min(10,Math.max(1,a)),Math.min(10,Math.max(1,b)));
-  const g=$('#lessonGroups');g.innerHTML='';g.style.direction='ltr';
+  const g=$('#lessonGroups');g.innerHTML='';g.classList.add('lesson-groups-grid');g.style.direction='ltr';
+  const showHands=lessonCategoryName==='add-level-1'||lessonCategoryName==='sub-level-1';
   const addObjectGroup=(count,removed=0)=>{
     if(count<=0)return;
-    const rows=count<=10?layoutFor(count):Array.from({length:Math.ceil(count/10)},(_,i)=>Math.min(10,count-i*10));
-    const box=document.createElement('div');box.className='group';
-    box.style.gridTemplateColumns=`repeat(${Math.max(...rows)},auto)`;
-    let index=0;
-    rows.forEach((cnt,r)=>{for(let j=0;j<cnt;j++){
+    const columns=count<=10?Math.max(...layoutFor(count)):10;
+    const visual=document.createElement('div');visual.className='lesson-visual-group';
+    if(showHands){
+      const hand=document.createElement('div');hand.className='finger-hand';hand.innerHTML=fingerHandSVG(count);
+      visual.append(hand);
+    }
+    const box=document.createElement('div');box.className='group lesson-object-group';
+    box.style.gridTemplateColumns=`repeat(${Math.min(columns,10)},minmax(0,1fr))`;
+    for(let index=0;index<count;index++){
       const sp=document.createElement('span');sp.className='obj';
       sp.dataset.size=picked.size;sp.dataset.emoji=picked.emoji;sp.textContent=picked.emoji;
-      sp.setAttribute('aria-hidden','true');sp.style.gridRow=String(r+1);sp.style.gridColumn=String(j+1);
+      sp.setAttribute('aria-hidden','true');
       if(index>=count-removed){sp.style.opacity='.28';sp.style.textDecoration='line-through'}
-      index++;box.append(sp);
-    }});
-    g.append(box);
+      box.append(sp);
+    }
+    visual.append(box);g.append(visual);
   };
   if(isAdd){addObjectGroup(a);addObjectGroup(b)}
   else{addObjectGroup(a,b)}
@@ -1297,16 +1337,16 @@ function startPracticeSet(set){
 }
 function renderPracticeTables(){
   practiceChoosingOperation=true;
-  $('#practiceTitle').textContent=lang==='fa'?'عملیات و مبحث تمرین را انتخاب کن':'Choose an operation and practice topic';
+  $('#practiceTitle').textContent=lang==='fa'?'عملیات مورد نظر را انتخاب کن':'Choose an operation';
   const frame=$('#practiceChoiceFrame');frame.innerHTML='';
   buildOperationTab(frame,frame,practiceOperation,op=>{practiceOperation=op;renderPracticeTables()});
-  curriculumSets(practiceOperation).forEach(set=>{
-    const card=document.createElement('div');card.className='curriculum-card';
-    const title=document.createElement('div');title.className='curriculum-card-title';title.textContent=set.title;
-    const desc=document.createElement('div');desc.className='curriculum-card-desc';desc.textContent=set.description+' · '+countLabel(set.questions.length)+' مثال';
-    const btn=document.createElement('button');btn.className='mainbtn curriculum-start practice-start';btn.textContent=lang==='fa'?'🌟 شروع تمرین':'🌟 Start practice';btn.onclick=()=>startPracticeSet(set);
-    card.append(title,desc,btn);frame.append(card);
+  const levels=document.createElement('div');levels.className='menu picker-menu level-picker';
+  curriculumSets(practiceOperation).forEach((set,index)=>{
+    const btn=document.createElement('button');btn.className='mainbtn practice level-button';
+    btn.textContent=lang==='fa'?'سطح '+countLabel(index+1):'Level '+(index+1);
+    btn.onclick=()=>startPracticeSet(set);levels.append(btn);
   });
+  frame.append(levels);
 }
 function renderOperationNumberPicker(prefix,operation,onChange){
   const ops=$('#'+prefix+'Operations');if(!ops)return;
