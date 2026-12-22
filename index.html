@@ -505,7 +505,7 @@ body{padding:0}
   <div class="operation-branches picker-operations" id="gamesOperations"></div>
   <div class="menu picker-menu">
     <button class="mainbtn tf-main" id="btnTFGame">✅ صحیح یا غلط؟</button>
-    <button class="mainbtn dm-main" id="btnMatchGame"> بکش و بگذار</button>
+    <button class="mainbtn dm-main" id="btnMatchGame">✋ بکش و بگذار</button>
     <button class="mainbtn memory-btn" id="btnMemoryGame">🃏 بازی حافظه</button>
     <button class="mainbtn target-btn" id="btnTargetGame">🎯 عدد هدف</button>
     <button class="mainbtn which-btn" id="btnWhichGame">🔍 کدام درست است؟</button>
@@ -630,7 +630,7 @@ body{padding:0}
 <section id="matchGame" class="screen">
   <div class="panel">
     <div class="target-meter">
-      <div class="target-label" id="matchLabel"> بکش و بگذار</div>
+      <div class="target-label" id="matchLabel">✋ بکش و بگذار</div>
       <div class="target-progress" id="matchProgress"></div>
     </div>
     <div class="target-instruction" id="matchInstruction"></div>
@@ -1820,8 +1820,8 @@ let matchRound=0,matchMistakes=0,matchLocked=false,matchItems=[],matchChips=[],m
 function matchCount(){return window.innerHeight<620?4:5}
 function matchApplyLang(){
   const fa=lang==='fa', ar=lang==='ar';
-  $('#btnMatchGame').textContent=fa?' بکش و بگذار':ar?' اسحب وأفلت':' Drag & Drop';
-  $('#matchLabel').textContent=fa?' بکش و بگذار':ar?' اسحب وأفلت':' Drag & Drop';
+  $('#btnMatchGame').textContent=fa?'✋ بکش و بگذار':ar?'✋ اسحب وأفلت':'✋ Drag & Drop';
+  $('#matchLabel').textContent=fa?'✋ بکش و بگذار':ar?'✋ اسحب وأفلت':'✋ Drag & Drop';
   $('#matchInstruction').textContent=fa
     ?'جواب هر سؤال را بکش و در مربع خالی بگذار.'
     :ar?'اسحب إجابة كل سؤال وضعها في المربع الفارغ.':'Drag each answer into its empty box.';
