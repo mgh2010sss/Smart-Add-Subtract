@@ -67,6 +67,7 @@
 
 .tablebtn{aspect-ratio:1.55;border-radius:17px;background:linear-gradient(#fff,#dcefe5);box-shadow:0 5px 0 #a6c8b7,0 8px 12px #789d8a55;font-weight:1000;font-size:50px;color:#176a50;border:3px solid white;text-shadow:0 1px #fff;transition:.12s;display:flex;align-items:center;justify-content:center}
 .tablebtn:active{transform:translateY(4px);box-shadow:0 1px 0 #a6c8b7}
+.tablebtn.selected{outline:4px solid #176a50;outline-offset:2px;filter:saturate(1.15);}
 .tablebtn:nth-child(6n+1){background:linear-gradient(#ffe98b,#ffc34d);color:#754500;box-shadow:0 5px 0 #d69a32}
 .tablebtn:nth-child(6n+2){background:linear-gradient(#baf2d4,#63d2a0);color:#075b3c;box-shadow:0 5px 0 #36a979}
 .tablebtn:nth-child(6n+3){background:linear-gradient(#bceaff,#65c8f2);color:#075275;box-shadow:0 5px 0 #369bc8}
@@ -452,7 +453,10 @@ body{padding:0}
 
 <section id="gamesPick" class="screen">
   <div class="panel">
-    <div class="section-title" id="gamesPickTitle">یک بازی انتخاب کن</div>
+    <div class="section-title" id="gamesPickTitle">عملیات و عدد را انتخاب کن</div>
+    <div class="section-title" style="font-size:18px;margin-top:8px" id="gamesOperationTitle">عملیات</div><div class="tables" id="gamesOperations"></div>
+    <div class="section-title" style="font-size:18px;margin-top:12px" id="gamesNumberTitle">عدد</div><div class="tables" id="gamesNumbers"></div>
+    <div class="section-title" style="margin-top:18px" id="gamesModeTitle">یک بازی انتخاب کن</div>
     <div class="menu" style="gap:14px;margin-top:20px">
       <button class="mainbtn tf-main" id="btnTFGame">✅ صحیح یا غلط؟</button>
       <button class="mainbtn dm-main" id="btnMatchGame">✋ بکش و بگذار</button>
@@ -632,7 +636,10 @@ body{padding:0}
 
 <section id="quizPick" class="screen">
   <div class="panel">
-    <div class="section-title" id="quizPickTitle">سطح و نوع آزمون را انتخاب کن</div>
+    <div class="section-title" id="quizPickTitle">عملیات، عدد و نوع آزمون را انتخاب کن</div>
+    <div class="section-title" style="font-size:18px;margin-top:8px" id="quizOperationTitle">عملیات</div><div class="tables" id="quizOperations"></div>
+    <div class="section-title" style="font-size:18px;margin-top:12px" id="quizNumberTitle">عدد</div><div class="tables" id="quizNumbers"></div>
+    <div class="section-title" style="margin-top:18px" id="quizModeTitle">سطح و نوع آزمون</div>
     <div class="menu" style="gap:12px">
       <button class="mainbtn practice" data-level="easy" id="lvEasy">🌱 آسان — ۲۴ سؤال</button>
       <button class="mainbtn" style="background:linear-gradient(#d9caff,#a98bea);color:#493078;box-shadow:0 7px 0 rgba(0,0,0,.15),0 12px 18px #9cbeb0;" data-level="medium" id="lvMedium">🧠 متوسط — ۳۲ سؤال</button>
@@ -763,6 +770,7 @@ const $=s=>document.querySelector(s);
 let lang='fa', teacher='girl', table=2, step=0;
 let learningOperation='add', practiceOperation='add';
 let learningChoosingOperation=true, practiceChoosingOperation=true;
+let gameOperation='add', gameNumber=2, quizOperation='add', quizNumber=2;
 let practiceTable=2, practiceNum=0, practiceLocked=false, practiceCorrect=0, practiceWrong=0;
 let quizLevel='easy', quizList=[], quizIndex=0, quizScore=0, quizLocked=false;
 let quizMode='choices';
@@ -1059,8 +1067,7 @@ function show(id){
 $('#back').onclick=()=>{
   const cur=document.querySelector('.screen.active');
   if(cur&&cur.id==='home'){requestExit();return}
-  if(cur&&cur.id==='learn'&&!learningChoosingOperation){renderTables();return}
-  if(cur&&cur.id==='practice'&&!practiceChoosingOperation){renderPracticeTables();return}
+  
   show(backMap[cur&&cur.id]||'home')
 };
 let selectedExitRating=0,exitDialogOpen=false;
@@ -1105,6 +1112,8 @@ document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{
   const id=b.dataset.go;show(id);
   if(id==='learn')renderTables();
   if(id==='practice')renderPracticeTables();
+  if(id==='gamesPick')renderGamePicker();
+  if(id==='quizPick')renderQuizPicker();
 });
 
 document.addEventListener('visibilitychange',()=>{
@@ -1114,29 +1123,12 @@ document.addEventListener('visibilitychange',()=>{
 
 /* ============ آموزش ============ */
 function renderTables(){
-  learningChoosingOperation=true;
-  $('#learnOperations').hidden=false;
-  $('#learnTables').hidden=true;
-  $('#chooseTitle').textContent=lang==='fa'?'عملیات مورد نظر را انتخاب کن':'Choose an operation';
-  const root=$('#learnOperations');root.innerHTML='';
-  [['add',lang==='fa'?'جمع':'Addition'],['subtract',lang==='fa'?'تفریق':'Subtraction']].forEach(([op,label])=>{
-    const b=document.createElement('button');b.className='tablebtn';b.textContent=label;
-    b.onclick=()=>{
-      learningOperation=op;learningChoosingOperation=false;
-      $('#learnOperations').hidden=true;$('#learnTables').hidden=false;
-      $('#chooseTitle').textContent=lang==='fa'?'عدد مورد نظر را انتخاب کن':'Choose a number';
-      renderLearningNumbers();
-    };
-    root.append(b);
-  });
-}
-function renderLearningNumbers(){
-  const root=$('#learnTables');root.innerHTML='';
-  for(let i=1;i<=10;i++){
-    const b=document.createElement('button');b.className='tablebtn';b.textContent=countLabel(i);
-    b.onclick=()=>{table=i;step=0;show('lesson');renderLesson()};
-    root.append(b);
-  }
+  learningChoosingOperation=true;$('#learnOperations').hidden=false;$('#learnTables').hidden=false;
+  $('#chooseTitle').textContent=lang==='fa'?'عملیات و عدد را انتخاب کن':'Choose operation and number';
+  const ops=$('#learnOperations');ops.innerHTML='';
+  [['add',lang==='fa'?'جمع':'Addition'],['subtract',lang==='fa'?'تفریق':'Subtraction']].forEach(([op,label])=>{const b=document.createElement('button');b.className='tablebtn'+(learningOperation===op?' selected':'');b.textContent=label;b.onclick=()=>{learningOperation=op;renderTables()};ops.append(b)});
+  const nums=$('#learnTables');nums.innerHTML='';
+  for(let i=1;i<=10;i++){const b=document.createElement('button');b.className='tablebtn'+(table===i?' selected':'');b.textContent=countLabel(i);b.onclick=()=>{table=i;step=0;show('lesson');renderLesson()};nums.append(b)}
 }
 function layoutFor(n){if(n<=5)return[n];if(n===6)return[3,3];if(n===7)return[4,3];if(n===8)return[4,4];if(n===9)return[5,4];return[5,5]}
 
@@ -1213,9 +1205,9 @@ $('#btnQuickReview').onclick=()=>{
 $('#btnBackToLearn').onclick=()=>{show('lesson')};
 
 /* ============ helpers آزمون ============ */
-function questionHTML(a,b){
-  const qm=(lang==='fa'||lang==='ar')?'؟':'?';
-  return `<span class="qg">${countLabel(a)}</span> <span class="op">×</span> <span class="qb">${countLabel(b)}</span> <span class="op">=</span> <span class="qm">${qm}</span>`;
+function questionHTML(a,b,op){
+  const qm=lang==='fa'?'؟':'?';
+  return `<span class="qg">${countLabel(a)}</span> <span class="op">${op||'×'}</span> <span class="qb">${countLabel(b)}</span> <span class="op">=</span> <span class="qm">${qm}</span>`;
 }
 function makeChoices(answer,spread){
   const set=new Set([answer]);let guard=0;
@@ -1230,29 +1222,22 @@ function shuffle(arr){for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.ra
 
 /* ============ تمرین ============ */
 function renderPracticeTables(){
-  practiceChoosingOperation=true;
-  $('#practiceOperations').hidden=false;$('#practiceTables').hidden=true;
-  $('#practiceTitle').textContent=lang==='fa'?'عملیات مورد نظر را برای تمرین انتخاب کن':'Choose an operation to practise';
-  const root=$('#practiceOperations');root.innerHTML='';
-  [['add',lang==='fa'?'جمع':'Addition'],['subtract',lang==='fa'?'تفریق':'Subtraction']].forEach(([op,label])=>{
-    const b=document.createElement('button');b.className='tablebtn';b.textContent=label;
-    b.onclick=()=>{
-      practiceOperation=op;practiceChoosingOperation=false;
-      $('#practiceOperations').hidden=true;$('#practiceTables').hidden=false;
-      $('#practiceTitle').textContent=lang==='fa'?'عدد مورد نظر را انتخاب کن':'Choose a number';
-      renderPracticeNumbers();
-    };
-    root.append(b);
-  });
+  practiceChoosingOperation=true;$('#practiceOperations').hidden=false;$('#practiceTables').hidden=false;
+  $('#practiceTitle').textContent=lang==='fa'?'عملیات و عدد را برای تمرین انتخاب کن':'Choose operation and number to practise';
+  const ops=$('#practiceOperations');ops.innerHTML='';
+  [['add',lang==='fa'?'جمع':'Addition'],['subtract',lang==='fa'?'تفریق':'Subtraction']].forEach(([op,label])=>{const b=document.createElement('button');b.className='tablebtn'+(practiceOperation===op?' selected':'');b.textContent=label;b.onclick=()=>{practiceOperation=op;renderPracticeTables()};ops.append(b)});
+  const nums=$('#practiceTables');nums.innerHTML='';
+  for(let i=1;i<=10;i++){const b=document.createElement('button');b.className='tablebtn'+(practiceTable===i?' selected':'');b.textContent=countLabel(i);b.onclick=()=>{practiceTable=i;practiceNum=0;practiceCorrect=0;practiceWrong=0;practiceLocked=false;show('practiceRun');nextPracticeQuestion()};nums.append(b)}
 }
-function renderPracticeNumbers(){
-  const root=$('#practiceTables');root.innerHTML='';
-  for(let i=1;i<=10;i++){
-    const b=document.createElement('button');b.className='tablebtn';b.textContent=countLabel(i);
-    b.onclick=()=>{practiceTable=i;practiceNum=0;practiceCorrect=0;practiceWrong=0;practiceLocked=false;show('practiceRun');nextPracticeQuestion()};
-    root.append(b);
-  }
+function renderOperationNumberPicker(prefix,operation,number,onChange){
+  const ops=$('#'+prefix+'Operations'),nums=$('#'+prefix+'Numbers');if(!ops||!nums)return;
+  ops.innerHTML='';nums.innerHTML='';
+  [['add',lang==='fa'?'جمع':'Addition'],['subtract',lang==='fa'?'تفریق':'Subtraction']].forEach(([op,label])=>{const b=document.createElement('button');b.className='tablebtn'+(operation===op?' selected':'');b.textContent=label;b.onclick=()=>onChange(op,number);ops.append(b)});
+  for(let i=1;i<=10;i++){const b=document.createElement('button');b.className='tablebtn'+(number===i?' selected':'');b.textContent=countLabel(i);b.onclick=()=>onChange(operation,i);nums.append(b)}
 }
+function renderGamePicker(){renderOperationNumberPicker('games',gameOperation,gameNumber,(op,n)=>{gameOperation=op;gameNumber=n;renderGamePicker()})}
+function renderQuizPicker(){renderOperationNumberPicker('quiz',quizOperation,quizNumber,(op,n)=>{quizOperation=op;quizNumber=n;renderQuizPicker()})}
+function arithmeticQuestion(base,step,operation){return operation==='subtract'?{a:base+step,b:base,answer:step,op:'−'}:{a:base,b:step,answer:base+step,op:'+'}}
 function practiceQuestionHTML(a,b){
   const first=practiceOperation==='add'?a:a+b;
   const second=practiceOperation==='add'?b:a;
@@ -1345,59 +1330,17 @@ function startTargetGame(){
   nextTargetRound();
 }
 function nextTargetRound(){
-  if(!$('#targetGame').classList.contains('active')) return;
-  targetRound++;
-  if(targetRound>TARGET_ROUNDS){finishTargetGame();return}
+  if(!$('#targetGame').classList.contains('active'))return;
+  targetRound++;if(targetRound>TARGET_ROUNDS){finishTargetGame();return}
   targetLocked=false;targetFoundPairs=0;
-  targetCurrentTarget=targetQueue[targetRound-1];
-  targetCurrentValid=[];
-  for(let a=1;a<=10;a++){
-    for(let b=a;b<=10;b++){
-      if(a*b===targetCurrentTarget)targetCurrentValid.push([a,b]);
-    }
-  }
-  targetTotalPairs=targetCurrentValid.length;
-  const distractors=[];let attempts=0;
-  while(distractors.length<4&&attempts<300){
-    attempts++;
-    const a=Math.floor(Math.random()*10)+1;
-    const b=Math.floor(Math.random()*10)+1;
-    const product=a*b;
-    if(product===targetCurrentTarget)continue;
-    if(Math.abs(product-targetCurrentTarget)>targetCurrentTarget*0.55)continue;
-    const pair=a<=b?[a,b]:[b,a];
-    if(distractors.some(p=>p[0]===pair[0]&&p[1]===pair[1]))continue;
-    if(targetCurrentValid.some(p=>p[0]===pair[0]&&p[1]===pair[1]))continue;
-    distractors.push(pair);
-  }
-  while(distractors.length<4){
-    const a=Math.floor(Math.random()*10)+1;
-    const b=Math.floor(Math.random()*10)+1;
-    if(a*b===targetCurrentTarget)continue;
-    const pair=a<=b?[a,b]:[b,a];
-    if(distractors.some(p=>p[0]===pair[0]&&p[1]===pair[1]))continue;
-    if(targetCurrentValid.some(p=>p[0]===pair[0]&&p[1]===pair[1]))continue;
-    distractors.push(pair);
-  }
-  const allCards=[
-    ...targetCurrentValid.map(p=>({pair:p,correct:true})),
-    ...distractors.map(p=>({pair:p,correct:false}))
-  ];
-  shuffle(allCards);
-  updateTargetMeter();
-  $('#targetInstruction').innerHTML=lang==='fa'
-    ? `همه جفت‌هایی که حاصل‌ضربشان <b>${countLabel(targetCurrentTarget)}</b> می‌شود را پیدا کن`
-    :lang==='ar'?`اعثر على جميع الأزواج التي يكون حاصل ضربها <b>${countLabel(targetCurrentTarget)}</b>`
-    : `Find all pairs that multiply to <b>${targetCurrentTarget}</b>`;
+  const step=1+Math.floor(Math.random()*10),q=arithmeticQuestion(gameNumber,step,gameOperation);
+  targetCurrentTarget=q.answer;targetCurrentValid=[[q.a,q.b]];targetTotalPairs=1;
+  const cards=[{pair:[q.a,q.b],correct:true}],used=new Set([q.answer]);
+  while(cards.length<5){const v=1+Math.floor(Math.random()*(gameOperation==='add'?20:10));if(used.has(v))continue;used.add(v);cards.push({pair:[gameNumber,v],correct:false})}
+  shuffle(cards);updateTargetMeter();
+  $('#targetInstruction').innerHTML=lang==='fa'? `عبارت درست را پیدا کن؛ جواب باید <b>${countLabel(targetCurrentTarget)}</b> باشد`:`Find the expression equal to <b>${targetCurrentTarget}</b>`;
   const grid=$('#targetGrid');grid.innerHTML='';
-  allCards.forEach(card=>{
-    const btn=document.createElement('button');
-    btn.className='target-pair';
-    btn.innerHTML=`<span>${countLabel(card.pair[0])}</span><span>×</span><span>${countLabel(card.pair[1])}</span>`;
-    btn.onclick=()=>handleTargetTap(btn,card.correct);
-    grid.appendChild(btn);
-  });
-  speak(lang==='fa'?`عدد هدف ${countLabel(targetCurrentTarget)}. همه جفت‌ها را پیدا کن`:lang==='ar'?`الرقم الهدف ${countLabel(targetCurrentTarget)}. اعثر على جميع الأزواج`:`Target number ${targetCurrentTarget}. Find all pairs`);
+  cards.forEach(card=>{const btn=document.createElement('button');btn.className='target-pair';btn.innerHTML=`<span>${countLabel(card.pair[0])}</span><span>${gameOperation==='add'?'+':'−'}</span><span>${countLabel(card.pair[1])}</span>`;btn.onclick=()=>handleTargetTap(btn,card.correct);grid.appendChild(btn)});
 }
 function handleTargetTap(btn,isCorrect){
   if(targetLocked)return;
@@ -1465,15 +1408,8 @@ function startMemoryGame(){
   speak(lang==='fa'?`بازی حافظه جدول ${countLabel(memoryTable)}`:lang==='ar'?`لعبة الذاكرة لجدول الضرب ${countLabel(memoryTable)}`:`Memory game of table ${memoryTable}`);
 }
 function buildMemoryDeck(table){
-  let multipliers=[];
-  for(let i=1;i<=10;i++)multipliers.push(i);
-  shuffle(multipliers);
-  multipliers=multipliers.slice(0,MEMORY_PAIRS);
-  const cards=[];
-  multipliers.forEach((m,idx)=>{
-    cards.push({pairId:idx,type:'equation',a:table,b:m});
-    cards.push({pairId:idx,type:'answer',value:table*m});
-  });
+  const steps=shuffle([1,2,3,4,5,6,7,8,9,10]).slice(0,MEMORY_PAIRS),cards=[];
+  steps.forEach((step,idx)=>{const q=arithmeticQuestion(table,step,gameOperation);cards.push({pairId:idx,type:'equation',a:q.a,b:q.b,op:q.op});cards.push({pairId:idx,type:'answer',value:q.answer})});
   return shuffle(cards);
 }
 function updateMemoryStats(){
@@ -1508,7 +1444,7 @@ function flipMemoryCard(idx){
   el.classList.remove('hidden');
   el.classList.add(card.type);
   if(card.type==='equation'){
-    el.textContent=`${countLabel(card.a)}×${countLabel(card.b)}`;
+    el.textContent=`${countLabel(card.a)}${card.op||'×'}${countLabel(card.b)}`;
   }else{
     el.textContent=countLabel(card.value);
   }
@@ -1584,39 +1520,8 @@ function startWhichGame(){
   nextWhichRound();
 }
 function generateWhichRound(){
-  let a=2+Math.floor(Math.random()*8);
-  let b=2+Math.floor(Math.random()*8);
-  let correctAnswer=a*b;
-  const options=[{a,b,display:correctAnswer,isCorrect:true}];
-  const pk=(x,y)=>x<y?`${x},${y}`:`${y},${x}`;
-  const usedKeys=new Set([pk(a,b)]);
-  let guard=0;
-  while(options.length<4&&guard++<500){
-    let c=2+Math.floor(Math.random()*8);
-    let d=2+Math.floor(Math.random()*8);
-    let key=pk(c,d);
-    if(usedKeys.has(key))continue;
-    let trueVal=c*d;
-    let display=0;
-    let attempts=0;
-    do{
-      const offset=(Math.random()<0.5?-1:1)*(1+Math.floor(Math.random()*5));
-      display=trueVal+offset;
-      attempts++;
-    }while((display<=0||display===trueVal||display===correctAnswer)&&attempts<50);
-    if(display<=0||display===trueVal||display===correctAnswer)continue;
-    usedKeys.add(key);
-    options.push({a:c,b:d,display,isCorrect:false});
-  }
-  while(options.length<4){
-    let c=2+Math.floor(Math.random()*8);
-    let d=2+Math.floor(Math.random()*8);
-    let trueVal=c*d;
-    let display=trueVal+3;
-    if(display===correctAnswer)display=trueVal+7;
-    options.push({a:c,b:d,display,isCorrect:false});
-  }
-  return shuffle(options);
+  const steps=shuffle([1,2,3,4,5,6,7,8,9,10]).slice(0,4);
+  return shuffle(steps.map((step,index)=>{const q=arithmeticQuestion(gameNumber,step,gameOperation);const display=index===0?q.answer:q.answer+(Math.random()<.5?-1:1)*(1+Math.floor(Math.random()*4));return{a:q.a,b:q.b,op:q.op,display,isCorrect:index===0}}));
 }
 function renderWhichGrid(){
   const grid=$('#whichGrid');
@@ -1624,7 +1529,7 @@ function renderWhichGrid(){
   whichOptions.forEach(opt=>{
     const btn=document.createElement('button');
     btn.className='which-option';
-    btn.innerHTML=`<span class="wq-g">${countLabel(opt.a)}</span><span class="wq-op">×</span><span class="wq-b">${countLabel(opt.b)}</span><span class="wq-op">=</span><span class="wq-ans">${countLabel(opt.display)}</span>`;
+    btn.innerHTML=`<span class="wq-g">${countLabel(opt.a)}</span><span class="wq-op">${opt.op||'×'}</span><span class="wq-b">${countLabel(opt.b)}</span><span class="wq-op">=</span><span class="wq-ans">${countLabel(opt.display)}</span>`;
     btn.onclick=()=>handleWhichTap(btn,opt);
     grid.appendChild(btn);
   });
@@ -1716,9 +1621,9 @@ function nextTFRound(){
   tfRound++;
   if(tfRound>TF_ROUNDS){finishTFGame();return}
   tfLocked=false;
-  const a=2+Math.floor(Math.random()*9);
-  const b=2+Math.floor(Math.random()*9);
-  const real=a*b;
+  const step=1+Math.floor(Math.random()*10);
+  const q=arithmeticQuestion(gameNumber,step,gameOperation);
+  const {a,b,answer:real,op}=q;
   tfIsTrue=tfQueue[tfRound-1];
   let shown=real;
   if(!tfIsTrue){
@@ -1799,10 +1704,8 @@ function nextMatchRound(){
   const items=[],used=new Set();
   let guard=0;
   while(items.length<n&&guard++<500){
-    const a=2+Math.floor(Math.random()*8),b=2+Math.floor(Math.random()*8);
-    const p=a*b;
-    if(used.has(p))continue;
-    used.add(p);items.push({a,b,ans:p,done:false});
+    const step=1+Math.floor(Math.random()*10),q=arithmeticQuestion(gameNumber,step,gameOperation);
+    if(used.has(q.answer))continue;used.add(q.answer);items.push({a:q.a,b:q.b,op:q.op,ans:q.answer,done:false});
   }
   /* یک گزینهٔ اشتباه: نزدیک به یکی از جواب‌ها ولی برابر هیچ‌کدام نیست */
   let wrong=0;guard=0;
@@ -1818,7 +1721,7 @@ function nextMatchRound(){
   speak(lang==='fa'?'جواب‌ها را در جای درست بگذار':lang==='ar'?'ضع كل إجابة في مكانها الصحيح':'Put the answers in the right place');
 }
 function renderMatch(){
-  $('#matchRows').innerHTML=matchItems.map((it,i)=>`<div class="dm-row"><div class="dm-q"><span class="qg">${countLabel(it.a)}</span> × <span class="qb">${countLabel(it.b)}</span> =</div><div class="dm-slot${it.done?' ok':''}" data-i="${i}">${it.done?countLabel(it.ans):''}</div></div>`).join('');
+  $('#matchRows').innerHTML=matchItems.map((it,i)=>`<div class="dm-row"><div class="dm-q"><span class="qg">${countLabel(it.a)}</span> ${it.op||'×'} <span class="qb">${countLabel(it.b)}</span> =</div><div class="dm-slot${it.done?' ok':''}" data-i="${i}">${it.done?countLabel(it.ans):''}</div></div>`).join('');
   $('#matchTray').innerHTML=matchChips.filter(c=>!c.used).map(c=>`<div class="dm-chip${matchSel===c.id?' sel':''}" data-id="${c.id}">${countLabel(c.val)}</div>`).join('');
 }
 function refreshSel(){
@@ -1915,19 +1818,13 @@ $('#matchBack').onclick=()=>show('gamesPick');
 
 /* ============ آزمون — بدون سؤال‌های تکراری مفهومی ============ */
 function generateUniqueQuestions(minFactor,maxProduct,count){
-  let pairs=[];
-  for(let a=minFactor;a<=10;a++){
-    for(let b=a;b<=10;b++){  // b از a شروع می‌شود → ۲×۳ و ۳×۲ تکراری نیستند
-      if(a*b<=maxProduct)pairs.push({a,b});
-    }
-  }
-  return shuffle(pairs).slice(0,count).map(p=>Math.random()<.5?{a:p.b,b:p.a}:p);
+  return Array.from({length:count},(_,i)=>{const q=arithmeticQuestion(quizNumber,(i%10)+1,quizOperation);return{a:q.a,b:q.b,answer:q.answer,op:q.op}});
 }
 function buildQuizList(level){
-  if(level==='easy')return generateUniqueQuestions(1,40,24);
-  if(level==='medium')return generateUniqueQuestions(1,60,32);
-  if(level==='hard')return generateUniqueQuestions(2,100,40);
-  if(level==='typing')return generateUniqueQuestions(1,100,20);
+  if(level==='easy')return shuffle(generateUniqueQuestions(1,20,24));
+  if(level==='medium')return shuffle(generateUniqueQuestions(1,20,32));
+  if(level==='hard')return shuffle(generateUniqueQuestions(1,20,40));
+  if(level==='typing')return shuffle(generateUniqueQuestions(1,20,20));
   return[];
 }
 function startQuiz(level){
@@ -1951,14 +1848,13 @@ function renderQuizQuestion(){
   if(quizIndex>=quizList.length){finishQuiz();return}
   quizLocked=false;typedAnswer='';
   $('#inputDisplay').textContent='';
-  const{a,b}=quizList[quizIndex];
-  const answer=a*b;
+  const{a,b,answer,op}=quizList[quizIndex];
   if(isReviewing){
     $('#quizMeter').textContent=lang==='fa'?`مرور اشتباهات — سؤال ${countLabel(quizIndex+1)} از ${countLabel(quizList.length)}`:lang==='ar'?`مراجعة الأخطاء — السؤال ${countLabel(quizIndex+1)} من ${countLabel(quizList.length)}`:`Review — Question ${quizIndex+1} of ${quizList.length}`;
   }else{
     $('#quizMeter').textContent=lang==='fa'?`سؤال ${countLabel(quizIndex+1)} از ${countLabel(quizList.length)}`:lang==='ar'?`السؤال ${countLabel(quizIndex+1)} من ${countLabel(quizList.length)}`:`Question ${quizIndex+1} of ${quizList.length}`;
   }
-  $('#quizQ').innerHTML=questionHTML(a,b);
+  $('#quizQ').innerHTML=questionHTML(a,b,op);
   $('#quizFeedback').textContent='';
   announceMultiplicationQuestion(a,b);
   if(quizMode==='choices'){
@@ -1984,8 +1880,7 @@ $('#keySubmit').onclick=()=>{if(quizLocked||typedAnswer==='')return;submitTyping
 
 function submitTypingAnswer(){
   if(quizLocked||!quizList[quizIndex])return;
-  const{a,b}=quizList[quizIndex];
-  const answer=a*b;
+  const{a,b,answer}=quizList[quizIndex];
   const userVal=parseInt(typedAnswer,10);
   if(userVal===answer){
     quizScore++;sayPraise();
@@ -2062,10 +1957,10 @@ function nextDuelQuestion(){
   duelRound++;
   if(duelRound>duelMaxRounds){finishDuel();return}
   duelLocked=false;duelP1HasAnswered=false;duelP2HasAnswered=false;
-  let a=Math.floor(Math.random()*8)+2;
-  let b=Math.floor(Math.random()*8)+2;
-  let answer=a*b;
-  let qHTML=questionHTML(a,b);
+  const step=1+Math.floor(Math.random()*10);
+  const q=arithmeticQuestion(quizNumber,step,quizOperation);
+  const {a,b,answer,op}=q;
+  let qHTML=questionHTML(a,b,op);
   $('#duelQTextP1').innerHTML=qHTML;
   $('#duelQTextP2').innerHTML=qHTML;
   renderDuelOptions(1,generatePlayerOptions(answer),answer);
@@ -2163,7 +2058,9 @@ function setLang(v){
   $('#copySupportCard').textContent=v==='fa'?'📋 کپی شماره کارت':v==='ar'?'📋 نسخ رقم البطاقة':'📋 Copy card number';
   $('#supportFoot').textContent=v==='fa'?'حمایت کاملاً اختیاری است و هیچ قابلیتی از برنامه به پرداخت وابسته نیست.':v==='ar'?'الدعم اختياري تماماً ولا تعتمد أي ميزة في التطبيق على الدفع.':'Every contribution makes a difference. Thank you for supporting free education.';
 
-  $('#gamesPickTitle').textContent=v==='fa'?'یک بازی انتخاب کن':v==='ar'?'اختر لعبة':'Choose a game';
+  $('#gamesPickTitle').textContent=v==='fa'?'عملیات و عدد را انتخاب کن':'Choose operation and number';
+  $('#gamesModeTitle').textContent=v==='fa'?'یک بازی انتخاب کن':'Choose a game';$('#gamesOperationTitle').textContent=v==='fa'?'عملیات':'Operation';$('#gamesNumberTitle').textContent=v==='fa'?'عدد':'Number';
+  $('#quizOperationTitle').textContent=v==='fa'?'عملیات':'Operation';$('#quizNumberTitle').textContent=v==='fa'?'عدد':'Number';$('#quizModeTitle').textContent=v==='fa'?'سطح و نوع آزمون':'Quiz level and type';
   $('#btnTargetGame').textContent=v==='fa'?'🎯 عدد هدف':v==='ar'?'🎯 الرقم الهدف':'🎯 Target Number';
   $('#btnMemoryGame').textContent=v==='fa'?'🃏 بازی حافظه':v==='ar'?'🃏 لعبة الذاكرة':'🃏 Memory Game';
   $('#btnWhichGame').textContent=v==='fa'?'🔍 کدام درست است؟':v==='ar'?'🔍 أيّها صحيح؟':'🔍 Which is correct?';
@@ -2220,7 +2117,7 @@ function setLang(v){
   $('#faBtn').classList.toggle('on',v==='fa');
   $('#enBtn').classList.toggle('on',v==='en');
 
-  renderTables();
+  renderTables();renderGamePicker();renderQuizPicker();
   if($('#lesson').classList.contains('active'))renderLesson();
   if($('#quickReview').classList.contains('active')){
     $('#qrEq').innerHTML=`<span class="ans" style="font-size:clamp(40px,10vw,70px);">${lang==='fa'?'مرور سریع':lang==='ar'?'مراجعة سريعة':'Quick Review'}</span>`;
