@@ -44,7 +44,7 @@ jobs:
           cat > package.json <<'EOF'
           {
             "name": "smart-addition-subtraction",
-            "version": "1.0.0",
+            "version": "1.1.0",
             "private": true,
             "description": "جمع و تفریق هوشمند Android app"
           }
@@ -73,8 +73,8 @@ jobs:
           p.write_text(s)
           g=Path("android/app/build.gradle")
           s=g.read_text()
-          s=re.sub(r'versionCode\s+\d+', 'versionCode 1', s, count=1)
-          s=re.sub(r"versionName\s+.*", 'versionName "1.0.0"', s, count=1)
+          s=re.sub(r'versionCode\s+\d+', 'versionCode 2', s, count=1)
+          s=re.sub(r"versionName\s+.*", 'versionName "1.1.0"', s, count=1)
           s=re.sub(r'release\s*\{\s*minifyEnabled\s+false', 'release {\\n            signingConfig signingConfigs.debug\\n            minifyEnabled false', s, count=1)
           g.write_text(s)
           PY
