@@ -1137,7 +1137,8 @@ function show(id){
   $('#back').hidden=id==='home';
   $('#app').classList.toggle('on-home',id==='home');
   if($('#brand'))$('#brand').hidden=id!=='home';
-  if($('#topTeacher'))$('#topTeacher').hidden=id==='home';
+  if($('#topTeacher'))$('#topTeacher').hidden=false;
+  applyTeacherUI();
   window.scrollTo(0,0);
   requestAnimationFrame(fitAll);
   // Rating dialog is reserved for an exit attempt.
@@ -1280,7 +1281,7 @@ function renderTables(){
   const frame=$('#learnChoiceFrame');frame.innerHTML='';
   buildOperationTab(frame,frame,learningOperation,op=>{learningOperation=op;renderTables()});
   const levels=document.createElement('div');levels.className='menu picker-menu level-picker';
-  curriculumSets(learningOperation).forEach((set,index)=>{
+  curriculumSets(learningOperation).filter(set=>set.id!=='add-level-8').forEach((set,index)=>{
     const btn=document.createElement('button');btn.className='mainbtn practice level-button';
     btn.textContent=lang==='fa'?'سطح '+countLabel(index+1):'Level '+(index+1);
     btn.onclick=()=>startLessonSet(set);levels.append(btn);
@@ -2434,8 +2435,8 @@ function applyTeacherUI(){
   const chosen=teacher==='girl'?$('#avGirl'):$('#avBoy');
   if(portrait&&chosen){
     portrait.src=chosen.src;
+    portrait.hidden=false;
     const isHome=document.querySelector('.screen.active')?.id==='home';
-    portrait.hidden=isHome;
     $('#brand').hidden=!isHome;
     portrait.alt=teacher==='girl'?'شخصیت معلم دختر':'شخصیت معلم پسر';
   }
