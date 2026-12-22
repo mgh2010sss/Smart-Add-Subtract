@@ -449,6 +449,7 @@ body{padding:0}
 .operation-btn{min-height:54px;border:3px solid #fff;border-radius:15px;background:linear-gradient(145deg,#243b73,#4568a8);color:#fff;box-shadow:0 4px 0 #172b55;font-size:clamp(19px,5vw,25px);font-weight:1000}
 .operation-btn{background:linear-gradient(145deg,#4568a8,#6388c5);color:#fff;box-shadow:0 4px 0 #294777;opacity:.68;filter:saturate(.82)}.operation-btn.selected{background:linear-gradient(145deg,#243b73,#4568a8);color:#fff;box-shadow:0 6px 0 #172b55;opacity:1;filter:saturate(1.2);outline:2px solid #a9c5f2;outline-offset:2px}
 .active-operation-label{text-align:center;color:#61428d;font-weight:900;font-size:14px;margin:9px auto 7px}
+.curriculum-list{width:100%;box-sizing:border-box}
 .curriculum-card{background:linear-gradient(145deg,#fff,#edf7ff);border:2px solid #d5e5f4;border-radius:17px;padding:12px;margin:12px 0;box-shadow:0 4px 0 #c9dce9;display:flex;flex-direction:column;gap:8px}
 .curriculum-card-title{text-align:center;font-size:20px;font-weight:1000;color:#214b70}
 .curriculum-card-desc{text-align:center;font-size:14px;font-weight:800;color:#526b7d}
@@ -503,7 +504,7 @@ body{padding:0}
 <section id="learn" class="screen">
   <div class="panel">
     <div class="section-title" id="chooseTitle">عملیات مورد نظر را انتخاب کن</div>
-    <div class="operation-frame" id="learnChoiceFrame"></div>
+    <div class="curriculum-list" id="learnChoiceFrame"></div>
   </div>
 </section>
 
@@ -531,7 +532,7 @@ body{padding:0}
 <section id="practice" class="screen">
   <div class="panel">
     <div class="section-title" id="practiceTitle">عملیات مورد نظر را برای تمرین انتخاب کن</div>
-    <div class="operation-frame" id="practiceChoiceFrame"></div>
+    <div class="curriculum-list" id="practiceChoiceFrame"></div>
   </div>
 </section>
 
@@ -1378,7 +1379,10 @@ function diceHTML(a,b){
   return `<div class="dice-row" style="--cols:${cols}" aria-hidden="true">`+Array.from({length:a},()=>`<div class="pdie">${dieSVG(b)}</div>`).join('')+`</div>`;
 }
 function diceFaceHTML(n){
-  const faces=n<=10?[n]:[10,n-10];
+  let faces;
+  if(n<=10)faces=[n];
+  else if(n%10===0)faces=Array.from({length:n/10},()=>10);
+  else faces=[10,n-10];
   return `<div class="dice-face-group" aria-hidden="true">`+faces.map(v=>`<div class="pdie">${dieSVG(Math.min(10,Math.max(1,v)))}</div>`).join('')+`</div>`;
 }
 
