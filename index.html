@@ -445,7 +445,7 @@ body{padding:0}
 .operation-frame{border:3px solid #9876c9;border-radius:20px;padding:11px 10px 13px;margin:10px auto 4px;background:linear-gradient(160deg,#fbfaff,#f0eaff);box-shadow:inset 0 0 0 2px #fff,0 4px 0 #d0c2e9;width:100%;box-sizing:border-box}
 .operation-branches{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .operation-btn{min-height:54px;border:3px solid #fff;border-radius:15px;background:linear-gradient(145deg,#243b73,#4568a8);color:#fff;box-shadow:0 4px 0 #172b55;font-size:clamp(19px,5vw,25px);font-weight:1000}
-.operation-btn.selected{background:linear-gradient(145deg,#b52d70,#e75b9a);color:#fff;box-shadow:0 4px 0 #81204c;outline:2px solid #f4b8d4;outline-offset:2px}
+.operation-btn{background:linear-gradient(145deg,#4568a8,#6388c5);color:#fff;box-shadow:0 4px 0 #294777;opacity:.68;filter:saturate(.82)}.operation-btn.selected{background:linear-gradient(145deg,#243b73,#4568a8);color:#fff;box-shadow:0 6px 0 #172b55;opacity:1;filter:saturate(1.2);outline:2px solid #a9c5f2;outline-offset:2px}
 .active-operation-label{text-align:center;color:#61428d;font-weight:900;font-size:14px;margin:9px auto 7px}
 .number-children{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important;width:100%;margin:0 auto}
 .number-children .tablebtn{aspect-ratio:auto;min-height:clamp(58px,8.5vh,74px);max-height:74px;font-size:clamp(29px,6.8vw,36px);border-radius:13px;border-width:2px}
@@ -1164,7 +1164,7 @@ function buildOperationTab(frame,host,operation,onChange){
 }
 function renderTables(){
   learningChoosingOperation=true;$('#chooseTitle').textContent=lang==='fa'?'عملیات و عدد را انتخاب کن':'Choose an operation and number';
-  const frame=$('#learnChoiceFrame');
+  const frame=$('#learnChoiceFrame');frame.innerHTML='';
   const nums=document.createElement('div');nums.className='tables number-children';
   for(let i=1;i<=10;i++){const b=document.createElement('button');b.className='tablebtn';b.textContent=countLabel(i);b.onclick=()=>{table=i;step=0;show('lesson');renderLesson()};nums.append(b)}
   buildOperationTab(frame,frame,learningOperation,op=>{learningOperation=op;renderTables()});
@@ -1263,7 +1263,7 @@ function shuffle(arr){for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.ra
 /* ============ تمرین ============ */
 function renderPracticeTables(){
   practiceChoosingOperation=true;$('#practiceTitle').textContent=lang==='fa'?'عملیات و عدد را برای تمرین انتخاب کن':'Choose an operation and number to practise';
-  const frame=$('#practiceChoiceFrame');
+  const frame=$('#practiceChoiceFrame');frame.innerHTML='';
   const nums=document.createElement('div');nums.className='tables number-children';
   for(let i=1;i<=10;i++){const b=document.createElement('button');b.className='tablebtn';b.textContent=countLabel(i);b.onclick=()=>{practiceTable=i;practiceNum=0;practiceCorrect=0;practiceWrong=0;practiceLocked=false;show('practiceRun');nextPracticeQuestion()};nums.append(b)}
   buildOperationTab(frame,frame,practiceOperation,op=>{practiceOperation=op;renderPracticeTables()});
