@@ -1199,7 +1199,7 @@ function curriculumSets(operation){
     const tenPlus=[];for(let b=1;b<=9;b++)tenPlus.push({a:10,b,answer:10+b,op:'+'});
     addSet('add-level-5',tenPlus);
     const tens1=[],tens2=[];
-    for(let a=10;a<=90;a+=10)for(let b=a;b<=100-a;b+=10){
+    for(let a=10;a<=90;a+=10)for(let b=a;b<=90;b+=10){
       const q={a,b,answer:a+b,op:'+'};
       if(a<=50&&b<=50)tens1.push(q);else tens2.push(q);
     }
@@ -1273,7 +1273,7 @@ function renderLesson(){
   const showHands=lessonCategoryName==='add-level-1'||lessonCategoryName==='sub-level-1';
   const addObjectGroup=(count,removed=0)=>{
     if(count<=0)return;
-    const columns=count<=10?Math.max(...layoutFor(count)):10;
+    const columns=count<=10?Math.max(...layoutFor(count)):(isAdd?5:10);
     const visual=document.createElement('div');visual.className='lesson-visual-group';
     if(showHands){
       const hand=document.createElement('div');hand.className='finger-hand';hand.innerHTML=fingerHandSVG(count);
