@@ -4,7 +4,7 @@ on:
     branches: [main]
     paths:
       - 'index.html'
-      - 'app-icon.svg'
+      - 'app-icon.png'
       - 'manifest.webmanifest'
       - '.github/workflows/android-apk.yml'
   workflow_dispatch:
@@ -40,7 +40,8 @@ jobs:
           mkdir -p www resources
           cp index.html www/index.html
           cp manifest.webmanifest www/manifest.webmanifest
-          cp app-icon.svg www/app-icon.svg
+          cp app-icon.png www/app-icon.png
+          cp app-icon.png resources/icon.png
           cat > package.json <<'EOF'
           {
             "name": "smart-addition-subtraction",
@@ -57,16 +58,7 @@ jobs:
             "bundledWebRuntime": false
           }
           EOF
-          npm install @capacitor/core@7 @capacitor/android@7 @capacitor/cli@7 @capacitor/app@7 @capacitor/status-bar@7 @capacitor/splash-screen@7 @capacitor/assets@3 sharp
-          node <<'NODE'
-          const fs = require('fs');
-          const sharp = require('sharp');
-          const svg = fs.readFileSync('app-icon.svg', 'utf8');
-          const match = svg.match(/data:image\/jpeg;base64,([A-Za-z0-9+/=]+)/);
-          if (!match) throw new Error('Embedded JPEG artwork not found in app-icon.svg');
-          const image = Buffer.from(match[1], 'base64');
-          sharp(image, { failOn: 'none' }).rotate().resize(1024, 1024, { fit: 'contain', background: '#ffffff' }).png().toFile('resources/icon.png');
-          NODE
+          npm install @capacitor/core@7 @capacitor/android@7 @capacitor/cli@7 @capacitor/app@7 @capacitor/status-bar@7 @capacitor/splash-screen@7 @capacitor/assets@3
           npx cap add android
           # Use a public Maven Central mirror first to reduce transient 429 responses.
           python3 - <<'PY'
