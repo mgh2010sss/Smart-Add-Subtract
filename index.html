@@ -486,7 +486,7 @@ body{padding:0}
 .dice-question{display:flex;align-items:center;justify-content:center;gap:7px;flex-wrap:wrap;margin:8px auto 14px;direction:ltr}
 .dice-question{--dsz:clamp(30px,calc((min(100vw - 60px,510px) - 72px) / 5),60px)}
 .dice-question .dice-op{font-size:clamp(38px,9vw,54px);font-weight:1000;color:#176a50;text-shadow:0 2px 0 #fff,0 0 3px #fff;line-height:1}
-.dice-face-group{display:flex;gap:4px;align-items:center;justify-content:center}.dice-face-group .pdie.removed{opacity:.28;position:relative}.dice-face-group .pdie.removed:after{content:'';position:absolute;left:8%;right:8%;top:48%;height:3px;background:#d62828;border-radius:3px;transform:rotate(-28deg);box-shadow:0 0 1px #fff}.dice-question .pdie{width:var(--dsz);height:var(--dsz);flex:0 0 var(--dsz);border-radius:16%;background:#fff;border:1px solid #eadfcc;box-shadow:0 4px 0 #d3d3d3;padding:7%;box-sizing:border-box}.dice-question .pdie svg{width:100%;height:100%;display:block}
+.dice-face-group{display:flex;gap:4px;align-items:center;justify-content:center}.dice-question.level-four-subtraction .dice-face-group{display:grid;grid-template-columns:repeat(5,var(--dsz));grid-auto-rows:var(--dsz);gap:6px;justify-content:center;align-content:center}.dice-face-group .pdie.removed{opacity:.28;position:relative}.dice-face-group .pdie.removed:after{content:'';position:absolute;left:8%;right:8%;top:48%;height:3px;background:#d62828;border-radius:3px;transform:rotate(-28deg);box-shadow:0 0 1px #fff}.dice-question .pdie{width:var(--dsz);height:var(--dsz);flex:0 0 var(--dsz);border-radius:16%;background:#fff;border:1px solid #eadfcc;box-shadow:0 4px 0 #d3d3d3;padding:7%;box-sizing:border-box}.dice-question .pdie svg{width:100%;height:100%;display:block}
 @media(max-height:700px){.number-children .tablebtn{min-height:58px;max-height:64px}.operation-frame{padding:25px 7px 9px}}
 
 
@@ -1441,7 +1441,7 @@ function renderPracticeCurrentQuestion(){
   const diceVisual=q.op==='−'
     ? (q.a>=20?`${diceFaceHTML(q.a,q.b/10)}`:`${diceFaceHTML(q.a)}<span class="dice-op">−</span>${diceFaceHTML(q.b)}`)
     : `${diceFaceHTML(q.a)}<span class="dice-op">+</span>${diceFaceHTML(q.b)}${q.c!==undefined?`<span class="dice-op">+</span>${diceFaceHTML(q.c)}`:''}`;
-  $('#practiceQ').innerHTML=practiceQuestionHTML(q)+`<div class="dice-question">${diceVisual}</div>`;
+  $('#practiceQ').innerHTML=practiceQuestionHTML(q)+`<div class="dice-question${q.op==='−'&&q.a>50?' level-four-subtraction':''}">${diceVisual}</div>`;
   $('#practiceFeedback').textContent='';
   const root=$('#practiceAnswers');root.innerHTML='';
   makeChoices(q.answer,Math.max(5,Math.ceil(q.answer*.2))).forEach(v=>{
