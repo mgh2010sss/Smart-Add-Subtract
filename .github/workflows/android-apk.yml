@@ -65,7 +65,7 @@ jobs:
           const match = svg.match(/data:image\/jpeg;base64,([A-Za-z0-9+/=]+)/);
           if (!match) throw new Error('Embedded JPEG artwork not found in app-icon.svg');
           const image = Buffer.from(match[1], 'base64');
-          sharp(image).rotate().resize(1024, 1024, { fit: 'contain', background: '#ffffff' }).png().toFile('resources/icon.png');
+          sharp(image, { failOn: 'none' }).rotate().resize(1024, 1024, { fit: 'contain', background: '#ffffff' }).png().toFile('resources/icon.png');
           NODE
           npx cap add android
           # Use a public Maven Central mirror first to reduce transient 429 responses.
