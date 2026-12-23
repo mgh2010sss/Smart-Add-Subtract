@@ -2316,7 +2316,8 @@ document.querySelectorAll('[data-level]').forEach(b=>b.onclick=()=>startQuiz(b.d
 $('#quizAgain').onclick=()=>startQuiz(quizLevel);
 $('#quizPickAgain').onclick=()=>show('quizPick');
 $('#quizReviewBtn').onclick=startReview;
-$('#numberLineToggle').onclick=toggleNumberLine;
+const numberLineToggleButton=$('#numberLineToggle');
+if(numberLineToggleButton)numberLineToggleButton.onclick=toggleNumberLine;
 $('#lvMissing').type='button';
 $('#lvMissing').onclick=(event)=>{if(event)event.preventDefault();startMissingNumber();};
 $('#missingAgain').type='button';
@@ -2364,7 +2365,8 @@ function setLang(v){
   $('#practiceDoneTitle').textContent=v==='fa'?'تمرین تمام شد 🌟':v==='ar'?'انتهى التدريب 🌟':'Practice finished 🌟';
   $('#practiceDoneText').textContent=v==='fa'?'تمرین این سطح به پایان رسید.':v==='ar'?'انتهى التدريب في هذا المستوى.':'Practice for this level is complete.';
   $('#practiceReviewBtn').textContent=v==='fa'?'🔍 مرور اشتباهات':'🔍 Review mistakes';
-  $('#numberLineToggle').textContent=v==='fa'?(numberLineVisible?'پنهان کردن محور اعداد':'📍 نمایش روی محور اعداد'):(numberLineVisible?'Hide number line':'📍 Show number line');
+  const numberLineToggle=$('#numberLineToggle');
+  if(numberLineToggle)numberLineToggle.textContent=v==='fa'?(numberLineVisible?'پنهان کردن محور اعداد':'📍 نمایش روی محور اعداد'):(numberLineVisible?'Hide number line':'📍 Show number line');
   $('#lvMissing').textContent=v==='fa'?'🔎 پیدا کردن عدد گمشده':'🔎 Find the missing number';
   $('#missingDoneTitle').textContent=v==='fa'?'پایان بازی عدد گمشده':'Missing number finished';
   $('#missingDoneText').textContent=v==='fa'?'عددهای گمشده را پیدا کردی؛ آفرین!':'You found the missing numbers. Well done!';
