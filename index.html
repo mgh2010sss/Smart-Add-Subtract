@@ -496,6 +496,18 @@ body{padding:0}
 @media(max-height:700px){.number-children .tablebtn{min-height:58px;max-height:64px}.operation-frame{padding:25px 7px 9px}}
 
 
+
+/* مسابقه دونفره: نمایش کامل هر دو ناحیه در یک صفحه، بدون اسکرول */
+#duel.screen.active{min-height:0;flex:1;gap:0;overflow:hidden}
+#duel .duel-panel{height:100%;min-height:0!important;flex:1;gap:3px;overflow:hidden}
+#duel .duel-panel>.rotate-180,#duel .duel-panel>div:last-child{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:space-evenly}
+#duel .duel-panel>div:nth-child(2){flex:0 0 8px;margin:0!important;display:flex;align-items:center}
+#duel .duel-panel>div:nth-child(2)>div{width:90%!important}
+#duel .duel-options{gap:7px;flex:0 0 auto}
+#duel .duel-options .choice{height:clamp(46px,8.5vh,64px);min-height:46px;font-size:clamp(25px,7vw,38px);border-radius:12px}
+#duel .question{line-height:1.15}
+@media(max-height:700px){#duel .duel-panel{padding-bottom:76px!important}#duel .duel-options .choice{height:clamp(42px,7.5vh,54px);min-height:42px}#duel .duel-panel>.rotate-180,#duel .duel-panel>div:last-child{justify-content:space-around}}
+
 </style></head><body><div id="startupSplash" aria-hidden="true"></div><main id="app" class="on-home">
 <div class="top">
   <img id="topTeacher" class="top-teacher" alt="شخصیت معلم" hidden>
@@ -529,6 +541,7 @@ body{padding:0}
     <button class="mainbtn memory-btn" id="btnMemoryGame">🃏 بازی حافظه</button>
     <button class="mainbtn target-btn" id="btnTargetGame">🎯 عدد هدف</button>
     <button class="mainbtn which-btn" id="btnWhichGame">🔍 کدام درست است؟</button>
+    <button class="mainbtn games-btn" style="background:linear-gradient(#ffb0a7,#ed5b55);color:#6b1515;box-shadow:0 7px 0 #a83b37,0 12px 18px #9cbeb0;" id="lvDuel">⚔️ مسابقه دو نفره</button>
   </div>
 </section>
 
@@ -706,7 +719,6 @@ body{padding:0}
     <button class="mainbtn" style="background:linear-gradient(#d9caff,#a98bea);color:#493078;box-shadow:0 7px 0 rgba(0,0,0,.15),0 12px 18px #9cbeb0;" data-level="medium" id="lvMedium">🧠 متوسط — ۱۵ سؤال</button>
     <button class="mainbtn quiz" data-level="hard" id="lvHard">🔥 سخت — ۲۰ سؤال</button>
     <button class="mainbtn" style="background:linear-gradient(#ffe47a,#ffbd45);color:#754500;box-shadow:0 7px 0 #d69a32,0 12px 18px #9cbeb0;" data-level="typing" id="lvTyping">⌨️ آزمون کتبی — ۱۲ سؤال</button>
-    <button class="mainbtn" style="background:linear-gradient(#ffb0a7,#ed5b55);color:#6b1515;box-shadow:0 7px 0 #a83b37,0 12px 18px #9cbeb0;" id="lvDuel">⚔️ مسابقه دو نفره</button>
     <button class="mainbtn" style="background:linear-gradient(#bceaff,#65c8f2);color:#075275;box-shadow:0 7px 0 #369bc8,0 12px 18px #9cbeb0;" id="lvMissing">🔎 پیدا کردن عدد گمشده</button>
   </div>
 </section>
@@ -761,16 +773,16 @@ body{padding:0}
 </section>
 
 <section id="duel" class="screen">
-  <div class="panel" style="display:flex;flex-direction:column;justify-content:space-between;min-height:80vh;padding:15px;">
+  <div class="panel duel-panel" style="display:flex;flex-direction:column;justify-content:space-between;min-height:0;padding:8px 10px 76px;">
     <div class="rotate-180" style="text-align:center;">
-      <div class="question" id="duelQTextP1" style="margin:0 auto 10px auto;font-size:clamp(48px,12vw,84px);"></div>
-      <div style="font-size:26px;font-weight:900;color:#176a50;margin-bottom:10px;" id="duelP1Score">۰</div>
+      <div class="question" id="duelQTextP1" style="margin:0 auto 4px auto;font-size:clamp(32px,8vw,54px);"></div>
+      <div style="font-size:22px;font-weight:900;color:#176a50;margin-bottom:4px;" id="duelP1Score">۰</div>
       <div class="duel-options" id="duelP1Grid"></div>
     </div>
     <div style="text-align:center;margin:10px 0;"><div style="border-top:2px dashed #ccc;width:80%;margin:0 auto;"></div></div>
     <div style="text-align:center;">
-      <div class="question" id="duelQTextP2" style="margin:0 auto 10px auto;font-size:clamp(48px,12vw,84px);"></div>
-      <div style="font-size:26px;font-weight:900;color:#176a50;margin-bottom:10px;" id="duelP2Score">۰</div>
+      <div class="question" id="duelQTextP2" style="margin:0 auto 4px auto;font-size:clamp(32px,8vw,54px);"></div>
+      <div style="font-size:22px;font-weight:900;color:#176a50;margin-bottom:4px;" id="duelP2Score">۰</div>
       <div class="duel-options" id="duelP2Grid"></div>
     </div>
   </div>
@@ -782,7 +794,7 @@ body{padding:0}
     <div class="score" id="duelFinalScore" style="font-size:40px;">۰ - ۰</div>
     <h2 id="duelWinnerText" style="color:#d35400;margin-bottom:20px;"></h2>
     <button class="mainbtn practice" id="duelAgainBtn" style="margin-top:14px">🔁 مسابقه مجدد</button>
-    <button class="mainbtn quiz" id="duelBackBtn" style="margin-top:12px">🎚 بازگشت به منو</button>
+    <button class="mainbtn games-btn" id="duelBackBtn" style="margin-top:12px">🎮 بازگشت به بازی‌ها</button>
   </div>
 </section>
 
@@ -2311,7 +2323,7 @@ function finishDuel(){
 
 $('#lvDuel').onclick=startDuel;
 $('#duelAgainBtn').onclick=startDuel;
-$('#duelBackBtn').onclick=()=>show('quizPick');
+$('#duelBackBtn').onclick=()=>show('gamesPick');
 document.querySelectorAll('[data-level]').forEach(b=>b.onclick=()=>startQuiz(b.dataset.level));
 $('#quizAgain').onclick=()=>startQuiz(quizLevel);
 $('#quizPickAgain').onclick=()=>show('quizPick');
@@ -2406,7 +2418,7 @@ function setLang(v){
   $('#btnBackToLearn').textContent=v==='fa'?'🔙 بازگشت به آموزش':v==='ar'?'🔙 العودة إلى التعلّم':'🔙 Back to Learn';
   $('#duelDoneTitle').textContent=v==='fa'?'پایان مسابقه!':v==='ar'?'انتهت المنافسة!':'Game Over!';
   $('#duelAgainBtn').textContent=v==='fa'?'🔁 مسابقه مجدد':v==='ar'?'🔁 أعد المنافسة':'🔁 Play Again';
-  $('#duelBackBtn').textContent=v==='fa'?'🎚 بازگشت به منو':v==='ar'?'🎚 العودة إلى القائمة':'🎚 Back to Menu';
+  $('#duelBackBtn').textContent=v==='fa'?'🎮 بازگشت به بازی‌ها':v==='ar'?'🎮 العودة إلى الألعاب':'🎮 Back to Games';
   $('#settingsTitle').textContent=v==='fa'?'تنظیمات':v==='ar'?'الإعدادات':'Settings';
   $('#langLabel').textContent=v==='fa'?'زبان برنامه':v==='ar'?'لغة التطبيق':'App Language';
   $('#faBtn').textContent=v==='fa'?'فارسی':v==='ar'?'الفارسية':'Persian';
