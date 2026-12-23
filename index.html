@@ -516,7 +516,7 @@ body{padding:0}
     <button class="mainbtn games-btn" data-go="gamesPick" id="btnGames">🎮 بازی</button>
     <button class="mainbtn quiz" data-go="quizPick" id="btnQuiz" aria-label="آزمون"><svg class="menu-icon" viewBox="0 0 28 28" aria-hidden="true"><rect x="5" y="3.5" width="18" height="21" rx="3" fill="#ffffff" stroke="#164d72" stroke-width="2.2"/><path d="M10 10h8M10 15h8M10 20h5" stroke="#164d72" stroke-width="2.2" stroke-linecap="round"/><path d="m8 10 1 1 2-2" stroke="#0a8c62" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span>آزمون</span></button>
     <button class="mainbtn settings-btn" data-go="settings" id="btnSettings" aria-label="تنظیمات"><svg class="menu-icon" viewBox="0 0 28 28" aria-hidden="true"><path d="M11.5 3.5h5l.8 3a8 8 0 0 1 1.8 1l2.9-1 2.5 4.3-2.1 2.2a8 8 0 0 1 0 2l2.1 2.2-2.5 4.3-2.9-1a8 8 0 0 1-1.8 1l-.8 3h-5l-.8-3a8 8 0 0 1-1.8-1l-2.9 1-2.5-4.3 2.1-2.2a8 8 0 0 1 0-2l-2.1-2.2L6 6.5l2.9 1a8 8 0 0 1 1.8-1z" fill="#ffffff" stroke="#514477" stroke-width="1.7" stroke-linejoin="round"/><circle cx="14" cy="14" r="3.4" fill="#8a6cc4" stroke="#514477" stroke-width="1.7"/></svg><span>تنظیمات</span></button>
-    <button class="mainbtn support-btn" data-go="support" id="btnSupport">💚 حمایت از ما</button>
+    <button class="mainbtn support-btn" data-go="support" id="btnSupport">❤️ حمایت از ما</button>
   </div>
 </section>
 
@@ -705,7 +705,7 @@ body{padding:0}
     <button class="mainbtn practice" data-level="easy" id="lvEasy">🌱 آسان — ۱۰ سؤال</button>
     <button class="mainbtn" style="background:linear-gradient(#d9caff,#a98bea);color:#493078;box-shadow:0 7px 0 rgba(0,0,0,.15),0 12px 18px #9cbeb0;" data-level="medium" id="lvMedium">🧠 متوسط — ۱۵ سؤال</button>
     <button class="mainbtn quiz" data-level="hard" id="lvHard">🔥 سخت — ۲۰ سؤال</button>
-    <button class="mainbtn" style="background:linear-gradient(#ffe47a,#ffbd45);color:#754500;box-shadow:0 7px 0 #d69a32,0 12px 18px #9cbeb0;" data-level="typing" id="lvTyping">⌨️ آزمون کتبی — ۱۰ سؤال</button>
+    <button class="mainbtn" style="background:linear-gradient(#ffe47a,#ffbd45);color:#754500;box-shadow:0 7px 0 #d69a32,0 12px 18px #9cbeb0;" data-level="typing" id="lvTyping">⌨️ آزمون کتبی — ۲۰ سؤال</button>
     <button class="mainbtn" style="background:linear-gradient(#ffb0a7,#ed5b55);color:#6b1515;box-shadow:0 7px 0 #a83b37,0 12px 18px #9cbeb0;" id="lvDuel">⚔️ مسابقه دو نفره</button>
     <button class="mainbtn" style="background:linear-gradient(#bceaff,#65c8f2);color:#075275;box-shadow:0 7px 0 #369bc8,0 12px 18px #9cbeb0;" id="lvMissing">🔎 پیدا کردن عدد گمشده</button>
   </div>
@@ -2060,7 +2060,7 @@ function buildQuizList(level){
   if(level==='easy')return generateUniqueQuestions(5,10);
   if(level==='medium')return generateUniqueQuestions(7,15);
   if(level==='hard')return generateUniqueQuestions(10,20);
-  if(level==='typing')return generateUniqueQuestions(10,10);
+  if(level==='typing')return generateUniqueQuestions(10,20);
   return[];
 }
 function startQuiz(level){
@@ -2105,31 +2105,36 @@ function renderQuizQuestion(){
   }
 }
 function updateInputDisplay(){$('#inputDisplay').textContent=countLabel(typedAnswer);}
-// صفحه‌کلید آزمون کتبی: مقدار هر کلید مستقل از زبان و شکل رقم روی صفحه خوانده می‌شود.
+// صفحه‌کلید آزمون کتبی: هر کلید رویداد مستقل و مقدار عددی صریح دارد.
 function normalizeQuizDigit(value){
   return String(value).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d))
     .replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
 }
-$('#keypad').addEventListener('click',e=>{
-  const btn=e.target.closest('button.key');
-  if(!btn||quizLocked||!$('#quiz').classList.contains('active'))return;
-  if(btn.id==='keyDel'){
-    typedAnswer=typedAnswer.slice(0,-1);
-    updateInputDisplay();
-    return;
-  }
-  if(btn.id==='keySubmit'){
-    if(typedAnswer!=='')submitTypingAnswer();
-    return;
-  }
-  const digit=normalizeQuizDigit(btn.dataset.d||btn.textContent.trim());
-  if(/^\\d$/.test(digit)&&typedAnswer.length<3){
-    typedAnswer+=digit;
-    updateInputDisplay();
-  }
+document.querySelectorAll('#keypad button.key').forEach(btn=>{
+  btn.type='button';
+  if(btn.id==='keyDel'||btn.id==='keySubmit')return;
+  const digit=normalizeQuizDigit(btn.textContent.trim());
+  if(/^\\d$/.test(digit))btn.dataset.digit=digit;
+  btn.onclick=()=>{
+    if(quizLocked||quizMode!=='typing'||!$('#quiz').classList.contains('active'))return;
+    const value=btn.dataset.digit;
+    if(value&&typedAnswer.length<3){
+      typedAnswer+=value;
+      updateInputDisplay();
+    }
+  };
 });
 $('#keyDel').type='button';
+$('#keyDel').onclick=()=>{
+  if(quizLocked||quizMode!=='typing'||!$('#quiz').classList.contains('active'))return;
+  typedAnswer=typedAnswer.slice(0,-1);
+  updateInputDisplay();
+};
 $('#keySubmit').type='button';
+$('#keySubmit').onclick=()=>{
+  if(quizLocked||quizMode!=='typing'||!$('#quiz').classList.contains('active')||typedAnswer==='')return;
+  submitTypingAnswer();
+};
 
 function submitTypingAnswer(){
   if(quizLocked||!quizList[quizIndex])return;
