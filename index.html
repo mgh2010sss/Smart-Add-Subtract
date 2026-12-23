@@ -2195,15 +2195,15 @@ function nextMissingQuestion(){
   const op=quizOperation==='add'?'+':'−';let a,b,answer;
   if(op==='+'){a=1+Math.floor(Math.random()*9);b=1+Math.floor(Math.random()*(10-a));answer=a+b;}
   else{a=2+Math.floor(Math.random()*9);b=1+Math.floor(Math.random()*(a-1));answer=a-b;}
-  const hidden=Math.floor(Math.random()*3);
-  missingQuestion={a,b,answer,op,hidden,correct:hidden===0?a:hidden===1?b:answer};
+  const hidden=Math.floor(Math.random()*2); // فقط یکی از دو عددِ قبل از مساوی پنهان می‌شود.
+  missingQuestion={a,b,answer,op,hidden,correct:hidden===0?a:b};
   renderMissingPrompt();
 }
 function renderMissingPrompt(){
   if(!missingQuestion)return;
   const q=missingQuestion,slot='<span class="missing-slot">?</span>';
   $('#missingMeter').textContent=lang==='fa'?`سؤال ${countLabel(missingRound)} از ${countLabel(MISSING_ROUNDS)}`:`Question ${missingRound} of ${MISSING_ROUNDS}`;
-  $('#missingEquation').innerHTML=`${q.hidden===0?slot:countLabel(q.a)} <span>${q.op}</span> ${q.hidden===1?slot:countLabel(q.b)} <span>=</span> ${q.hidden===2?slot:countLabel(q.answer)}`;
+  $('#missingEquation').innerHTML=`${q.hidden===0?slot:countLabel(q.a)} <span>${q.op}</span> ${q.hidden===1?slot:countLabel(q.b)} <span>=</span> ${countLabel(q.answer)}`;
   $('#missingFeedback').textContent='';
   const root=$('#missingAnswers');root.innerHTML='';
   makeChoices(q.correct,Math.max(4,Math.ceil(q.correct*.3))).forEach(value=>{
@@ -2317,7 +2317,9 @@ $('#quizAgain').onclick=()=>startQuiz(quizLevel);
 $('#quizPickAgain').onclick=()=>show('quizPick');
 $('#quizReviewBtn').onclick=startReview;
 $('#numberLineToggle').onclick=toggleNumberLine;
-$('#lvMissing').onclick=startMissingNumber;
+$('#lvMissing').type='button';
+$('#lvMissing').onclick=(event)=>{if(event)event.preventDefault();startMissingNumber();};
+$('#missingAgain').type='button';
 $('#missingAgain').onclick=startMissingNumber;
 $('#missingBack').onclick=()=>show('quizPick');
 
@@ -2550,201 +2552,22 @@ function setSound(on){
 }
 $('#soundOnBtn').onclick=()=>setSound(true);
 $('#soundOffBtn').onclick=()=>setSound(false);
-function resetSupportDetails(){const box=$('#supportCardBox');if(box)box.style.display='none';document.querySelectorAll('.support-option').forEach(o=>o.classList.remove('selected'))}
+function resetSupportDetails(){
+  const box=$('#supportCardBox');
+  if(box){box.style.setProperty('display','none','important');box.setAttribute('aria-hidden','true');}
+  document.querySelectorAll('.support-option').forEach(o=>o.classList.remove('selected'));
+}
 function showSupportCard(button,customAmount){
   const box=$('#supportCardBox');
+  if(!box||!button)return;
   document.querySelectorAll('.support-option').forEach(option=>option.classList.remove('selected'));
   button.classList.add('selected');
+  // جزئیات دقیقاً پس از گزینهٔ انتخاب‌شده قرار می‌گیرد و نمایش آن با اولویت قطعی فعال می‌شود.
   button.insertAdjacentElement('afterend',box);
-  box.style.display='block';
-}
-$('#copySupportCard').onclick=async()=>{
-  try{
-    if(navigator.clipboard?.writeText){await navigator.clipboard.writeText('6037997379470066');}
-    else{
-      const field=document.createElement('textarea');
-      field.value='6037997379470066';field.style.position='fixed';field.style.opacity='0';
-      document.body.appendChild(field);field.select();
-      const ok=document.execCommand('copy');field.remove();
-      if(!ok)throw new Error('copy failed');
-    }
-    toast(lang==='fa'?'شماره کارت کپی شد.':lang==='ar'?'تم نسخ رقم البطاقة.':'Card number copied.');
-  }catch(e){
-    toast(lang==='fa'?'کپی خودکار انجام نشد؛ شماره کارت را دستی انتخاب کنید.':lang==='ar'?'تعذّر النسخ التلقائي؛ حدّد رقم البطاقة يدوياً.':'Automatic copy failed; please select the card number manually.');
-  }
-};
-$('#support100').onclick=()=>showSupportCard($('#support100'));
-$('#support200').onclick=()=>showSupportCard($('#support200'));
-$('#support300').onclick=()=>showSupportCard($('#support300'));
-$('#supportCustom').onclick=()=>showSupportCard($('#supportCustom'));
-
-$('#btnRate').onclick=()=>{
-  if(APP_LINKS.rate)window.open(APP_LINKS.rate,'_blank');
-  else toast(SET_TXT[lang].rateNo);
-};
-$('#btnContact').onclick=()=>{
-  if(APP_LINKS.contact)window.open(APP_LINKS.contact,'_blank');
-  else toast(SET_TXT[lang].contactNo);
-};
-$('#btnShare').onclick=async()=>{
-  const t=SET_TXT[lang];
-  const data={title:document.title,text:t.shareText};
-  if(APP_LINKS.share)data.url=APP_LINKS.share;
-  try{
-    if(navigator.share){await navigator.share(data);return}
-    const full=t.shareText+(APP_LINKS.share?' '+APP_LINKS.share:'');
-    await navigator.clipboard.writeText(full);
-    toast(t.shareCopied);
-  }catch(e){
-    if(e&&e.name==='AbortError')return;
-    toast(t.shareFail);
-  }
-};
-
-/* ============ جا شدن معادله‌ها در یک ردیف (کوچک‌کردن خودکار نوشته) ============ */
-function overflowed(el){
-  const cs=getComputedStyle(el),r=el.getBoundingClientRect();
-  const left=r.left+parseFloat(cs.borderLeftWidth)+parseFloat(cs.paddingLeft);
-  const right=r.right-parseFloat(cs.borderRightWidth)-parseFloat(cs.paddingRight);
-  let l=1e9,rt=-1e9;
-  for(const c of el.children){const k=c.getBoundingClientRect();if(k.width){l=Math.min(l,k.left);rt=Math.max(rt,k.right)}if(c.scrollWidth>c.clientWidth+1)return true}
-  return l<left-1||rt>right+1;
-}
-function fitEl(el){
-  el.style.fontSize='';
-  if(!el.clientWidth)return;
-  let fs=parseFloat(getComputedStyle(el).fontSize),n=0;
-  while(overflowed(el)&&fs>18&&n++<80){
-    fs-=Math.max(1,fs*0.04);
-    el.style.fontSize=fs+'px';
-  }
-}
-function fitAll(){document.querySelectorAll('.question,#lessonEq').forEach(fitEl)}
-const fitObs=new MutationObserver(recs=>{
-  const seen=new Set();
-  recs.forEach(r=>{
-    const base=r.target.nodeType===1?r.target:r.target.parentElement;
-    const el=base&&base.closest?base.closest('.question,#lessonEq'):null;
-    if(el&&!seen.has(el)){seen.add(el);fitEl(el)}
-  });
-});
-['#lessonEq','#practiceQ','#quizQ','#tfQ','#duelQTextP1','#duelQTextP2'].forEach(sel=>{
-  const el=$(sel);if(el)fitObs.observe(el,{childList:true,subtree:true,characterData:true});
-});
-window.addEventListener('resize',fitAll);
-
-
-function playLessonNavigationEffect(){
-  if(!soundOn)return;
-  try{
-    const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)return;
-    if(!feedbackAudioContext){feedbackAudioContext=new Ctx();feedbackMaster=feedbackAudioContext.createGain();feedbackMaster.gain.value=.18;feedbackMaster.connect(feedbackAudioContext.destination);}
-    const ctx=feedbackAudioContext;if(ctx.state==='suspended')ctx.resume();
-    const t=ctx.currentTime,osc=ctx.createOscillator(),gain=ctx.createGain();
-    osc.type='triangle';osc.frequency.setValueAtTime(784,t);osc.frequency.setValueAtTime(988,t+.075);osc.frequency.setValueAtTime(1175,t+.15);
-    gain.gain.setValueAtTime(.0001,t);gain.gain.exponentialRampToValueAtTime(.105,t+.018);gain.gain.setValueAtTime(.09,t+.12);gain.gain.exponentialRampToValueAtTime(.0001,t+.27);
-    osc.connect(gain);gain.connect(feedbackMaster);osc.start(t);osc.stop(t+.29);
-  }catch(e){}
-}
-function showOutcomeEffect(success,kind){
-  const old=document.querySelector('.outcome-flash');if(old)old.remove();
-  const el=document.createElement('div');el.className='outcome-flash'+(success?'':' fail');el.setAttribute('aria-hidden','true');
-  const icon=document.createElement('div');icon.className='outcome-burst';icon.textContent=success?'🏆✨':'🌈🔄';
-  const caption=document.createElement('div');caption.className='outcome-caption';
-  caption.textContent=lang==='fa'?(success?'آفرین! موفق شدی':'اشکالی نداره؛ دوباره امتحان کن'):(success?'Great job! You did it!':'That’s okay—try again!');
-  el.append(icon,caption);document.body.appendChild(el);
-  if(soundOn)playFeedbackEffect(!!success);
-  window.setTimeout(()=>el.remove(),2750);
-}
-
-/* ============ راه‌اندازی اولیه ============ */
-document.querySelectorAll('.keypad .key').forEach(k=>{const t=k.textContent.trim();if(/^\d$/.test(t))k.dataset.d=t;});
-loadSettings();
-applyTeacherUI();
-setLang(lang);
-
-$('#faBtn').onclick=()=>{setLang('fa');saveSettings();};
-$('#enBtn').onclick=()=>{setLang('en');saveSettings();};
-$('#girlBtn').onclick=()=>{teacher='girl';applyTeacherUI();saveSettings();};
-$('#boyBtn').onclick=()=>{teacher='boy';applyTeacherUI();saveSettings();};
-function initNativeStatusBar(){
-  try{
-    if(window.Capacitor?.isNativePlatform?.() && window.StatusBar){
-      // اجرای تمام‌صفحه: نوار وضعیت بالای گوشی کاملاً مخفی می‌شود.
-      window.StatusBar.hide();
-      window.StatusBar.setOverlaysWebView({overlay:false});
-    }
-  }catch(e){}
-}
-function hideStartupSplash(){
-  const el=document.getElementById('startupSplash');
-  if(el)setTimeout(()=>el.classList.add('hide'),900);
-}
-initNativeStatusBar();
-// فهرست صداها در پس‌زمینه از ابتدای اجرای APK آماده می‌شود تا پاسخ صوتی منتظر نماند.
-
-if(document.readyState==='complete')hideStartupSplash();
-else window.addEventListener('load',hideStartupSplash,{once:true});
-</script></body></html>  }
-};
-
-let toastTimer=null;
-function toast(msg){
-  const el=$('#setToast');if(!el)return;
-  el.textContent=msg;
-  clearTimeout(toastTimer);
-  toastTimer=window.setTimeout(()=>{el.textContent=''},4000);
-}
-function renderInfoText(value,kind){
-  // فاصله‌های دوبلِ متن به یک شکست خط تبدیل می‌شوند تا فاصله پاراگراف‌ها با فاصله خطوط یکسان باشد.
-  const normalized=String(value).replace(/\r\n?/g,'\n').replace(/\n{2,}/g,'\n');
-  const safe=normalized.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-  if(kind==='about')return safe.replace(/(با سلام و احترام؛|ساختار برنامه؛|هدف ما؛)/g,'<strong class="info-heading">$1</strong>');
-  return safe.replace(/(اول آموزش:|دوم تمرین:|سوم بازی و آزمون:)/g,'<strong>$1</strong>');
-}
-function updateExitRatingLabels(){
-  document.querySelectorAll('#exitStars button').forEach(b=>{const small=b.querySelector('small');if(small)small.textContent=lang==='en'?String(b.dataset.rating):['','۱','۲','۳','۴','۵'][Number(b.dataset.rating)]||b.dataset.rating;});
-  $('#exitRateReturn').textContent=lang==='fa'?'بازگشت به برنامه':'Return to app';
-}
-function applySettingsLang(){
-  updateExitRatingLabels();
-  $('#exitRateTitle').textContent=lang==='fa'?'نظرت به ما کمک می‌کند بهتر شویم.':'Your feedback helps us improve!';
-  $('#exitRateText').textContent=lang==='fa'?'اگر این برنامه برایت مفید بوده، با دادن امتیاز به ما کمک کن تا با انگیزه بیشتر آن را بهبود ببخشیم.':'If this app has been helpful, please rate it and help us improve it with even greater motivation.';
-  $('#exitRateSubmit').textContent=lang==='fa'?'ثبت امتیاز':'Submit rating';$('#exitRateCancel').textContent=lang==='fa'?'لغو':'Cancel';
-  const t=SET_TXT[lang];
-  $('#soundLabel').textContent=t.sound;
-  $('#soundOnBtn').textContent=t.on;
-  $('#soundOffBtn').textContent=t.off;
-  $('#rateTxt').textContent=t.rate;
-  $('#shareTxt').textContent=t.share;
-  $('#contactTxt').textContent=t.contact;
-  $('#aboutSum').innerHTML='<span class="setting-icon about-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 5.5c3.2-.9 6.1-.4 8.5 1.4v12c-2.4-1.8-5.3-2.3-8.5-1.4z"/><path d="M20.5 5.5c-3.2-.9-6.1-.4-8.5 1.4v12c2.4-1.8 5.3-2.3 8.5-1.4z"/><path d="M7 9h2.5M7 12h2.5M14.5 9H17M14.5 12H17"/></svg></span><span>'+t.aboutSum+'</span>';$('#aboutText').innerHTML=renderInfoText(t.about,'about');
-  $('#helpSum').innerHTML='<span class="setting-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9a2.5 2.5 0 1 1 4.4 1.6c-1.1 1-2 1.3-2 3"/><path d="M12 17.5h.01"/></svg></span><span>'+t.helpSum+'</span>';$('#helpText').innerHTML=renderInfoText(t.help,'help');
-  // متن‌های توضیحی در هر زبان با جهت نوشتار درست و تراز دوطرفه نمایش داده شوند.
-  ['aboutText','helpText','privacyText'].forEach(id=>{const el=$('#'+id);if(el){el.style.direction=lang==='en'?'ltr':'rtl';el.style.textAlign='justify';}});
-  $('#privacySum').innerHTML='<span class="setting-icon privacy-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 19 6v5.2c0 4.5-2.9 7.7-7 9.8-4.1-2.1-7-5.3-7-9.8V6z"/><path d="m8.5 12 2.2 2.2 4.8-4.8"/></svg></span><span>'+t.privacySum+'</span>';$('#privacyText').textContent=t.privacy;
-  const ver=APP_VERSION;
-  $('#versionTxt').textContent=t.version+ver;
-  $('#developerName').textContent=lang==='fa'?'توسعه‌دهنده: میثم قاضی محسنی':'Developer: Meysam Ghazi Mohseni';
-  $('#soundOnBtn').classList.toggle('on',soundOn);
-  $('#soundOffBtn').classList.toggle('on',!soundOn);
-}
-function setSound(on){
-  soundOn=on;
-  if(!on){stopVoice();}
-  saveSettings();applySettingsLang();
-  toast(SET_TXT[lang][on?'soundOnMsg':'soundOffMsg']);
-  // روشن کردن صدا نباید پیام تشویقی پخش کند؛ واکنش صوتی فقط برای پاسخ‌هاست.
-}
-$('#soundOnBtn').onclick=()=>setSound(true);
-$('#soundOffBtn').onclick=()=>setSound(false);
-function resetSupportDetails(){const box=$('#supportCardBox');if(box)box.style.display='none';document.querySelectorAll('.support-option').forEach(o=>o.classList.remove('selected'))}
-function showSupportCard(button,customAmount){
-  const box=$('#supportCardBox');
-  document.querySelectorAll('.support-option').forEach(option=>option.classList.remove('selected'));
-  button.classList.add('selected');
-  button.insertAdjacentElement('afterend',box);
-  box.style.display='block';
+  box.hidden=false;
+  box.removeAttribute('aria-hidden');
+  box.style.setProperty('display','block','important');
+  requestAnimationFrame(()=>box.scrollIntoView({block:'nearest',behavior:'smooth'}));
 }
 $('#copySupportCard').onclick=async()=>{
   try{
