@@ -62,7 +62,7 @@ jobs:
           const fs = require('fs');
           const sharp = require('sharp');
           const svg = fs.readFileSync('app-icon.svg', 'utf8');
-          const match = svg.match(/data:image\\/jpeg;base64,([A-Za-z0-9+/=]+)/);
+          const match = svg.match(/data:image\/jpeg;base64,([A-Za-z0-9+/=]+)/);
           if (!match) throw new Error('Embedded JPEG artwork not found in app-icon.svg');
           const image = Buffer.from(match[1], 'base64');
           sharp(image).rotate().resize(1024, 1024, { fit: 'contain', background: '#ffffff' }).png().toFile('resources/icon.png');
