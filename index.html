@@ -2060,7 +2060,7 @@ function buildQuizList(level){
   if(level==='easy')return generateUniqueQuestions(5,10);
   if(level==='medium')return generateUniqueQuestions(7,15);
   if(level==='hard')return generateUniqueQuestions(10,20);
-  if(level==='typing')return generateUniqueQuestions(10,20);
+  if(level==='typing')return generateUniqueQuestions(10,10);
   return[];
 }
 function startQuiz(level){
@@ -2105,14 +2105,31 @@ function renderQuizQuestion(){
   }
 }
 function updateInputDisplay(){$('#inputDisplay').textContent=countLabel(typedAnswer);}
-document.querySelectorAll('.keypad .key:not(.del):not(.submit):not(.mic-key)').forEach(btn=>{
-  btn.onclick=()=>{
-    if(quizLocked)return;
-    if(typedAnswer.length<3){typedAnswer+=btn.dataset.d;updateInputDisplay();}
-  };
+// صفحه‌کلید آزمون کتبی: مقدار هر کلید مستقل از زبان و شکل رقم روی صفحه خوانده می‌شود.
+function normalizeQuizDigit(value){
+  return String(value).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d))
+    .replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+}
+$('#keypad').addEventListener('click',e=>{
+  const btn=e.target.closest('button.key');
+  if(!btn||quizLocked||!$('#quiz').classList.contains('active'))return;
+  if(btn.id==='keyDel'){
+    typedAnswer=typedAnswer.slice(0,-1);
+    updateInputDisplay();
+    return;
+  }
+  if(btn.id==='keySubmit'){
+    if(typedAnswer!=='')submitTypingAnswer();
+    return;
+  }
+  const digit=normalizeQuizDigit(btn.dataset.d||btn.textContent.trim());
+  if(/^\\d$/.test(digit)&&typedAnswer.length<3){
+    typedAnswer+=digit;
+    updateInputDisplay();
+  }
 });
-$('#keyDel').onclick=()=>{if(quizLocked)return;typedAnswer=typedAnswer.slice(0,-1);updateInputDisplay();};
-$('#keySubmit').onclick=()=>{if(quizLocked||typedAnswer==='')return;submitTypingAnswer();};
+$('#keyDel').type='button';
+$('#keySubmit').type='button';
 
 function submitTypingAnswer(){
   if(quizLocked||!quizList[quizIndex])return;
