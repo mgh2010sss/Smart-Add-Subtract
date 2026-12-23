@@ -699,7 +699,7 @@ body{padding:0}
     <button class="mainbtn practice" data-level="easy" id="lvEasy">🌱 آسان — ۱۰ سؤال</button>
     <button class="mainbtn" style="background:linear-gradient(#d9caff,#a98bea);color:#493078;box-shadow:0 7px 0 rgba(0,0,0,.15),0 12px 18px #9cbeb0;" data-level="medium" id="lvMedium">🧠 متوسط — ۱۵ سؤال</button>
     <button class="mainbtn quiz" data-level="hard" id="lvHard">🔥 سخت — ۲۰ سؤال</button>
-    <button class="mainbtn" style="background:linear-gradient(#ffe47a,#ffbd45);color:#754500;box-shadow:0 7px 0 #d69a32,0 12px 18px #9cbeb0;" data-level="typing" id="lvTyping">⌨️ آزمون کتبی — ۲۰ سؤال</button>
+    <button class="mainbtn" style="background:linear-gradient(#ffe47a,#ffbd45);color:#754500;box-shadow:0 7px 0 #d69a32,0 12px 18px #9cbeb0;" data-level="typing" id="lvTyping">⌨️ آزمون کتبی — ۱۰ سؤال</button>
     <button class="mainbtn" style="background:linear-gradient(#ffb0a7,#ed5b55);color:#6b1515;box-shadow:0 7px 0 #a83b37,0 12px 18px #9cbeb0;" id="lvDuel">⚔️ مسابقه دو نفره</button>
     <button class="mainbtn" style="background:linear-gradient(#bceaff,#65c8f2);color:#075275;box-shadow:0 7px 0 #369bc8,0 12px 18px #9cbeb0;" id="lvMissing">🔎 پیدا کردن عدد گمشده</button>
   </div>
@@ -747,7 +747,7 @@ body{padding:0}
 <section id="quizDone" class="screen">
   <div class="panel center">
     <div class="section-title" id="quizDoneTitle">آزمون تمام شد</div>
-    <div class="score" id="quizScore">۰ / ۲۰</div>
+    <div class="score" id="quizScore">۰ / ۱۰</div>
     <button class="mainbtn" id="quizReviewBtn" style="background:linear-gradient(#ffb0a7,#ed5b55);color:#6b1515;margin-top:14px;display:none;">🔍 مرور اشتباهات</button>
     <button class="mainbtn practice" id="quizAgain" style="margin-top:14px">🔁 دوباره همین سطح</button>
     <button class="mainbtn quiz" id="quizPickAgain" style="margin-top:12px">🎚 انتخاب سطح دیگر</button>
@@ -2054,7 +2054,7 @@ function buildQuizList(level){
   if(level==='easy')return generateUniqueQuestions(5,10);
   if(level==='medium')return generateUniqueQuestions(7,15);
   if(level==='hard')return generateUniqueQuestions(10,20);
-  if(level==='typing')return generateUniqueQuestions(10,20);
+  if(level==='typing')return generateUniqueQuestions(10,10);
   return[];
 }
 function startQuiz(level){
@@ -2374,7 +2374,7 @@ function setLang(v){
   $('#lvEasy').textContent=v==='fa'?'🌱 آسان — ۱۰ سؤال':v==='ar'?'🌱 سهل — ١٠ أسئلة':'🌱 Easy — 10 questions';
   $('#lvMedium').textContent=v==='fa'?'🌼 متوسط — ۱۵ سؤال':v==='ar'?'🌼 متوسط — ١٥ سؤالاً':'🌼 Medium — 15 questions';
   $('#lvHard').textContent=v==='fa'?'⭐ سخت — ۲۰ سؤال':v==='ar'?'⭐ صعب — ٢٠ سؤالاً':'⭐ Hard — 20 questions';
-  $('#lvTyping').textContent=v==='fa'?'⌨️ آزمون کتبی — ۲۰ سؤال':v==='ar'?'⌨️ اختبار كتابي — ٢٠ سؤالاً':'⌨️ Written Quiz — 20 questions';
+  $('#lvTyping').textContent=v==='fa'?'⌨️ آزمون کتبی — ۱۰ سؤال':v==='ar'?'⌨️ اختبار كتابي — ١٠ أسئلة':'⌨️ Written Quiz — 10 questions';
   $('#lvDuel').textContent=v==='fa'?'⚔️ مسابقه دو نفره':v==='ar'?'⚔️ منافسة لاعبين':'⚔️ Two-Player Duel';
   $('#quizDoneTitle').textContent=v==='fa'?'آزمون تمام شد':v==='ar'?'انتهى الاختبار':'Quiz finished';
   $('#quizAgain').textContent=v==='fa'?'🔁 دوباره همین سطح':v==='ar'?'🔁 أعد المستوى نفسه':'🔁 Play again';
