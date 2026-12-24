@@ -551,6 +551,10 @@ body{padding:0}
 .dice-question .dice-face-group{display:grid;grid-auto-rows:var(--dsz);gap:4px;justify-content:center;align-content:center;max-width:100%;width:max-content;box-sizing:border-box}
 .dice-question .pdie{padding:3.5%;box-sizing:border-box;min-width:0;min-height:0}
 .dice-question .pdie svg{width:100%;height:100%;display:block}
+/* اصلاح نمایش متن بخش‌های تنظیمات: محتوای بازشده فضای مستقل بگیرد و روی عنوان‌ها نیفتد. */
+#settings .infobox[open]{height:auto!important;min-height:56px}
+#settings .infobox[open] summary{height:56px;min-height:56px}
+#settings .infobox[open] p{padding:0 0 12px;overflow-wrap:anywhere}
 </style></head><body><div id="startupSplash" aria-hidden="true"></div><main id="app" class="on-home">
 <div class="top">
   <img id="topTeacher" class="top-teacher" alt="شخصیت معلم" hidden>
@@ -1249,6 +1253,11 @@ document.addEventListener('backbutton',e=>{e.preventDefault?.();handleSystemBack
 installSystemBackHandlers();
 window.addEventListener('load',installSystemBackHandlers,{once:true});
 document.addEventListener('deviceready',installSystemBackHandlers,{once:true});
+/* فقط یکی از بخش‌های توضیحی تنظیمات در هر لحظه باز باشد. */
+document.querySelectorAll('#settings .infobox').forEach(current=>current.addEventListener('toggle',()=>{
+  if(current.open)document.querySelectorAll('#settings .infobox').forEach(other=>{if(other!==current)other.open=false;});
+}));
+
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{
   const id=b.dataset.go;
   if(id==='support')supportReturnScreen=document.querySelector('.screen.active')?.id||'home';
@@ -2634,8 +2643,7 @@ function showSupportCard(button,customAmount){
   if(!box||!button)return;
   document.querySelectorAll('.support-option').forEach(option=>option.classList.remove('selected'));
   button.classList.add('selected');
-  // جزئیات دقیقاً پس از گزینهٔ انتخاب‌شده قرار می‌گیرد و نمایش آن با اولویت قطعی فعال می‌شود.
-  button.insertAdjacentElement('afterend',box);
+  // کادر اطلاعات در جای ثابت خود زیر گزینه‌ها می‌ماند تا عنوان و گزینه‌ها جابه‌جا نشوند.
   box.hidden=false;
   box.removeAttribute('aria-hidden');
   box.style.setProperty('display','block','important');
