@@ -508,6 +508,49 @@ body{padding:0}
 #duel .question{line-height:1.15}
 @media(max-height:700px){#duel .duel-panel{padding-bottom:76px!important}#duel .duel-options .choice{height:clamp(42px,7.5vh,54px);min-height:42px}#duel .duel-panel>.rotate-180,#duel .duel-panel>div:last-child{justify-content:space-around}}
 
+
+/* تنظیمات: شش کادر هم‌اندازه، با آیکون ۴۴ و خودِ نقش ۲۷ پیکسل */
+#settings .panel{padding:10px 12px}
+#settings .section-title{margin:0 0 5px}
+#settings .settingrow{padding:7px 3px;gap:8px;font-size:14px}
+#settings .setlist{display:grid;gap:6px;margin-top:8px}
+#settings .setbtn,#settings .infobox{height:56px;min-height:56px;box-sizing:border-box}
+#settings .setbtn{padding:5px 10px;gap:10px}
+#settings .infobox{padding:0 10px;display:block}
+#settings .infobox summary{height:56px;min-height:56px;padding:6px 0;box-sizing:border-box}
+#settings .setbtn .ic,#settings .infobox summary .setting-icon{width:44px;height:44px;flex:0 0 44px}
+#settings .setbtn .ic svg,#settings .infobox summary .setting-icon svg{width:27px;height:27px}
+#settings #setToast{margin-top:5px;min-height:18px}
+#settings #developerName{margin:3px 0}
+#settings #versionTxt{margin:2px 0}
+@media(max-height:760px){
+  #settings .panel{padding:7px 10px}
+  #settings .section-title{font-size:20px;margin-bottom:2px}
+  #settings .settingrow{padding:5px 2px}
+  #settings .setlist{gap:5px;margin-top:5px}
+  #settings .setbtn,#settings .infobox,#settings .infobox summary{height:52px;min-height:52px}
+  #settings .setbtn{padding:4px 8px}
+  #settings .infobox summary{padding:4px 0}
+  #settings .settingrow .seg button{padding:6px 5px}
+  #settings #setToast{min-height:15px;margin-top:2px}
+  #settings #developerName,#settings #versionTxt{font-size:11px;margin:1px 0}
+  .top{min-height:72px;margin-bottom:6px}
+}
+@media(max-height:680px){
+  #settings .panel{padding:5px 8px}
+  #settings .section-title{font-size:18px;margin-bottom:0}
+  #settings .settingrow{padding:3px 1px}
+  #settings .setlist{gap:4px;margin-top:3px}
+  #settings .setbtn,#settings .infobox,#settings .infobox summary{height:48px;min-height:48px}
+  #settings .setbtn{padding:2px 7px}
+  #settings .infobox summary{padding:2px 0}
+  #settings .settingrow .seg button{padding:5px 4px;font-size:13px}
+  .top{min-height:58px;margin-bottom:3px}
+}
+.dice-question{width:100%;max-width:510px;box-sizing:border-box;gap:5px;--dsz:clamp(24px,calc((min(100vw - 60px,510px) - 80px)/5),52px)}
+.dice-question .dice-face-group{display:grid;grid-auto-rows:var(--dsz);gap:4px;justify-content:center;align-content:center;max-width:100%;width:max-content;box-sizing:border-box}
+.dice-question .pdie{padding:3.5%;box-sizing:border-box;min-width:0;min-height:0}
+.dice-question .pdie svg{width:100%;height:100%;display:block}
 </style></head><body><div id="startupSplash" aria-hidden="true"></div><main id="app" class="on-home">
 <div class="top">
   <img id="topTeacher" class="top-teacher" alt="شخصیت معلم" hidden>
@@ -803,9 +846,9 @@ body{padding:0}
     <div class="section-title" id="supportTitle">❤️ حمایت از ما</div>
     <p id="supportIntro" style="font-size:16px;line-height:2;text-align:justify;text-justify:inter-word;margin:8px 0 18px">جمع و تفریق هوشمند رایگان و بدون تبلیغات است. اگر این برنامه برایتان مفید بوده و به یادگیری بهتر کمک کرده و دوست دارید در ادامهٔ توسعه این برنامه و یا ساخت برنامه‌های بیشتر با ما سهیم باشید، می‌توانید به‌صورت کاملاً اختیاری از ما حمایت کنید. استفاده از برنامه همیشه رایگان می‌ماند.</p>
     <div style="display:grid;grid-template-columns:1fr;gap:13px">
-      <button class="support-option" id="support100">۱۰۰ هزار تومان</button>
       <button class="support-option" id="support200">۲۰۰ هزار تومان</button>
       <button class="support-option" id="support300">۳۰۰ هزار تومان</button>
+      <button class="support-option" id="support100">۵۰۰ هزار تومان</button>
       <button class="support-option" id="supportCustom">مبلغ دلخواه</button>
     </div>
     <div id="supportCardBox" style="display:none;margin:12px 0 8px;padding:16px 12px;border:2px solid #8bd5ad;border-radius:16px;background:linear-gradient(145deg,#f3fff8,#e3f7eb);color:#164b34;text-align:center">
@@ -814,7 +857,6 @@ body{padding:0}
       <div id="supportCardOwner" style="font-size:18px;font-weight:900;margin:8px 0 14px">به نام: میثم قاضی محسنی</div>
       <button type="button" id="copySupportCard" style="display:block;width:90%;min-height:72px;margin:0 auto;border:0;border-radius:14px;background:linear-gradient(145deg,#ffd0df,#ec78a5);color:#711b43;font-size:24px;font-weight:900;box-shadow:0 5px 0 #c65383">📋 کپی شماره کارت</button>
     </div>
-    <p id="supportFoot" class="notice center" style="margin:18px 0 4px;line-height:1.9">حمایت کاملاً اختیاری است و هیچ قابلیتی از برنامه به پرداخت وابسته نیست.</p>
   </div>
 </section>
 
@@ -843,7 +885,7 @@ body{padding:0}
       </div>
     </div>
     <div class="setlist">
-      <details class="infobox"><summary id="helpSum"></summary><p id="helpText"></p></details>
+      <button class="setbtn" id="settingsSupportBtn" data-go="support"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21s-8.5-5.2-8.5-11.2A4.8 4.8 0 0 1 12 7.1a4.8 4.8 0 0 1 8.5 2.7C20.5 15.8 12 21 12 21Z"/></svg></span><span id="settingsSupportTxt">حمایت از ما</span></button>
       <button class="setbtn" id="btnRate"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 2.8 2.75 5.57 6.15.9-4.45 4.34 1.05 6.13L12 16.85l-5.5 2.89 1.05-6.13L3.1 9.27l6.15-.9L12 2.8Z"/></svg></span><span id="rateTxt"></span></button>
       <button class="setbtn" id="btnShare"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="2.8"/><circle cx="6" cy="12" r="2.8"/><circle cx="18" cy="19" r="2.8"/><path d="m8.5 10.7 6.9-4.1M8.5 13.3l6.9 4.1"/></svg></span><span id="shareTxt"></span></button>
       <button class="setbtn" id="btnContact"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5h16v11H9l-5 3v-14Z"/><path d="m5 7 7 5 7-5"/></svg></span><span id="contactTxt"></span></button>
@@ -1123,6 +1165,7 @@ function sayWrong(){playFeedbackEffect(false)}
 function announceMultiplicationQuestion(){return false}
 
 /* ============ ناوبری ============ */
+let supportReturnScreen='home';
 const backMap={
   learn:'home',lesson:'learn',practice:'home',practiceRun:'practice',practiceDone:'practice',
   missingNumber:'quizPick',missingDone:'quizPick',
@@ -1130,7 +1173,7 @@ const backMap={
   memoryGame:'gamesPick',memoryDone:'gamesPick',
   whichGame:'gamesPick',whichDone:'gamesPick',
   tfGame:'gamesPick',tfDone:'gamesPick',matchGame:'gamesPick',matchDone:'gamesPick',
-  quizPick:'home',quiz:'quizPick',quizDone:'quizPick',settings:'home',support:'home',duel:'quizPick',duelDone:'quizPick',quickReview:'lesson'
+  quizPick:'home',quiz:'quizPick',quizDone:'quizPick',settings:'home',duel:'quizPick',duelDone:'quizPick',quickReview:'lesson'
 };
 
 function stopMemoryTimer(){
@@ -1166,7 +1209,7 @@ $('#back').onclick=()=>{
   const cur=document.querySelector('.screen.active');
   if(cur&&cur.id==='home'){requestExit();return}
   
-  show(backMap[cur&&cur.id]||'home')
+  show(cur&&cur.id==='support'?supportReturnScreen:(backMap[cur&&cur.id]||'home'))
 };
 let selectedExitRating=0,exitDialogOpen=false;
 let exitRatingDoneThisSession=false;
@@ -1189,7 +1232,7 @@ function handleSystemBack(){
 document.querySelectorAll('#exitStars button').forEach(b=>b.onclick=()=>{selectedExitRating=Number(b.dataset.rating)||0;document.querySelectorAll('#exitStars button').forEach(x=>x.classList.toggle('selected',Number(x.dataset.rating)<=selectedExitRating))});
 $('#exitRateCancel').onclick=closeExitDialog;
 $('#exitRateReturn').onclick=returnToApp;
-$('#exitRateSubmit').onclick=()=>{if(!selectedExitRating){$('#exitRateText').textContent=lang==='fa'?'لطفاً ابتدا تعداد ستاره‌ها را انتخاب کن.':'Please choose a star rating first.';return}exitRatingDoneThisSession=true;try{localStorage.setItem('smt_exit_rating_completed',String(selectedExitRating))}catch(e){}if(APP_LINKS.rate){$('#exitRateModal').hidden=true;exitDialogOpen=false;window.location.href=APP_LINKS.rate;return}returnToApp()};
+$('#exitRateSubmit').onclick=()=>{if(!selectedExitRating){$('#exitRateText').textContent=lang==='fa'?'لطفاً ابتدا تعداد ستاره‌ها را انتخاب کن.':'Please choose a star rating first.';return}exitRatingDoneThisSession=true;try{localStorage.setItem('smt_exit_rating_completed',String(selectedExitRating))}catch(e){}if(APP_LINKS.rate){$('#exitRateModal').hidden=true;exitDialogOpen=false;openMyketListing();return}returnToApp()};
 function installSystemBackHandlers(){
   try{history.pushState({smt:true},'','#app')}catch(e){}
   try{
@@ -1207,7 +1250,9 @@ installSystemBackHandlers();
 window.addEventListener('load',installSystemBackHandlers,{once:true});
 document.addEventListener('deviceready',installSystemBackHandlers,{once:true});
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{
-  const id=b.dataset.go;show(id);
+  const id=b.dataset.go;
+  if(id==='support')supportReturnScreen=document.querySelector('.screen.active')?.id||'home';
+  show(id);
   if(id==='learn')renderTables();
   if(id==='practice')renderPracticeTables();
   if(id==='gamesPick')renderGamePicker();
@@ -1262,7 +1307,7 @@ function curriculumSets(operation){
     // سطح ۴: ادغام سطح‌های قبلی ۶ و ۷؛ مثال‌های دارای عدد ۱۰ حذف شده‌اند.
     const tens=[];
     for(let a=20;a<=90;a+=10)for(let b=a;b<=90;b+=10){
-      if(a+b<=100)tens.push({a,b,answer:a+b,op:'+'});
+      if(a+b<100)tens.push({a,b,answer:a+b,op:'+'});
     }
     addSet('add-level-4',tens);
 
@@ -1390,7 +1435,20 @@ function questionHTML(a,b,op){
   const qm=lang==='fa'?'؟':'?';
   return `<span class="qg">${countLabel(a)}</span> <span class="op">${op||'×'}</span> <span class="qb">${countLabel(b)}</span> <span class="op">=</span> <span class="qm">${qm}</span>`;
 }
-function makeChoices(answer,spread){
+function makeChoices(answer,spread,tensOnly=false){
+  if(tensOnly){
+    const set=new Set([answer]);let guard=0;
+    while(set.size<4&&guard++<100){
+      const offset=Math.floor(Math.random()*7)-3;
+      const value=answer+offset*10;
+      if(value>=10&&value<=90)set.add(value);
+    }
+    for(let offset=-6;offset<=6&&set.size<4;offset++){
+      const value=answer+offset*10;
+      if(value>=10&&value<=90)set.add(value);
+    }
+    return shuffle([...set]);
+  }
   const max=Math.max(10,Math.min(27,answer+spread));
   const set=new Set([answer]);let guard=0;
   while(set.size<4&&guard++<300){
@@ -1462,7 +1520,8 @@ function renderPracticeCurrentQuestion(){
   $('#practiceQ').innerHTML=practiceQuestionHTML(q)+`<div class="dice-question${q.op==='−'&&q.a>50?' level-four-subtraction':''}">${diceVisual}</div>`;
   $('#practiceFeedback').textContent='';
   const root=$('#practiceAnswers');root.innerHTML='';
-  makeChoices(q.answer,Math.max(5,Math.ceil(q.answer*.2))).forEach(v=>{
+  const tensOnly=(q.op==='+'&&q.a>=20&&q.b>=20)||(q.op==='−'&&q.a>=20);
+  makeChoices(q.answer,Math.max(5,Math.ceil(q.answer*.2)),tensOnly).forEach(v=>{
     const btn=document.createElement('button');btn.className='choice';btn.textContent=countLabel(v);
     btn.onclick=()=>answerPractice(btn,v,q.answer);root.append(btn);
   });
@@ -1512,7 +1571,7 @@ const DICE_POS={
   10:[[30,14],[30,32],[30,50],[30,68],[30,86],[70,14],[70,32],[70,50],[70,68],[70,86]]
 };
 function dieSVG(n){
-  const r=n===10?8.5:(n<=6?11:9.5);
+  const r=n===10?9.5:(n<=6?11:9.5);
   return `<svg viewBox="0 0 100 100" aria-hidden="true">${(DICE_POS[n]||[]).map(q=>`<circle cx="${q[0]}" cy="${q[1]}" r="${r}" fill="#1ea5f7"/>`).join('')}</svg>`;
 }
 function diceHTML(a,b){
@@ -1524,7 +1583,7 @@ function diceFaceHTML(n,removed=0){
   if(n<=10)faces=[n];
   else if(n%10===0)faces=Array.from({length:n/10},()=>10);
   else faces=[10,n-10];
-  return `<div class="dice-face-group" aria-hidden="true">`+faces.map((v,index)=>`<div class="pdie${index<removed?' removed':''}">${dieSVG(Math.min(10,Math.max(1,v)))}</div>`).join('')+`</div>`;
+  return `<div class="dice-face-group" style="grid-template-columns:repeat(${Math.min(5,faces.length)},var(--dsz))" aria-hidden="true">`+faces.map((v,index)=>`<div class="pdie${index<removed?' removed':''}">${dieSVG(Math.min(10,Math.max(1,v)))}</div>`).join('')+`</div>`;
 }
 
 
@@ -2356,14 +2415,14 @@ function setLang(v){
   $('#btnSupport').textContent=v==='fa'?'❤️ حمایت از ما':'❤️ Support Us';
   $('#supportTitle').textContent=v==='fa'?'❤️ حمایت از ما':'❤️ Support Us';
   $('#supportIntro').textContent=v==='fa'?'جمع و تفریق هوشمند رایگان و بدون تبلیغات است. اگر این برنامه برایتان مفید بوده و به یادگیری بهتر کمک کرده و دوست دارید در ادامهٔ توسعه این برنامه و یا ساخت برنامه‌های بیشتر با ما سهیم باشید، می‌توانید به‌صورت کاملاً اختیاری از ما حمایت کنید. استفاده از برنامه همیشه رایگان می‌ماند.':'Smart Addition and Subtraction is free and ad-free. If it has helped with learning, you may optionally support its continued development. The app will always remain free to use.';
-  $('#support100').textContent=v==='fa'?'۱۰۰ هزار تومان':'100,000 toman';
+  $('#support100').textContent=v==='fa'?'۵۰۰ هزار تومان':'500,000 toman';
+  $('#settingsSupportTxt').textContent=v==='fa'?'حمایت از ما':'Support Us';
   $('#support200').textContent=v==='fa'?'۲۰۰ هزار تومان':'200,000 toman';
   $('#support300').textContent=v==='fa'?'۳۰۰ هزار تومان':'300,000 toman';
   $('#supportCustom').textContent=v==='fa'?'مبلغ دلخواه':v==='ar'?'مبلغ من اختيارك':'Other Amount';
   $('#supportCardLabel').textContent=v==='fa'?'شماره کارت':v==='ar'?'رقم البطاقة':'Card Number';
   $('#supportCardOwner').textContent=v==='fa'?'به نام: میثم قاضی محسنی':v==='ar'?'باسم: ميثم قاضي محسني':'Account holder: Meysam Ghazi Mohseni';
   $('#copySupportCard').textContent=v==='fa'?'📋 کپی شماره کارت':v==='ar'?'📋 نسخ رقم البطاقة':'📋 Copy card number';
-  $('#supportFoot').textContent=v==='fa'?'حمایت کاملاً اختیاری است و هیچ قابلیتی از برنامه به پرداخت وابسته نیست.':v==='ar'?'الدعم اختياري تماماً ولا تعتمد أي ميزة في التطبيق على الدفع.':'Every contribution makes a difference. Thank you for supporting free education.';
 
   $('#gamesModeTitle').textContent=v==='fa'?'یک بازی انتخاب کن':'Choose a game';
   $('#quizModeTitle').textContent=v==='fa'?'یک آزمون انتخاب کن':'Choose a quiz';
@@ -2485,13 +2544,13 @@ const APP_VERSION='1.1.0';
    rate:    لینک صفحهٔ برنامه در بازار/مایکت/گوگل‌پلی
    share:   لینک دانلود یا صفحهٔ برنامه (برای معرفی به دوستان)
    contact: مثلاً 'mailto:you@example.com' یا 'https://t.me/your_id' */
-const APP_LINKS={rate:'',share:'',contact:'mailto:mgh2010sss@gmail.com'};
+const APP_LINKS={rate:'https://myket.ir/app/com.mgh2010sss.jamvetafriqhooshmand',share:'https://myket.ir/app/com.mgh2010sss.jamvetafriqhooshmand',contact:'mailto:mgh2010sss@gmail.com'};
 const SET_TXT={
   fa:{
     sound:'صدای برنامه',on:'روشن',off:'خاموش',
-    rate:'به ما امتیاز بدهید',share:'معرفی به دوستان',contact:'ارتباط با ما',
-    aboutSum:'دربارهٔ ما',helpSum:'راهنما',privacySum:'حریم خصوصی',
-    about:"با سلام و احترام؛\n\nخوشحالیم که اپلیکیشن «جمع و تفریق هوشمند» را با هدف آموزش شیرین‌تر و آسان‌تر مفاهیم پایهٔ ریاضی به کودکان ارائه می‌کنیم.\nما باور داریم یادگیری جمع و تفریق نباید فقط به حفظ کردن پاسخ‌ها و تکرار محاسبات محدود شود. کودک زمانی بهتر یاد می‌گیرد که بتواند مفهوم عددها و عملیات ریاضی را ببیند، درک کند و با تمرین و تجربه به پاسخ برسد. به همین دلیل، این برنامه با رویکردی تصویری و بازی‌محور طراحی شده است تا یادگیری به تجربه‌ای جذاب و قابل‌فهم تبدیل شود.\nچرا جمع و تفریق هوشمند؟ جمع و تفریق از پایه‌ای‌ترین مهارت‌های ریاضی هستند و درک درست آن‌ها مسیر یادگیری مفاهیم بعدی را برای دانش‌آموز هموار می‌کند. ما تلاش کرده‌ایم با نمایش دسته‌های تصویری، مثال‌های مرحله‌ای و تمرین‌های متنوع، ارتباط میان عددها و مفهوم جمع و تفریق را روشن‌تر کنیم.\nساختار برنامه؛ این برنامه بخش‌های آموزش، تمرین، بازی و آزمون را در اختیار دانش‌آموز قرار می‌دهد. در آموزش، مفهوم عملیات با تصویر توضیح داده می‌شود؛ در تمرین، آموخته‌ها مرور می‌شوند؛ و بازی‌ها و آزمون‌ها فرصتی برای تقویت و سنجش مهارت محاسبه فراهم می‌کنند.\nهدف ما؛ کمک به یادگیری مفهومی، افزایش اعتمادبه‌نفس و فراهم کردن تجربه‌ای جذاب و بدون فشار برای دانش‌آموزان است. هر کودک روش و سرعت یادگیری مخصوص به خود را دارد؛ بنابراین تلاش کرده‌ایم فرصت یادگیری، تمرین و تکرار در فضایی روشن، دوستانه و تشویق‌کننده فراهم شود.\nسخن پایانی؛ امیدواریم «جمع و تفریق هوشمند» همراهی مفید برای دانش‌آموزان، والدین و آموزگاران باشد. از دیدگاه‌ها و پیشنهادهای شما برای بهتر شدن برنامه استقبال می‌کنیم.\n\nبا احترام، تیم توسعه جمع و تفریق هوشمند",
+    rate:'امتیاز دادن به ما',share:'ارسال برنامه به دوستان',contact:'ارتباط با ما',
+    aboutSum:'دربارهٔ ما',privacySum:'حریم خصوصی',
+    about:"با سلام و احترام؛\n\nخوشحالیم که اپلیکیشن «جمع و تفریق هوشمند» را با هدف آموزش شیرین‌تر و آسان‌تر مفاهیم پایهٔ ریاضی به کودکان ارائه می‌کنیم.\nما باور داریم یادگیری جمع و تفریق نباید فقط به حفظ کردن پاسخ‌ها و تکرار محاسبات محدود شود. کودک زمانی بهتر یاد می‌گیرد که بتواند مفهوم عددها و عملیات ریاضی را ببیند، درک کند و با تمرین و تجربه به پاسخ برسد. به همین دلیل، این برنامه با رویکردی تصویری و بازی‌محور طراحی شده است تا یادگیری به تجربه‌ای جذاب و قابل‌فهم تبدیل شود.\nچرا جمع و تفریق هوشمند؟ جمع و تفریق از پایه‌ای‌ترین مهارت‌های ریاضی هستند و درک درست آن‌ها مسیر یادگیری مفاهیم بعدی را برای دانش‌آموز هموار می‌کند. ما تلاش کرده‌ایم با نمایش دسته‌های تصویری، مثال‌های مرحله‌ای و تمرین‌های متنوع، ارتباط میان عددها و مفهوم جمع و تفریق را روشن‌تر کنیم.\nساختار برنامه؛ این برنامه بخش‌های آموزش، تمرین، بازی و آزمون را در اختیار دانش‌آموز قرار می‌دهد. در آموزش، مفهوم عملیات با تصویر توضیح داده می‌شود؛ در تمرین، آموخته‌ها مرور می‌شوند؛ و بازی‌ها و آزمون‌ها فرصتی برای تقویت و سنجش مهارت محاسبه فراهم می‌کنند.\nهدف ما؛ کمک به یادگیری مفهومی، افزایش اعتمادبه‌نفس و فراهم کردن تجربه‌ای جذاب و بدون فشار برای دانش‌آموزان است. هر کودک روش و سرعت یادگیری مخصوص به خود را دارد؛ بنابراین تلاش کرده‌ایم فرصت یادگیری، تمرین و تکرار در فضایی روشن، دوستانه و تشویق‌کننده فراهم شود.\nسخن پایانی؛ امیدواریم «جمع و تفریق هوشمند» همراهی مفید برای دانش‌آموزان، والدین و آموزگاران باشد. از دیدگاه‌ها و پیشنهادهای شما برای بهتر شدن برنامه استقبال می‌کنیم.\n\nتوسعه دهنده: میثم قاضی محسنی",
 
     help:"دانش‌آموز عزیز، برای یادگیری بهتر این مراحل را به ترتیب انجام بده.\n\nاول آموزش: ابتدا جمع یا تفریق را انتخاب کن و مثال‌های تصویری را با دقت ببین تا مفهوم هر عملیات را درک کنی.\n\nدوم تمرین: همان عملیات را در بخش تمرین انتخاب کن و به سؤال‌های مرحله‌ای پاسخ بده تا آموخته‌هایت مرور و تقویت شود.\n\nسوم بازی و آزمون: در پایان، بازی‌ها و آزمون‌ها را انجام بده تا مهارت محاسبه و میزان یادگیری خودت را بسنجی. اگر اشتباه کردی، دوباره تلاش کن؛ تمرین به یادگیری بهتر کمک می‌کند.", 
     privacy:'برنامه حساب کاربری ندارد و اطلاعات شخصی تو را نمی‌گیرد. فقط زبان، شخصیت دانش‌آموز و روشن یا خاموش بودن صدا روی همین دستگاه ذخیره می‌شود.',
@@ -2547,9 +2606,8 @@ function applySettingsLang(){
   $('#shareTxt').textContent=t.share;
   $('#contactTxt').textContent=t.contact;
   $('#aboutSum').innerHTML='<span class="setting-icon about-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 5.5c3.2-.9 6.1-.4 8.5 1.4v12c-2.4-1.8-5.3-2.3-8.5-1.4z"/><path d="M20.5 5.5c-3.2-.9-6.1-.4-8.5 1.4v12c2.4-1.8 5.3-2.3 8.5-1.4z"/><path d="M7 9h2.5M7 12h2.5M14.5 9H17M14.5 12H17"/></svg></span><span>'+t.aboutSum+'</span>';$('#aboutText').innerHTML=renderInfoText(t.about,'about');
-  $('#helpSum').innerHTML='<span class="setting-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9a2.5 2.5 0 1 1 4.4 1.6c-1.1 1-2 1.3-2 3"/><path d="M12 17.5h.01"/></svg></span><span>'+t.helpSum+'</span>';$('#helpText').innerHTML=renderInfoText(t.help,'help');
   // متن‌های توضیحی در هر زبان با جهت نوشتار درست و تراز دوطرفه نمایش داده شوند.
-  ['aboutText','helpText','privacyText'].forEach(id=>{const el=$('#'+id);if(el){el.style.direction=lang==='en'?'ltr':'rtl';el.style.textAlign='justify';}});
+  ['aboutText','privacyText'].forEach(id=>{const el=$('#'+id);if(el){el.style.direction=lang==='en'?'ltr':'rtl';el.style.textAlign='justify';}});
   $('#privacySum').innerHTML='<span class="setting-icon privacy-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 19 6v5.2c0 4.5-2.9 7.7-7 9.8-4.1-2.1-7-5.3-7-9.8V6z"/><path d="m8.5 12 2.2 2.2 4.8-4.8"/></svg></span><span>'+t.privacySum+'</span>';$('#privacyText').textContent=t.privacy;
   const ver=APP_VERSION;
   $('#versionTxt').textContent=t.version+ver;
@@ -2603,10 +2661,14 @@ $('#support200').onclick=()=>showSupportCard($('#support200'));
 $('#support300').onclick=()=>showSupportCard($('#support300'));
 $('#supportCustom').onclick=()=>showSupportCard($('#supportCustom'));
 
-$('#btnRate').onclick=()=>{
-  if(APP_LINKS.rate)window.open(APP_LINKS.rate,'_blank');
-  else toast(SET_TXT[lang].rateNo);
-};
+function openMyketListing(){
+  const webUrl=APP_LINKS.rate;
+  const appId='com.mgh2010sss.jamvetafriqhooshmand';
+  const fallback=encodeURIComponent(webUrl);
+  const intentUrl='intent://details?id='+appId+'#Intent;scheme=myket;package=ir.mservices.market;S.browser_fallback_url='+fallback+';end';
+  window.location.href=intentUrl;
+}
+$('#btnRate').onclick=()=>openMyketListing();
 $('#btnContact').onclick=()=>{
   if(APP_LINKS.contact)window.open(APP_LINKS.contact,'_blank');
   else toast(SET_TXT[lang].contactNo);
