@@ -1417,13 +1417,10 @@ function wireMoreLearn(prefix,isPractice){
   const operation=prefix==='learn'?learningOperation:practiceOperation;
   const subtract=operation==='subtract';
   if(three){
+    // دکمه را از DOM خارج نکن؛ تا هنگام بازگشت به حالت جمع همان گره در دسترس بماند.
     three.hidden=subtract;
-    three.style.setProperty('display',subtract?'none':'','important');
-    if(subtract){
-      if(three.parentElement===options)three.remove();
-    }else if(three.parentElement!==options){
-      options.insertBefore(three,options.firstChild);
-    }
+    if(subtract)three.style.setProperty('display','none','important');
+    else three.style.removeProperty('display');
   }
   if(options)options.style.gridTemplateColumns=subtract?'1fr':'';
   toggle.textContent=lang==='fa'?'📚 بیشتر یاد بگیرم':'📚 Learn more';
@@ -1501,7 +1498,14 @@ function renderLesson(){
     }
     visual.append(box);g.append(visual);
   };
-  if(isAdd){addObjectGroup(a);addObjectGroup(b);if(c!==undefined)addObjectGroup(c)}
+  const isTensLesson=lessonCategoryName==='add-more-tens'||lessonCategoryName==='sub-more-tens';
+  if(isTensLesson){
+    // در آموزش دسته‌های ده‌تایی، از همان تاس‌های آبیِ بخش تمرین استفاده می‌شود.
+    const diceVisual=isAdd
+      ? `${diceFaceHTML(a)}<span class="dice-op">+</span>${diceFaceHTML(b)}`
+      : `${diceFaceHTML(a,b/10)}`;
+    g.innerHTML=`<div class="dice-question">${diceVisual}</div>`;
+  }else if(isAdd){addObjectGroup(a);addObjectGroup(b);if(c!==undefined)addObjectGroup(c)}
   else if(showSubtractionGroups){addObjectGroup(a,b)}
   else{addObjectGroup(a,b)}
   applyLessonLayout();
