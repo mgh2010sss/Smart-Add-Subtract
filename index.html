@@ -66,6 +66,17 @@ button:disabled{cursor:default;filter:saturate(.72)}
 .center{text-align:center}
 .section-title{font-size:23px;font-weight:900;text-align:center;margin:3px 0 10px}
 .tables{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+/* انتخاب جدول‌های جمع و تفریق، متناسب با صفحهٔ موبایل و بدون اسکرول */
+.math-table-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;width:100%;margin:10px 0 0}
+.math-table-grid .tablebtn{aspect-ratio:1.4;min-height:48px;max-height:62px;border-radius:13px;border-width:2px;font-size:clamp(22px,6vw,34px);box-shadow:0 3px 0 #a6c8b7,0 5px 8px #789d8a44}
+.operation-selector{margin:8px 0 10px}
+.operation-selector .operation-btn{min-height:53px;font-size:clamp(19px,5vw,24px)}
+.more-learn-block{display:grid;gap:8px;margin-top:10px}
+.more-learn-toggle{width:100%;min-height:50px;margin:0!important;font-size:clamp(19px,5vw,24px)!important}
+.more-learn-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.more-learn-options[hidden]{display:none!important}
+.more-learn-options .mainbtn{min-height:52px;margin:0!important;padding:8px 5px;font-size:clamp(14px,3.8vw,18px)!important;line-height:1.35}
+@media(max-width:360px){.math-table-grid{gap:5px}.math-table-grid .tablebtn{min-height:44px}.more-learn-options{grid-template-columns:1fr}}
 
 /* درخت انتخاب عملیات و عدد */
 .operation-tree{display:flex;flex-direction:column;align-items:stretch;gap:8px;margin-top:8px}
@@ -594,8 +605,15 @@ body{padding:0}
 
 <section id="learn" class="screen">
   <div class="panel">
-    <div class="section-title" id="chooseTitle">عملیات مورد نظر را انتخاب کن</div>
+    <div class="section-title" id="chooseTitle">جدول مورد نظر را انتخاب کن</div>
     <div class="curriculum-list" id="learnChoiceFrame"></div>
+    <div class="more-learn-block">
+      <button class="mainbtn practice more-learn-toggle" id="learnMoreToggle" aria-expanded="false">📚 بیشتر یاد بگیرم</button>
+      <div class="more-learn-options" id="learnMoreOptions" hidden>
+        <button class="mainbtn practice" id="learnMoreThree">جمع سه عدد یک‌رقمی</button>
+        <button class="mainbtn practice" id="learnMoreTens">جمع دسته‌های ۱۰تایی</button>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -622,8 +640,15 @@ body{padding:0}
 
 <section id="practice" class="screen">
   <div class="panel">
-    <div class="section-title" id="practiceTitle">عملیات مورد نظر را برای تمرین انتخاب کن</div>
+    <div class="section-title" id="practiceTitle">کدام جدول را می‌خواهی تمرین کنی؟</div>
     <div class="curriculum-list" id="practiceChoiceFrame"></div>
+    <div class="more-learn-block">
+      <button class="mainbtn practice more-learn-toggle" id="practiceMoreToggle" aria-expanded="false">📚 بیشتر یاد بگیرم</button>
+      <div class="more-learn-options" id="practiceMoreOptions" hidden>
+        <button class="mainbtn practice" id="practiceMoreThree">جمع سه عدد یک‌رقمی</button>
+        <button class="mainbtn practice" id="practiceMoreTens">جمع دسته‌های ۱۰تایی</button>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -928,7 +953,7 @@ function later(fn,ms){const id=window.setTimeout(()=>{timers.delete(id);fn()},ms
 function clearTimers(){timers.forEach(id=>window.clearTimeout(id));timers.clear()}
 
 let duelRound=0;
-let duelMaxRounds=5;
+let duelMaxRounds=12;
 let duelP1Score=0;
 let duelP2Score=0;
 let duelLocked=false;
@@ -1350,18 +1375,60 @@ function startLessonSet(set){
   lessonQuestions=set.questions.slice();lessonCategoryName=set.id;step=0;table=lessonQuestions[0]?.a||1;
   learningChoosingOperation=false;show('lesson');renderLesson();
 }
+function tableQuestions(operation,n){
+  const questions=[];
+  if(operation==='add'){
+    const last=n<=5?10-n:9;
+    for(let b=1;b<=last;b++)questions.push({a:n,b,answer:n+b,op:'+'});
+  }else if(n<=5){
+    for(let a=10;a>=n;a--)questions.push({a,b:n,answer:a-n,op:'−'});
+  }else if(n<=9){
+    for(let b=n-1;b>=1;b--)questions.push({a:n,b,answer:n-b,op:'−'});
+  }else{
+    for(let a=19;a>=10;a--)questions.push({a,b:10,answer:a-10,op:'−'});
+  }
+  return{id:(operation==='add'?'add':'sub')+'-table-'+n,questions};
+}
+function moreLearnSets(){
+  const three=[
+    [1,2,3],[2,3,4],[1,5,6],[2,4,5],
+    [3,4,5],[2,6,7],[4,5,6],[1,7,8],
+    [3,6,8],[4,6,7],[5,5,6],[6,5,6]
+  ].map(([a,b,c])=>({a,b,c,answer:a+b+c,op:'+'}));
+  const tens=[];
+  for(let a=10;a<=50;a+=10)for(let b=a;b<=100-a;b+=10)tens.push({a,b,answer:a+b,op:'+'});
+  return[
+    {id:'add-more-three',questions:three},
+    {id:'add-more-tens',questions:tens}
+  ];
+}
+function wireMoreLearn(prefix,isPractice){
+  const toggle=$('#'+prefix+'MoreToggle'),options=$('#'+prefix+'MoreOptions');
+  if(!toggle||!options)return;
+  toggle.onclick=()=>{
+    options.hidden=!options.hidden;
+    toggle.setAttribute('aria-expanded',options.hidden?'false':'true');
+  };
+  const sets=moreLearnSets();
+  const three=$('#'+prefix+'MoreThree'),tens=$('#'+prefix+'MoreTens');
+  if(three)three.onclick=()=>isPractice?startPracticeSet(sets[0]):startLessonSet(sets[0]);
+  if(tens)tens.onclick=()=>isPractice?startPracticeSet(sets[1]):startLessonSet(sets[1]);
+}
 function renderTables(){
   learningChoosingOperation=true;
-  $('#chooseTitle').textContent=lang==='fa'?'عملیات مورد نظر را انتخاب کن':'Choose an operation';
+  $('#chooseTitle').textContent=lang==='fa'?'جدول مورد نظر را انتخاب کن':'Choose a table';
   const frame=$('#learnChoiceFrame');frame.innerHTML='';
   buildOperationTab(frame,frame,learningOperation,op=>{learningOperation=op;renderTables()});
-  const levels=document.createElement('div');levels.className='menu picker-menu level-picker';
-  curriculumSets(learningOperation).forEach((set,index)=>{
-    const btn=document.createElement('button');btn.className='mainbtn practice level-button';
-    btn.textContent=lang==='fa'?'سطح '+countLabel(index+1):'Level '+(index+1);
-    btn.onclick=()=>startLessonSet(set);levels.append(btn);
-  });
-  frame.append(levels);
+  const grid=document.createElement('div');grid.className='math-table-grid';
+  for(let n=1;n<=10;n++){
+    const btn=document.createElement('button');btn.className='tablebtn';btn.textContent=countLabel(n);
+    btn.onclick=()=>startLessonSet(tableQuestions(learningOperation,n));
+    grid.append(btn);
+  }
+  frame.append(grid);
+  const more=$('#learnMoreOptions');if(more)more.hidden=true;
+  const toggle=$('#learnMoreToggle');if(toggle)toggle.setAttribute('aria-expanded','false');
+  wireMoreLearn('learn',false);
 }
 function layoutFor(n){if(n<=5)return[n];if(n===6)return[3,3];if(n===7)return[4,3];if(n===8)return[4,4];if(n===9)return[5,4];return[5,5]}
 
@@ -1385,7 +1452,7 @@ function renderLesson(){
   const q=lessonQuestions[step]||{a:table,b:step+1,answer:table+step+1,op:'+'};
   const {a,b,c,answer,op}=q;const isAdd=op==='+';
   // نمایش دو دستهٔ تصویری جداگانه در تمام چهار سطح تفریق؛ بدون تصویر انگشت زیر معادله.
-  const showSubtractionGroups=lessonCategoryName.startsWith('sub-level-');
+  const showSubtractionGroups=lessonCategoryName.startsWith('sub-');
   $('#lessonEq').innerHTML=`<span class="n1">${countLabel(a)}</span><span class="mul">${op}</span><span class="n2">${countLabel(b)}</span>${c!==undefined?`<span class="mul">+</span><span class="n2">${countLabel(c)}</span>`:''}<span class="eq">=</span><span class="ans">${countLabel(answer)}</span>`;
   const picked=objectChoice(Math.min(10,Math.max(1,a)),Math.min(10,Math.max(1,b)));
   const g=$('#lessonGroups');g.innerHTML='';g.classList.add('lesson-groups-grid');g.style.direction='ltr';
@@ -1484,16 +1551,19 @@ function startPracticeMistakeReview(){
 }
 function renderPracticeTables(){
   practiceChoosingOperation=true;
-  $('#practiceTitle').textContent=lang==='fa'?'عملیات مورد نظر را انتخاب کن':'Choose an operation';
+  $('#practiceTitle').textContent=lang==='fa'?'کدام جدول را می‌خواهی تمرین کنی؟':'Choose a table to practise';
   const frame=$('#practiceChoiceFrame');frame.innerHTML='';
   buildOperationTab(frame,frame,practiceOperation,op=>{practiceOperation=op;renderPracticeTables()});
-  const levels=document.createElement('div');levels.className='menu picker-menu level-picker';
-  curriculumSets(practiceOperation).forEach((set,index)=>{
-    const btn=document.createElement('button');btn.className='mainbtn practice level-button';
-    btn.textContent=lang==='fa'?'سطح '+countLabel(index+1):'Level '+(index+1);
-    btn.onclick=()=>startPracticeSet(set);levels.append(btn);
-  });
-  frame.append(levels);
+  const grid=document.createElement('div');grid.className='math-table-grid';
+  for(let n=1;n<=10;n++){
+    const btn=document.createElement('button');btn.className='tablebtn';btn.textContent=countLabel(n);
+    btn.onclick=()=>startPracticeSet(tableQuestions(practiceOperation,n));
+    grid.append(btn);
+  }
+  frame.append(grid);
+  const more=$('#practiceMoreOptions');if(more)more.hidden=true;
+  const toggle=$('#practiceMoreToggle');if(toggle)toggle.setAttribute('aria-expanded','false');
+  wireMoreLearn('practice',true);
 }
 function renderOperationNumberPicker(prefix,operation,onChange){
   const ops=$('#'+prefix+'Operations');if(!ops)return;
@@ -1618,22 +1688,27 @@ function nextTargetRound(){
   if(!$('#targetGame').classList.contains('active'))return;
   targetRound++;if(targetRound>TARGET_ROUNDS){finishTargetGame();return}
   targetLocked=false;targetFoundPairs=0;
-  let target=0,pairs=[];
-  target=targetQueue[targetRound-1];
+  let target=targetQueue[targetRound-1],pairs=[];
   if(gameOperation==='add'){
-    for(let a=1;a<=5;a++)for(let b=a;b<=5;b++)if(a+b===target)pairs.push([a,b]);
+    for(let a=1;a<=9;a++)for(let b=a;b<=9;b++)if(a+b===target)pairs.push([a,b]);
+    const required=target>=8?4:3;
+    pairs=shuffle(pairs).slice(0,required);
   }else{
-    for(let a=2;a<=10;a++)for(let b=1;b<a;b++)if(a-b===target)pairs.push([a,b]);
-    pairs=shuffle(pairs).slice(0,3);
+    for(let a=target+1;a<=10;a++)pairs.push([a,a-target]);
+    pairs=shuffle(pairs).slice(0,4);
   }
   targetCurrentTarget=target;targetCurrentValid=pairs;targetTotalPairs=pairs.length;
   const cards=pairs.map(pair=>({pair,correct:true}));
   const used=new Set(pairs.map(pair=>pair.join(':')));
   let guard=0;
-  while(cards.length<6&&guard++<300){
+  while(cards.length<6&&guard++<500){
     let a,b;
-    if(gameOperation==='add'){a=1+Math.floor(Math.random()*9);b=1+Math.floor(Math.random()*(10-a));if(a>b)[a,b]=[b,a];}
-    else{a=2+Math.floor(Math.random()*9);b=1+Math.floor(Math.random()*(a-1));}
+    if(gameOperation==='add'){
+      a=1+Math.floor(Math.random()*9);b=1+Math.floor(Math.random()*(10-a));
+      if(a>b)[a,b]=[b,a];
+    }else{
+      a=2+Math.floor(Math.random()*9);b=1+Math.floor(Math.random()*(a-1));
+    }
     const key=a+':'+b,value=gameOperation==='add'?a+b:a-b;
     if(used.has(key)||value===target)continue;
     used.add(key);cards.push({pair:[a,b],correct:false});
