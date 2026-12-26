@@ -473,7 +473,7 @@ body{padding:0}
 @media(max-width:380px){.number-children{gap:6px}.number-children .tablebtn{min-height:44px;font-size:25px}.operation-branches{gap:8px}}
 /* منوی بازی و آزمون بدون کادر؛ فاصله عملیات تا گزینه‌ها دقیقاً برابر فاصله بین گزینه‌هاست */
 .picker-screen{gap:0!important}.picker-screen>.section-title{margin:8px 0 0}.picker-screen>.picker-operations{display:none!important}.picker-screen>.operation-selector{margin:12px auto 0}.picker-screen>.picker-menu{gap:12px;margin:12px 0 0}
-/* فهرست بازی‌ها: یک ستون، هم‌عرض آزمون‌ها و کاملاً قابل‌مشاهده در یک صفحه */
+/* چیدمان بازی‌ها: شش بازی در دو ستون و مسابقه دو نفره تمام‌عرض در ردیف آخر */
 #gamesPick.screen.active{
   min-height:0;
   gap:0!important;
@@ -485,8 +485,8 @@ body{padding:0}
 }
 #gamesPick.screen.active>.picker-menu{
   display:grid!important;
-  grid-template-columns:minmax(0,1fr)!important;
-  grid-template-rows:repeat(7,minmax(0,1fr));
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  grid-template-rows:repeat(3,minmax(0,1fr)) minmax(0,1fr);
   grid-auto-flow:row;
   align-items:stretch;
   align-content:stretch;
@@ -497,7 +497,7 @@ body{padding:0}
   flex:1 1 0;
   margin:8px 0 0;
   padding:0;
-  gap:clamp(4px,.75vh,7px);
+  gap:clamp(7px,1.1vh,11px);
 }
 #gamesPick.screen.active>.picker-menu>.mainbtn{
   display:flex;
@@ -507,31 +507,39 @@ body{padding:0}
   height:100%;
   max-height:none;
   margin:0;
-  padding:3px 8px;
-  border-radius:15px;
-  font-size:clamp(16px,4.4vw,21px);
+  padding:4px 7px;
+  border:3px solid #fff;
+  border-radius:28px;
+  background:transparent!important;
+  color:var(--ink);
+  font-size:clamp(14px,3.8vw,20px);
   line-height:1.12;
-  gap:7px;
-  box-shadow:0 3px 0 rgba(0,0,0,.18),0 5px 9px #9cbeb0!important;
+  gap:6px;
+  box-shadow:0 5px 12px rgba(13,50,43,.12)!important;
+}
+#gamesPick.screen.active>.picker-menu>#lvDuel{
+  grid-column:1 / -1;
+  border-radius:28px;
 }
 #gamesPick.screen.active>.picker-menu>.mainbtn:active{
   transform:translateY(2px);
-  box-shadow:0 1px 0 rgba(0,0,0,.18)!important;
+  box-shadow:0 2px 6px rgba(13,50,43,.12)!important;
 }
+#gamesPick #btnTFGame{color:#493078!important}
+#gamesPick #btnMatchGame{color:#087653!important}
+#gamesPick #btnMemoryGame{color:#527d16!important}
+#gamesPick #btnTargetGame{color:#9a5a08!important}
+#gamesPick #btnWhichGame{color:#087b68!important}
+#gamesPick #btnPathGame{color:#a34568!important}
+#gamesPick #lvDuel{color:#9a302b!important}
 @media(max-height:700px){
   #gamesPick.screen.active>.section-title{font-size:19px;margin-top:2px}
-  #gamesPick.screen.active>.picker-menu{margin-top:5px;gap:3px}
-  #gamesPick.screen.active>.picker-menu>.mainbtn{font-size:16px;padding:2px 6px}
+  #gamesPick.screen.active>.picker-menu{margin-top:5px;gap:6px}
+  #gamesPick.screen.active>.picker-menu>.mainbtn{font-size:clamp(13px,3.6vw,18px);padding:2px 5px}
 }
-/* هفت بازی، هفت رنگ کاملاً متمایز */
-#gamesPick #btnTFGame{background:linear-gradient(145deg,#d9caff,#a98bea)!important;color:#493078!important;box-shadow:0 7px 0 #8062c0,0 12px 18px #9cbeb0!important}
-#gamesPick #btnMatchGame{background:linear-gradient(145deg,#a8f0d8,#3dc99b)!important;color:#064c29!important;box-shadow:0 7px 0 #1f9c72,0 12px 18px #9cbeb0!important}
-#gamesPick #btnMemoryGame{background:linear-gradient(145deg,#d6f58a,#8fd13f)!important;color:#2f4a0b!important;box-shadow:0 7px 0 #5f9a1f,0 12px 18px #9cbeb0!important}
-#gamesPick #btnTargetGame{background:linear-gradient(145deg,#ffe47a,#ffbd45)!important;color:#754500!important;box-shadow:0 7px 0 #d69a32,0 12px 18px #9cbeb0!important}
-#gamesPick #btnWhichGame{background:linear-gradient(145deg,#bceaff,#65c8f2)!important;color:#075275!important;box-shadow:0 7px 0 #369bc8,0 12px 18px #9cbeb0!important}
-#gamesPick #btnPathGame{background:linear-gradient(145deg,#ffd0df,#ff91b3)!important;color:#812d50!important;box-shadow:0 7px 0 #d96b91,0 12px 18px #9cbeb0!important}
-#gamesPick #lvDuel{background:linear-gradient(145deg,#ffb0a7,#ed5b55)!important;color:#6b1515!important;box-shadow:0 7px 0 #a83b37,0 12px 18px #9cbeb0!important}
-
+@media(max-width:350px){
+  #gamesPick.screen.active>.picker-menu>.mainbtn{font-size:13px;padding:3px 4px;gap:3px}
+}
 .operation-selector{margin:12px auto 0;width:100%;max-width:560px;gap:14px}.operation-selector .operation-btn{min-height:clamp(82px,12vh,96px);font-size:clamp(26px,6.5vw,34px);border-radius:19px;box-shadow:0 6px 0 #172b55,0 9px 14px #789d8a44}.operation-selector .operation-btn.selected{box-shadow:0 6px 0 #81204c,0 9px 14px #789d8a44;outline:3px solid #f4b8d4;outline-offset:2px}
 .operation-frame{border:3px solid #9876c9;border-radius:20px;padding:11px 10px 13px;margin:10px auto 4px;background:linear-gradient(160deg,#fbfaff,#f0eaff);box-shadow:inset 0 0 0 2px #fff,0 4px 0 #d0c2e9;width:100%;box-sizing:border-box}
 .operation-branches{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
