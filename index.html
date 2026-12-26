@@ -473,6 +473,11 @@ body{padding:0}
 @media(max-width:380px){.number-children{gap:6px}.number-children .tablebtn{min-height:44px;font-size:25px}.operation-branches{gap:8px}}
 /* منوی بازی و آزمون بدون کادر؛ فاصله عملیات تا گزینه‌ها دقیقاً برابر فاصله بین گزینه‌هاست */
 .picker-screen{gap:0!important}.picker-screen>.section-title{margin:8px 0 0}.picker-screen>.picker-operations{display:none!important}.picker-screen>.operation-selector{margin:12px auto 0}.picker-screen>.picker-menu{gap:12px;margin:12px 0 0}
+/* نمایش تمام بازی‌ها در یک صفحه، بدون اسکرول */
+#gamesPick>.section-title{margin:4px 0 0;font-size:clamp(20px,5vw,25px)}
+#gamesPick>.picker-menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0 0;width:100%;align-content:start}
+#gamesPick>.picker-menu>.mainbtn{min-width:0;width:100%;min-height:clamp(48px,7.2vh,60px);height:auto;padding:6px 4px;border-radius:15px;font-size:clamp(15px,3.8vw,20px);line-height:1.2;gap:5px;box-shadow:0 4px 0 rgba(0,0,0,.15),0 7px 10px #9cbeb066}
+@media(max-height:560px){#gamesPick>.picker-menu{gap:5px;margin-top:5px}#gamesPick>.picker-menu>.mainbtn{min-height:43px;padding:4px 3px;font-size:15px}#gamesPick>.section-title{font-size:19px;margin-top:2px}}
 
 .operation-selector{margin:12px auto 0;width:100%;max-width:560px;gap:14px}.operation-selector .operation-btn{min-height:clamp(82px,12vh,96px);font-size:clamp(26px,6.5vw,34px);border-radius:19px;box-shadow:0 6px 0 #172b55,0 9px 14px #789d8a44}.operation-selector .operation-btn.selected{box-shadow:0 6px 0 #81204c,0 9px 14px #789d8a44;outline:3px solid #f4b8d4;outline-offset:2px}
 .operation-frame{border:3px solid #9876c9;border-radius:20px;padding:11px 10px 13px;margin:10px auto 4px;background:linear-gradient(160deg,#fbfaff,#f0eaff);box-shadow:inset 0 0 0 2px #fff,0 4px 0 #d0c2e9;width:100%;box-sizing:border-box}
@@ -907,7 +912,7 @@ body{padding:0}
   <div class="panel center" style="padding:24px">
     <div class="section-title" id="supportTitle">❤️ حمایت از ما</div>
     <p id="supportIntro" style="font-size:16px;line-height:2;text-align:justify;text-justify:inter-word;margin:8px 0 18px">جمع و تفریق هوشمند رایگان و بدون تبلیغات است. اگر این برنامه برایتان مفید بوده و به یادگیری بهتر کمک کرده و دوست دارید در ادامهٔ توسعه این برنامه و یا ساخت برنامه‌های بیشتر با ما سهیم باشید، می‌توانید به‌صورت کاملاً اختیاری از ما حمایت کنید. استفاده از برنامه همیشه رایگان می‌ماند.</p>
-    <div style="display:grid;grid-template-columns:1fr;gap:13px">
+    <div id="supportOptions" style="display:grid;grid-template-columns:1fr;gap:13px">
       <button class="support-option" id="support200">۲۰۰ هزار تومان</button>
       <button class="support-option" id="support300">۳۰۰ هزار تومان</button>
       <button class="support-option" id="support500">۵۰۰ هزار تومان</button>
@@ -1670,8 +1675,9 @@ function tapPathCell(index){
     return;
   }
   const current=pathVisited[pathVisited.length-1],r=Math.floor(current/PATH_SIZE),c=current%PATH_SIZE,nr=Math.floor(index/PATH_SIZE),nc=index%PATH_SIZE;
-  if(Math.abs(r-nr)+Math.abs(c-nc)!==1){$('#pathGameFeedback').textContent=lang==='fa'?'فقط به خانهٔ کناری حرکت کن.':'Move to an adjacent square.';return;}
-  if(!pathCells[index].valid){pathMistakes++;$('#pathGameFeedback').textContent=lang==='fa'?'این عبارت درست نیست؛ مسیر دیگری را پیدا کن.':'That equation is incorrect. Find another route.';const bad=$('#pathGameBoard').children[index];if(bad)bad.classList.add('wrong');return;}
+  if(Math.abs(r-nr)+Math.abs(c-nc)!==1){playFeedbackEffect(false);$('#pathGameFeedback').textContent=lang==='fa'?'فقط به خانهٔ کناری حرکت کن.':'Move to an adjacent square.';return;}
+  if(!pathCells[index].valid){playFeedbackEffect(false);pathMistakes++;$('#pathGameFeedback').textContent=lang==='fa'?'این عبارت درست نیست؛ مسیر دیگری را پیدا کن.':'That equation is incorrect. Find another route.';const bad=$('#pathGameBoard').children[index];if(bad)bad.classList.add('wrong');return;}
+  playFeedbackEffect(true);
   pathVisited.push(index);$('#pathGameFeedback').textContent='';renderPathMaze(pathCells[pathRoute[0]].answer);
   if(index===PATH_SIZE*PATH_SIZE-1)finishPathMaze();
 }
@@ -2830,8 +2836,11 @@ function setSound(on){
 $('#soundOnBtn').onclick=()=>setSound(true);
 $('#soundOffBtn').onclick=()=>setSound(false);
 function resetSupportDetails(){
-  const box=$('#supportCardBox');
-  if(box){box.style.setProperty('display','none','important');box.setAttribute('aria-hidden','true');}
+  const box=$('#supportCardBox'),options=$('#supportOptions');
+  if(box){
+    box.style.setProperty('display','none','important');box.setAttribute('aria-hidden','true');
+    if(options)options.insertAdjacentElement('afterend',box);
+  }
   document.querySelectorAll('.support-option').forEach(o=>o.classList.remove('selected'));
 }
 function showSupportCard(button,customAmount){
@@ -2839,7 +2848,8 @@ function showSupportCard(button,customAmount){
   if(!box||!button)return;
   document.querySelectorAll('.support-option').forEach(option=>option.classList.remove('selected'));
   button.classList.add('selected');
-  // کادر اطلاعات در جای ثابت خود زیر گزینه‌ها می‌ماند تا عنوان و گزینه‌ها جابه‌جا نشوند.
+  // کادر اطلاعات کارت همیشه بلافاصله پس از گزینهٔ انتخاب‌شده قرار می‌گیرد.
+  button.insertAdjacentElement('afterend',box);
   box.hidden=false;
   box.removeAttribute('aria-hidden');
   box.style.setProperty('display','block','important');
