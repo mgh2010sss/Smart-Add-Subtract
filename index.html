@@ -1411,8 +1411,9 @@ function wireMoreLearn(prefix,isPractice){
   };
   const sets=moreLearnSets();
   const three=$('#'+prefix+'MoreThree'),tens=$('#'+prefix+'MoreTens');
-  if(three)three.onclick=()=>isPractice?startPracticeSet(sets[0]):startLessonSet(sets[0]);
-  if(tens)tens.onclick=()=>isPractice?startPracticeSet(sets[1]):startLessonSet(sets[1]);
+  toggle.textContent=lang==='fa'?'📚 بیشتر یاد بگیرم':'📚 Learn more';
+  if(three){three.textContent=lang==='fa'?'جمع سه عدد یک‌رقمی':'Add three one-digit numbers';three.onclick=()=>isPractice?startPracticeSet(sets[0]):startLessonSet(sets[0]);}
+  if(tens){tens.textContent=lang==='fa'?'جمع دسته‌های ۱۰تایی':'Add groups of ten';tens.onclick=()=>isPractice?startPracticeSet(sets[1]):startLessonSet(sets[1]);}
 }
 function renderTables(){
   learningChoosingOperation=true;
