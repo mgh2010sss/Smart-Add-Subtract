@@ -1416,7 +1416,15 @@ function wireMoreLearn(prefix,isPractice){
   const three=$('#'+prefix+'MoreThree'),tens=$('#'+prefix+'MoreTens');
   const operation=prefix==='learn'?learningOperation:practiceOperation;
   const subtract=operation==='subtract';
-  if(three)three.hidden=subtract;
+  if(three){
+    three.hidden=subtract;
+    three.style.setProperty('display',subtract?'none':'','important');
+    if(subtract){
+      if(three.parentElement===options)three.remove();
+    }else if(three.parentElement!==options){
+      options.insertBefore(three,options.firstChild);
+    }
+  }
   if(options)options.style.gridTemplateColumns=subtract?'1fr':'';
   toggle.textContent=lang==='fa'?'📚 بیشتر یاد بگیرم':'📚 Learn more';
   if(three){three.textContent=lang==='fa'?'جمع سه عدد یک‌رقمی':'Add three one-digit numbers';three.onclick=()=>isPractice?startPracticeSet(sets[0]):startLessonSet(sets[0]);}
