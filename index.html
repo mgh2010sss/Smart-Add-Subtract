@@ -476,8 +476,9 @@ body{padding:0}
 /* چیدمان بازی‌ها: شش بازی در دو ستون و مسابقه دو نفره تمام‌عرض در ردیف آخر */
 #gamesPick.screen.active{
   min-height:0;
+  flex:0 0 auto;
   gap:0!important;
-  overflow:hidden;
+  overflow:visible;
 }
 #gamesPick.screen.active>.section-title{
   flex:0 0 auto;
@@ -498,7 +499,7 @@ body{padding:0}
   max-width:none;
   min-height:0;
   min-width:0;
-  flex:1 1 0;
+  flex:0 0 auto;
   margin:8px 0 0;
   padding:0;
   gap:clamp(7px,1.1vh,11px);
