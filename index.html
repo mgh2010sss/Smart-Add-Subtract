@@ -654,6 +654,31 @@ body{padding:0}
 #settings .infobox[open]{height:auto!important;min-height:56px}
 #settings .infobox[open] summary{height:56px;min-height:56px}
 #settings .infobox[open] p{padding:0 0 12px;overflow-wrap:anywhere}
+/* منوی خاکستری بازی‌ها کاملاً حذف شود؛ فقط پس‌زمینه اصلی برنامه دیده شود. */
+#gamesPick.screen,
+#gamesPick.screen.active,
+#gamesPick.screen.active>.picker-menu,
+#gamesPick.screen.active>.picker-menu.menu{
+  background:transparent!important;
+  background-color:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+}
+#gamesPick.screen.active>.picker-menu::before,
+#gamesPick.screen.active>.picker-menu::after{
+  content:none!important;
+  display:none!important;
+}
+#gamesPick.screen.active{
+  overflow:visible!important;
+  min-height:max-content!important;
+  height:auto!important;
+}
+#gamesPick.screen.active>.picker-menu{
+  overflow:visible!important;
+  height:auto!important;
+  min-height:max-content!important;
+}
 </style></head><body><div id="startupSplash" aria-hidden="true"></div><main id="app" class="on-home">
 <div class="top">
   <img id="topTeacher" class="top-teacher" alt="شخصیت معلم" hidden>
@@ -3061,29 +3086,3 @@ initNativeStatusBar();
 if(document.readyState==='complete')hideStartupSplash();
 else window.addEventListener('load',hideStartupSplash,{once:true});
 </script></body></html>
-
-/* منوی خاکستری بازی‌ها کاملاً حذف شود؛ فقط پس‌زمینه اصلی برنامه دیده شود. */
-#gamesPick.screen,
-#gamesPick.screen.active,
-#gamesPick.screen.active>.picker-menu,
-#gamesPick.screen.active>.picker-menu.menu{
-  background:transparent!important;
-  background-color:transparent!important;
-  border:0!important;
-  box-shadow:none!important;
-}
-#gamesPick.screen.active>.picker-menu::before,
-#gamesPick.screen.active>.picker-menu::after{
-  content:none!important;
-  display:none!important;
-}
-#gamesPick.screen.active{
-  overflow:visible!important;
-  min-height:max-content!important;
-  height:auto!important;
-}
-#gamesPick.screen.active>.picker-menu{
-  overflow:visible!important;
-  height:auto!important;
-  min-height:max-content!important;
-}
