@@ -1383,7 +1383,7 @@ function tableQuestions(operation,n){
   }else if(n<=5){
     for(let a=n;a<=10;a++)questions.push({a,b:n,answer:a-n,op:'−'});
   }else if(n<=9){
-    for(let b=n-1;b>=1;b--)questions.push({a:n,b,answer:n-b,op:'−'});
+    for(let b=n;b>=1;b--)questions.push({a:n,b,answer:n-b,op:'−'});
   }else{
     for(let a=19;a>=10;a--)questions.push({a,b:10,answer:a-10,op:'−'});
   }
@@ -1397,9 +1397,12 @@ function moreLearnSets(){
   ].map(([a,b,c])=>({a,b,c,answer:a+b+c,op:'+'}));
   const tens=[];
   for(let a=10;a<=50;a+=10)for(let b=a;b<=100-a;b+=10)tens.push({a,b,answer:a+b,op:'+'});
+  const subtractTens=[];
+  for(let a=20;a<=60;a+=10)for(let b=10;b<a;b+=10)subtractTens.push({a,b,answer:a-b,op:'−'});
   return[
     {id:'add-more-three',questions:three},
-    {id:'add-more-tens',questions:tens}
+    {id:'add-more-tens',questions:tens},
+    {id:'sub-more-tens',questions:subtractTens}
   ];
 }
 function wireMoreLearn(prefix,isPractice){
@@ -1411,9 +1414,16 @@ function wireMoreLearn(prefix,isPractice){
   };
   const sets=moreLearnSets();
   const three=$('#'+prefix+'MoreThree'),tens=$('#'+prefix+'MoreTens');
+  const operation=prefix==='learn'?learningOperation:practiceOperation;
+  const subtract=operation==='subtract';
+  if(three)three.hidden=subtract;
+  if(options)options.style.gridTemplateColumns=subtract?'1fr':'';
   toggle.textContent=lang==='fa'?'📚 بیشتر یاد بگیرم':'📚 Learn more';
   if(three){three.textContent=lang==='fa'?'جمع سه عدد یک‌رقمی':'Add three one-digit numbers';three.onclick=()=>isPractice?startPracticeSet(sets[0]):startLessonSet(sets[0]);}
-  if(tens){tens.textContent=lang==='fa'?'جمع دسته‌های ۱۰تایی':'Add groups of ten';tens.onclick=()=>isPractice?startPracticeSet(sets[1]):startLessonSet(sets[1]);}
+  if(tens){
+    tens.textContent=subtract?(lang==='fa'?'تفریق دسته‌های ۱۰تایی':'Subtract groups of ten'):(lang==='fa'?'جمع دسته‌های ۱۰تایی':'Add groups of ten');
+    tens.onclick=()=>isPractice?startPracticeSet(sets[subtract?2:1]):startLessonSet(sets[subtract?2:1]);
+  }
 }
 function renderTables(){
   learningChoosingOperation=true;
