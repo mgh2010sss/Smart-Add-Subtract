@@ -56,7 +56,7 @@ button:disabled{cursor:default;filter:saturate(.72)}
 .support-option.custom{background:linear-gradient(145deg,#e1d4ff,#a98bea);color:#493078;box-shadow:0 5px 0 #8062c0,0 8px 13px #789d8a55}
 .games-btn{background:linear-gradient(145deg,#ffb8a8,#ff6b5a);color:#173c35;box-shadow:0 7px 0 #c94a3a,0 12px 18px #9cbeb0}
 .target-btn{background:linear-gradient(#ffd88a,#ff9f43);color:#6b3010;box-shadow:0 7px 0 #c97720,0 12px 18px #9cbeb0}
-.path-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;max-width:520px;margin:12px auto;direction:ltr}
+.path-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;max-width:520px;margin:12px auto;direction:ltr}
 .path-cell{min-width:0;min-height:66px;padding:5px 2px;border:3px solid #fff;border-radius:12px;background:linear-gradient(#fff,#dcefe5);color:#174e68;font-size:clamp(13px,3.5vw,19px);font-weight:1000;box-shadow:0 4px 0 #a6c8b7;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;direction:ltr}
 .path-cell small{font-size:10px;line-height:1.1;direction:rtl}
 .path-cell.start{background:linear-gradient(#ffe98b,#ffc34d);color:#754500}
@@ -1490,7 +1490,7 @@ function moreLearnSets(){
   const tens=[];
   for(let a=10;a<=50;a+=10)for(let b=a;b<=100-a;b+=10)tens.push({a,b,answer:a+b,op:'+'});
   const subtractTens=[];
-  for(let a=20;a<=60;a+=10)for(let b=10;b<a;b+=10)subtractTens.push({a,b,answer:a-b,op:'−'});
+  for(let a=20;a<=90;a+=10)for(let b=10;b<a;b+=10)subtractTens.push({a,b,answer:a-b,op:'−'});
   return[
     {id:'add-more-three',questions:three},
     {id:'add-more-tens',questions:tens},
@@ -1690,7 +1690,7 @@ function renderGamePicker(){
   renderOperationNumberPicker('games',gameOperation,op=>{gameOperation=op;renderGamePicker()});
   $('#btnPathGame').textContent=lang==='fa'?(gameOperation==='add'?'🧭 مسیریابی جمع':'🧭 مسیریابی تفریق'):(gameOperation==='add'?'🧭 Addition Path':'🧭 Subtraction Path');
 }
-const PATH_SIZE=5;
+const PATH_SIZE=4;
 let pathCells=[],pathRoute=[],pathVisited=[],pathMistakes=0;
 function makePathExpression(valid,target){
   let a,b,answer;
@@ -1701,7 +1701,7 @@ function makePathExpression(valid,target){
 }
 function buildPathMaze(){
   const target=gameOperation==='add'?pick([5,6,7,8,9]):pick([1,2,3,4,5]);
-  const moves=shuffle(['R','R','R','R','D','D','D','D']);
+  const moves=shuffle(['R','R','R','D','D','D']);
   let x=0,y=0,route=[0];
   moves.forEach(move=>{if(move==='R')x++;else y++;route.push(y*PATH_SIZE+x);});
   const routeSet=new Set(route);
