@@ -45,17 +45,26 @@ button:disabled{cursor:default;filter:saturate(.72)}
 .quiz{background:linear-gradient(#9fe3ff,#54b6ed)}
 .settings-btn{background:linear-gradient(#e0c3fc,#8ec5fc);color:#334155;box-shadow:0 7px 0 #b39ddb,0 12px 18px #a0aec0}
 .support-option{width:100%;min-height:64px;border:3px solid #fff;border-radius:17px;background:linear-gradient(145deg,#b9f1d4,#54c995);color:#075b3c;font-size:clamp(19px,5vw,23px);font-weight:900;box-shadow:0 5px 0 #36a979,0 8px 13px #789d8a55;display:flex;align-items:center;justify-content:center}
-#support #support100{background:linear-gradient(145deg,#ffe39a,#ffb347);color:#704000;box-shadow:0 5px 0 #d58a27,0 8px 13px #789d8a55}
+#support #support500{background:linear-gradient(145deg,#ffe39a,#ffb347);color:#704000;box-shadow:0 5px 0 #d58a27,0 8px 13px #789d8a55}
 #support #support200{background:linear-gradient(145deg,#b8e4ff,#63b7f2);color:#104b78;box-shadow:0 5px 0 #398cc9,0 8px 13px #789d8a55}
 #support #support300{background:linear-gradient(145deg,#e1d4ff,#ad91ec);color:#493078;box-shadow:0 5px 0 #8062c0,0 8px 13px #789d8a55}
 #support #supportCustom{background:linear-gradient(145deg,#b9f1d4,#54c995);color:#075b3c;box-shadow:0 5px 0 #36a979,0 8px 13px #789d8a55}
-#support #support100:active{transform:translateY(4px);box-shadow:0 1px 0 #d58a27}
+#support #support500:active{transform:translateY(4px);box-shadow:0 1px 0 #d58a27}
 #support #support200:active{transform:translateY(4px);box-shadow:0 1px 0 #398cc9}
 #support #support300:active{transform:translateY(4px);box-shadow:0 1px 0 #8062c0}
 #support #supportCustom:active{transform:translateY(4px);box-shadow:0 1px 0 #36a979}
 .support-option.custom{background:linear-gradient(145deg,#e1d4ff,#a98bea);color:#493078;box-shadow:0 5px 0 #8062c0,0 8px 13px #789d8a55}
 .games-btn{background:linear-gradient(145deg,#ffb8a8,#ff6b5a);color:#173c35;box-shadow:0 7px 0 #c94a3a,0 12px 18px #9cbeb0}
 .target-btn{background:linear-gradient(#ffd88a,#ff9f43);color:#6b3010;box-shadow:0 7px 0 #c97720,0 12px 18px #9cbeb0}
+.path-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;max-width:520px;margin:12px auto;direction:ltr}
+.path-cell{min-width:0;min-height:66px;padding:5px 2px;border:3px solid #fff;border-radius:12px;background:linear-gradient(#fff,#dcefe5);color:#174e68;font-size:clamp(13px,3.5vw,19px);font-weight:1000;box-shadow:0 4px 0 #a6c8b7;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;direction:ltr}
+.path-cell small{font-size:10px;line-height:1.1;direction:rtl}
+.path-cell.start{background:linear-gradient(#ffe98b,#ffc34d);color:#754500}
+.path-cell.goal{border-color:#19865d}
+.path-cell.visited{background:linear-gradient(#a9f1bd,#36c56d);color:#064c29;box-shadow:0 3px 0 #21864b}
+.path-cell.wrong{background:linear-gradient(#ffb0a7,#ed5b55);color:#6b1515}
+.path-cell:disabled{opacity:1;filter:none}
+@media(max-width:380px){.path-grid{gap:4px}.path-cell{min-height:58px;font-size:12px;border-width:2px}}
 .memory-btn{background:linear-gradient(145deg,#d6f58a,#8fd13f);color:#2f4a0b;box-shadow:0 7px 0 #5f9a1f,0 12px 18px #9cbeb0}
 .support-btn{background:linear-gradient(#ffc8dd,#ff7aa8);color:#6b1740;box-shadow:0 7px 0 #c94a7a,0 12px 18px #9cbeb0}
 .which-btn{background:linear-gradient(145deg,#a8f0d8,#3dc99b);color:#064c29;box-shadow:0 7px 0 #1f9c72,0 12px 18px #9cbeb0}
@@ -599,7 +608,31 @@ body{padding:0}
     <button class="mainbtn memory-btn" id="btnMemoryGame">🃏 بازی حافظه</button>
     <button class="mainbtn target-btn" id="btnTargetGame">🎯 عدد هدف</button>
     <button class="mainbtn which-btn" id="btnWhichGame">🔍 کدام درست است؟</button>
+    <button class="mainbtn target-btn" id="btnPathGame">🧭 مسیریابی جمع</button>
     <button class="mainbtn games-btn" style="background:linear-gradient(#ffb0a7,#ed5b55);color:#6b1515;box-shadow:0 7px 0 #a83b37,0 12px 18px #9cbeb0;" id="lvDuel">⚔️ مسابقه دو نفره</button>
+  </div>
+</section>
+
+<section id="pathGame" class="screen">
+  <div class="panel">
+    <div class="target-meter">
+      <div class="target-label" id="pathGameTitle">🧭 مسیریابی جمع</div>
+      <div class="target-progress" id="pathGameProgress"></div>
+    </div>
+    <div class="target-instruction" id="pathGameInstruction">از خانهٔ شروع به سمت پایان حرکت کن و فقط خانه‌های درست را انتخاب کن.</div>
+    <div id="pathGameBoard" class="path-grid" aria-label="صفحهٔ بازی مسیریابی"></div>
+    <div class="feedback" id="pathGameFeedback" aria-live="polite"></div>
+    <button class="mainbtn practice" id="pathGameRestart" style="margin-top:12px">🔄 شروع دوباره</button>
+  </div>
+</section>
+
+<section id="pathDone" class="screen">
+  <div class="panel center">
+    <div class="section-title" id="pathDoneTitle">آفرین! مسیر را پیدا کردی 🎉</div>
+    <div class="score" id="pathDoneScore">⭐</div>
+    <div id="pathDoneText" style="margin:10px 0 20px;font-size:18px;font-weight:bold;color:#176a50;"></div>
+    <button class="mainbtn practice" id="pathAgain" style="margin-top:8px">🔁 دوباره بازی کن</button>
+    <button class="mainbtn games-btn" id="pathBack" style="margin-top:12px">🎮 بازگشت به بازی‌ها</button>
   </div>
 </section>
 
@@ -877,7 +910,7 @@ body{padding:0}
     <div style="display:grid;grid-template-columns:1fr;gap:13px">
       <button class="support-option" id="support200">۲۰۰ هزار تومان</button>
       <button class="support-option" id="support300">۳۰۰ هزار تومان</button>
-      <button class="support-option" id="support100">۱۰۰ هزار تومان</button>
+      <button class="support-option" id="support500">۵۰۰ هزار تومان</button>
       <button class="support-option" id="supportCustom">مبلغ دلخواه</button>
     </div>
     <div id="supportCardBox" style="display:none;margin:12px 0 8px;padding:16px 12px;border:2px solid #8bd5ad;border-radius:16px;background:linear-gradient(145deg,#f3fff8,#e3f7eb);color:#164b34;text-align:center">
@@ -886,7 +919,7 @@ body{padding:0}
       <div id="supportCardOwner" style="font-size:18px;font-weight:900;margin:8px 0 14px">به نام: میثم قاضی محسنی</div>
       <button type="button" id="copySupportCard" style="display:block;width:90%;min-height:72px;margin:0 auto;border:0;border-radius:14px;background:linear-gradient(145deg,#ffd0df,#ec78a5);color:#711b43;font-size:24px;font-weight:900;box-shadow:0 5px 0 #c65383">📋 کپی شماره کارت</button>
     </div>
-    <p id="supportFoot" class="notice center" style="margin:18px 0 4px;line-height:1.9">حمایت کاملاً اختیاری است و هیچ قابلیتی از برنامه به پرداخت وابسته نیست.</p>
+    
   </div>
 </section>
 
@@ -1201,7 +1234,7 @@ const backMap={
   missingNumber:'quizPick',missingDone:'quizPick',
   gamesPick:'home',targetGame:'gamesPick',targetDone:'gamesPick',
   memoryGame:'gamesPick',memoryDone:'gamesPick',
-  whichGame:'gamesPick',whichDone:'gamesPick',
+  whichGame:'gamesPick',whichDone:'gamesPick',pathGame:'gamesPick',pathDone:'gamesPick',
   tfGame:'gamesPick',tfDone:'gamesPick',matchGame:'gamesPick',matchDone:'gamesPick',
   quizPick:'home',quiz:'quizPick',quizDone:'quizPick',settings:'home',duel:'quizPick',duelDone:'quizPick',quickReview:'lesson'
 };
@@ -1597,7 +1630,65 @@ function renderOperationNumberPicker(prefix,operation,onChange){
 function renderGamePicker(){
   $('#gamesModeTitle').textContent=lang==='fa'?'یک بازی انتخاب کن':'Choose a game';
   renderOperationNumberPicker('games',gameOperation,op=>{gameOperation=op;renderGamePicker()});
+  $('#btnPathGame').textContent=lang==='fa'?(gameOperation==='add'?'🧭 مسیریابی جمع':'🧭 مسیریابی تفریق'):(gameOperation==='add'?'🧭 Addition Path':'🧭 Subtraction Path');
 }
+const PATH_SIZE=5;
+let pathCells=[],pathRoute=[],pathVisited=[],pathMistakes=0;
+function makePathExpression(valid,target){
+  let a,b,answer;
+  if(gameOperation==='add'){a=1+Math.floor(Math.random()*(target-1));b=target-a;answer=target;}
+  else{b=1+Math.floor(Math.random()*4);a=target+b;answer=target;}
+  if(!valid)answer=target+(Math.random()<.5?1:-1);
+  return {a,b,answer,op:gameOperation==='add'?'+':'−',valid};
+}
+function buildPathMaze(){
+  const target=gameOperation==='add'?pick([5,6,7,8,9]):pick([1,2,3,4,5]);
+  const moves=shuffle(['R','R','R','R','D','D','D','D']);
+  let x=0,y=0,route=[0];
+  moves.forEach(move=>{if(move==='R')x++;else y++;route.push(y*PATH_SIZE+x);});
+  const routeSet=new Set(route);
+  pathCells=Array.from({length:PATH_SIZE*PATH_SIZE},(_,i)=>makePathExpression(routeSet.has(i),target));
+  pathRoute=route;pathVisited=[0];pathMistakes=0;renderPathMaze(target);
+}
+function renderPathMaze(target){
+  const board=$('#pathGameBoard');board.innerHTML='';
+  pathCells.forEach((cell,i)=>{
+    const btn=document.createElement('button');btn.type='button';btn.className='path-cell';
+    if(i===0)btn.classList.add('start');
+    if(i===PATH_SIZE*PATH_SIZE-1)btn.classList.add('goal');
+    if(pathVisited.includes(i))btn.classList.add('visited');
+    btn.innerHTML='<span>'+countLabel(cell.a)+' '+cell.op+' '+countLabel(cell.b)+'</span><span>= '+countLabel(cell.answer)+'</span>';
+    if(i===0)btn.innerHTML+='<small>شروع</small>';
+    if(i===PATH_SIZE*PATH_SIZE-1)btn.innerHTML+='<small>پایان</small>';
+    btn.disabled=pathVisited.includes(i);btn.onclick=()=>tapPathCell(i);board.append(btn);
+  });
+  $('#pathGameProgress').textContent=lang==='fa'?'عدد هدف: '+countLabel(target)+'　 |　 خانه‌های مسیر: '+countLabel(pathVisited.length)+' از '+countLabel(pathRoute.length):'Target: '+target+' | Path: '+pathVisited.length+' of '+pathRoute.length;
+}
+function tapPathCell(index){
+  if(pathVisited.includes(index)){
+    if(pathVisited.length>1&&pathVisited[pathVisited.length-2]===index){pathVisited.pop();renderPathMaze(pathCells[pathRoute[0]].answer);}
+    return;
+  }
+  const current=pathVisited[pathVisited.length-1],r=Math.floor(current/PATH_SIZE),c=current%PATH_SIZE,nr=Math.floor(index/PATH_SIZE),nc=index%PATH_SIZE;
+  if(Math.abs(r-nr)+Math.abs(c-nc)!==1){$('#pathGameFeedback').textContent=lang==='fa'?'فقط به خانهٔ کناری حرکت کن.':'Move to an adjacent square.';return;}
+  if(!pathCells[index].valid){pathMistakes++;$('#pathGameFeedback').textContent=lang==='fa'?'این عبارت درست نیست؛ مسیر دیگری را پیدا کن.':'That equation is incorrect. Find another route.';const bad=$('#pathGameBoard').children[index];if(bad)bad.classList.add('wrong');return;}
+  pathVisited.push(index);$('#pathGameFeedback').textContent='';renderPathMaze(pathCells[pathRoute[0]].answer);
+  if(index===PATH_SIZE*PATH_SIZE-1)finishPathMaze();
+}
+function startPathGame(){
+  $('#pathGameFeedback').textContent='';show('pathGame');buildPathMaze();
+}
+function finishPathMaze(){
+  show('pathDone');
+  $('#pathDoneTitle').textContent=lang==='fa'?'آفرین! مسیر را پیدا کردی 🎉':'Great job! You found the path!';
+  $('#pathDoneScore').textContent='⭐';
+  $('#pathDoneText').textContent=lang==='fa'?'مسیر درست را پیدا کردی. تعداد تلاش‌های نادرست: '+countLabel(pathMistakes):'You found the correct path. Incorrect attempts: '+pathMistakes;
+}
+$('#btnPathGame').onclick=startPathGame;
+$('#pathGameRestart').onclick=startPathGame;
+$('#pathAgain').onclick=startPathGame;
+$('#pathBack').onclick=()=>show('gamesPick');
+
 function renderQuizPicker(){
   $('#quizModeTitle').textContent=lang==='fa'?'یک آزمون انتخاب کن':'Choose a quiz';
   renderOperationNumberPicker('quiz',quizOperation,op=>{quizOperation=op;renderQuizPicker()});
@@ -2522,8 +2613,8 @@ function setLang(v){
   $('#btnSettings').setAttribute('aria-label',v==='fa'?'تنظیمات':v==='ar'?'الإعدادات':'Settings');
   $('#btnSupport').textContent=v==='fa'?'❤️ حمایت از ما':'❤️ Support Us';
   $('#supportTitle').textContent=v==='fa'?'❤️ حمایت از ما':'❤️ Support Us';
-  $('#supportIntro').textContent=v==='fa'?'جمع و تفریق هوشمند رایگان و بدون تبلیغات است. اگر این برنامه برایتان مفید بوده و به یادگیری بهتر کمک کرده و دوست دارید در ادامهٔ توسعه این برنامه و یا ساخت برنامه‌های بیشتر با ما سهیم باشید، می‌توانید به‌صورت کاملاً اختیاری از ما حمایت کنید. استفاده از برنامه همیشه رایگان می‌ماند.':'Smart Addition and Subtraction is free and ad-free. If it has helped with learning, you may optionally support its continued development. The app will always remain free to use.';
-  $('#support100').textContent=v==='fa'?'۱۰۰ هزار تومان':'100,000 toman';
+  $('#supportIntro').textContent=v==='fa'?'جمع و تفریق هوشمند رایگان و بدون تبلیغات است. اگر این برنامه برایتان مفید بوده با حمایت از ما می‌توانید در ادامهٔ توسعه این برنامه و یا ساخت برنامه‌های بیشتر سهیم باشید، حمایت از برنامه کاملاً اختیاری است و هیچ قابلیتی از برنامه به پرداخت وابسته نیست. استفاده از برنامه همیشه رایگان می‌ماند.':'Smart Addition and Subtraction is free and ad-free. If you find this app useful, your support can help us continue developing this app and creating more apps. Support is completely optional, no app feature depends on payment, and the app will always remain free to use.';
+  $('#support500').textContent=v==='fa'?'۵۰۰ هزار تومان':'500,000 toman';
   $('#settingsSupportTxt').textContent=v==='fa'?'حمایت از ما':'Support Us';
   $('#support200').textContent=v==='fa'?'۲۰۰ هزار تومان':'200,000 toman';
   $('#support300').textContent=v==='fa'?'۳۰۰ هزار تومان':'300,000 toman';
@@ -2531,13 +2622,18 @@ function setLang(v){
   $('#supportCardLabel').textContent=v==='fa'?'شماره کارت':v==='ar'?'رقم البطاقة':'Card Number';
   $('#supportCardOwner').textContent=v==='fa'?'به نام: میثم قاضی محسنی':v==='ar'?'باسم: ميثم قاضي محسني':'Account holder: Meysam Ghazi Mohseni';
   $('#copySupportCard').textContent=v==='fa'?'📋 کپی شماره کارت':v==='ar'?'📋 نسخ رقم البطاقة':'📋 Copy card number';
-  $('#supportFoot').textContent=v==='fa'?'حمایت کاملاً اختیاری است و هیچ قابلیتی از برنامه به پرداخت وابسته نیست.':'Support is completely optional, and no app feature depends on payment.';
 
   $('#gamesModeTitle').textContent=v==='fa'?'یک بازی انتخاب کن':'Choose a game';
   $('#quizModeTitle').textContent=v==='fa'?'یک آزمون انتخاب کن':'Choose a quiz';
   $('#btnTargetGame').textContent=v==='fa'?'🎯 عدد هدف':v==='ar'?'🎯 الرقم الهدف':'🎯 Target Number';
   $('#btnMemoryGame').textContent=v==='fa'?'🃏 بازی حافظه':v==='ar'?'🃏 لعبة الذاكرة':'🃏 Memory Game';
   $('#btnWhichGame').textContent=v==='fa'?'🔍 کدام درست است؟':v==='ar'?'🔍 أيّها صحيح؟':'🔍 Which is correct?';
+  $('#btnPathGame').textContent=v==='fa'?(gameOperation==='add'?'🧭 مسیریابی جمع':'🧭 مسیریابی تفریق'):(gameOperation==='add'?'🧭 Addition Path':'🧭 Subtraction Path');
+  $('#pathGameTitle').textContent=v==='fa'?(gameOperation==='add'?'🧭 مسیریابی جمع':'🧭 مسیریابی تفریق'):(gameOperation==='add'?'🧭 Addition Path':'🧭 Subtraction Path');
+  $('#pathGameInstruction').textContent=v==='fa'?'از خانهٔ شروع به سمت پایان حرکت کن و فقط خانه‌های درست را انتخاب کن.':'Move from START to FINISH by choosing only the correct equations.';
+  $('#pathGameRestart').textContent=v==='fa'?'🔄 شروع دوباره':'🔄 Restart';
+  $('#pathAgain').textContent=v==='fa'?'🔁 دوباره بازی کن':'🔁 Play again';
+  $('#pathBack').textContent=v==='fa'?'🎮 بازگشت به بازی‌ها':'🎮 Back to games';
 
   $('#chooseTitle').textContent=v==='fa'?'عملیات و سطح را انتخاب کن':'Choose an operation and level';
   $('#lessonHint').textContent=v==='fa'?'به تصویرها نگاه کن و با هم بشماریم.':v==='ar'?'انظر إلى الصور ولنعدّ معاً.':"Look at the pictures and let's count together.";
@@ -2764,7 +2860,7 @@ $('#copySupportCard').onclick=async()=>{
     toast(lang==='fa'?'کپی خودکار انجام نشد؛ شماره کارت را دستی انتخاب کنید.':lang==='ar'?'تعذّر النسخ التلقائي؛ حدّد رقم البطاقة يدوياً.':'Automatic copy failed; please select the card number manually.');
   }
 };
-$('#support100').onclick=()=>showSupportCard($('#support100'));
+$('#support500').onclick=()=>showSupportCard($('#support500'));
 $('#support200').onclick=()=>showSupportCard($('#support200'));
 $('#support300').onclick=()=>showSupportCard($('#support300'));
 $('#supportCustom').onclick=()=>showSupportCard($('#supportCustom'));
