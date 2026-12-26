@@ -789,7 +789,7 @@ body{padding:0}
   <div class="menu picker-menu">
     <button class="mainbtn practice" data-level="easy" id="lvEasy">🌱 آسان — ۱۰ سؤال</button>
     <button class="mainbtn" style="background:linear-gradient(#d9caff,#a98bea);color:#493078;box-shadow:0 7px 0 rgba(0,0,0,.15),0 12px 18px #9cbeb0;" data-level="medium" id="lvMedium">🧠 متوسط — ۱۵ سؤال</button>
-    <button class="mainbtn quiz" data-level="hard" id="lvHard">🔥 سخت — ۲۰ سؤال</button>
+    <button class="mainbtn quiz" data-level="hard" id="lvHard" style="background:linear-gradient(145deg,#ffb3b3,#ef4444);color:#7f1d1d;box-shadow:0 7px 0 #b91c1c,0 12px 18px #9cbeb0;">🔥 سخت — ۲۰ سؤال</button>
     <button class="mainbtn" style="background:linear-gradient(#ffe47a,#ffbd45);color:#754500;box-shadow:0 7px 0 #d69a32,0 12px 18px #9cbeb0;" data-level="typing" id="lvTyping">⌨️ آزمون کتبی — ۱۲ سؤال</button>
     <button class="mainbtn" style="background:linear-gradient(#bceaff,#65c8f2);color:#075275;box-shadow:0 7px 0 #369bc8,0 12px 18px #9cbeb0;" id="lvMissing">🔎 پیدا کردن عدد گمشده</button>
   </div>
@@ -877,7 +877,7 @@ body{padding:0}
     <div style="display:grid;grid-template-columns:1fr;gap:13px">
       <button class="support-option" id="support200">۲۰۰ هزار تومان</button>
       <button class="support-option" id="support300">۳۰۰ هزار تومان</button>
-      <button class="support-option" id="support100">۵۰۰ هزار تومان</button>
+      <button class="support-option" id="support100">۱۰۰ هزار تومان</button>
       <button class="support-option" id="supportCustom">مبلغ دلخواه</button>
     </div>
     <div id="supportCardBox" style="display:none;margin:12px 0 8px;padding:16px 12px;border:2px solid #8bd5ad;border-radius:16px;background:linear-gradient(145deg,#f3fff8,#e3f7eb);color:#164b34;text-align:center">
@@ -886,6 +886,7 @@ body{padding:0}
       <div id="supportCardOwner" style="font-size:18px;font-weight:900;margin:8px 0 14px">به نام: میثم قاضی محسنی</div>
       <button type="button" id="copySupportCard" style="display:block;width:90%;min-height:72px;margin:0 auto;border:0;border-radius:14px;background:linear-gradient(145deg,#ffd0df,#ec78a5);color:#711b43;font-size:24px;font-weight:900;box-shadow:0 5px 0 #c65383">📋 کپی شماره کارت</button>
     </div>
+    <p id="supportFoot" class="notice center" style="margin:18px 0 4px;line-height:1.9">حمایت کاملاً اختیاری است و هیچ قابلیتی از برنامه به پرداخت وابسته نیست.</p>
   </div>
 </section>
 
@@ -2522,7 +2523,7 @@ function setLang(v){
   $('#btnSupport').textContent=v==='fa'?'❤️ حمایت از ما':'❤️ Support Us';
   $('#supportTitle').textContent=v==='fa'?'❤️ حمایت از ما':'❤️ Support Us';
   $('#supportIntro').textContent=v==='fa'?'جمع و تفریق هوشمند رایگان و بدون تبلیغات است. اگر این برنامه برایتان مفید بوده و به یادگیری بهتر کمک کرده و دوست دارید در ادامهٔ توسعه این برنامه و یا ساخت برنامه‌های بیشتر با ما سهیم باشید، می‌توانید به‌صورت کاملاً اختیاری از ما حمایت کنید. استفاده از برنامه همیشه رایگان می‌ماند.':'Smart Addition and Subtraction is free and ad-free. If it has helped with learning, you may optionally support its continued development. The app will always remain free to use.';
-  $('#support100').textContent=v==='fa'?'۵۰۰ هزار تومان':'500,000 toman';
+  $('#support100').textContent=v==='fa'?'۱۰۰ هزار تومان':'100,000 toman';
   $('#settingsSupportTxt').textContent=v==='fa'?'حمایت از ما':'Support Us';
   $('#support200').textContent=v==='fa'?'۲۰۰ هزار تومان':'200,000 toman';
   $('#support300').textContent=v==='fa'?'۳۰۰ هزار تومان':'300,000 toman';
@@ -2530,6 +2531,7 @@ function setLang(v){
   $('#supportCardLabel').textContent=v==='fa'?'شماره کارت':v==='ar'?'رقم البطاقة':'Card Number';
   $('#supportCardOwner').textContent=v==='fa'?'به نام: میثم قاضی محسنی':v==='ar'?'باسم: ميثم قاضي محسني':'Account holder: Meysam Ghazi Mohseni';
   $('#copySupportCard').textContent=v==='fa'?'📋 کپی شماره کارت':v==='ar'?'📋 نسخ رقم البطاقة':'📋 Copy card number';
+  $('#supportFoot').textContent=v==='fa'?'حمایت کاملاً اختیاری است و هیچ قابلیتی از برنامه به پرداخت وابسته نیست.':'Support is completely optional, and no app feature depends on payment.';
 
   $('#gamesModeTitle').textContent=v==='fa'?'یک بازی انتخاب کن':'Choose a game';
   $('#quizModeTitle').textContent=v==='fa'?'یک آزمون انتخاب کن':'Choose a quiz';
