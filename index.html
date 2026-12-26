@@ -67,7 +67,7 @@ button:disabled{cursor:default;filter:saturate(.72)}
 .section-title{font-size:23px;font-weight:900;text-align:center;margin:3px 0 10px}
 .tables{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
 /* انتخاب جدول‌های جمع و تفریق، متناسب با صفحهٔ موبایل و بدون اسکرول */
-.math-table-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;width:100%;margin:10px 0 0}
+.math-table-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;width:100%;margin:10px 0 0}
 .math-table-grid .tablebtn{aspect-ratio:1.4;min-height:48px;max-height:62px;border-radius:13px;border-width:2px;font-size:clamp(22px,6vw,34px);box-shadow:0 3px 0 #a6c8b7,0 5px 8px #789d8a44}
 .operation-selector{margin:8px 0 10px}
 .operation-selector .operation-btn{min-height:53px;font-size:clamp(19px,5vw,24px)}
@@ -1381,7 +1381,7 @@ function tableQuestions(operation,n){
     const last=n<=5?10-n:9;
     for(let b=1;b<=last;b++)questions.push({a:n,b,answer:n+b,op:'+'});
   }else if(n<=5){
-    for(let a=10;a>=n;a--)questions.push({a,b:n,answer:a-n,op:'−'});
+    for(let a=n;a<=10;a++)questions.push({a,b:n,answer:a-n,op:'−'});
   }else if(n<=9){
     for(let b=n-1;b>=1;b--)questions.push({a:n,b,answer:n-b,op:'−'});
   }else{
