@@ -1658,9 +1658,9 @@ function renderPathMaze(target){
     if(i===PATH_SIZE*PATH_SIZE-1)btn.classList.add('goal');
     if(pathVisited.includes(i))btn.classList.add('visited');
     btn.innerHTML='<span>'+countLabel(cell.a)+' '+cell.op+' '+countLabel(cell.b)+'</span><span>= '+countLabel(cell.answer)+'</span>';
-    if(i===0)btn.innerHTML+='<small>شروع</small>';
-    if(i===PATH_SIZE*PATH_SIZE-1)btn.innerHTML+='<small>پایان</small>';
-    btn.disabled=pathVisited.includes(i);btn.onclick=()=>tapPathCell(i);board.append(btn);
+    if(i===0)btn.innerHTML+='<small>'+(lang==='fa'?'شروع':'START')+'</small>';
+    if(i===PATH_SIZE*PATH_SIZE-1)btn.innerHTML+='<small>'+(lang==='fa'?'پایان':'FINISH')+'</small>';
+    btn.disabled=i===pathVisited[pathVisited.length-1]||(pathVisited.includes(i)&&!(pathVisited.length>1&&pathVisited[pathVisited.length-2]===i));btn.onclick=()=>tapPathCell(i);board.append(btn);
   });
   $('#pathGameProgress').textContent=lang==='fa'?'عدد هدف: '+countLabel(target)+'　 |　 خانه‌های مسیر: '+countLabel(pathVisited.length)+' از '+countLabel(pathRoute.length):'Target: '+target+' | Path: '+pathVisited.length+' of '+pathRoute.length;
 }
