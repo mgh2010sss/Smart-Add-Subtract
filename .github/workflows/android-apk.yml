@@ -93,30 +93,25 @@ jobs:
           python3 - <<'PY'
           from pathlib import Path
           import re
-          from pathlib import Path
-          p = Path("android/app/build.gradle")
-          lines = p.read_text().splitlines()
-          replacements = {
-              "compileSdk ": "compileSdk 36",
-              "minSdkVersion ": "minSdkVersion 28",
-              "targetSdkVersion ": "targetSdkVersion 36",
-              "versionCode ": "versionCode 4",
-              "versionName ": 'versionName "1.1"'
-          }
-          found = {key: False for key in replacements}
-          for index, line in enumerate(lines):
-              stripped = line.strip()
-              for key, value in replacements.items():
-                  if stripped.startswith(key):
-                      indent = line[:len(line) - len(line.lstrip())]
-                      lines[index] = indent + value
-                      found[key] = True
-                      break
-          missing = [key for key, present in found.items() if not present]
-          if missing:
-              raise SystemExit("Could not configure Android Gradle fields: " + ", ".join(missing))
-          p.write_text(chr(10).join(lines) + chr(10))
-          print("Android SDK: min 28, compile 36, target 36; version 1.1 (code 4)")
+          gradle = Path("android/app/build.gradle")
+          text = gradle.read_text()
+          for pattern, replacement, label in [
+              (r"compileSdk\\s+[^\\n]+", "compileSdk 36", "compileSdk"),
+              (r"minSdkVersion\\s+[^\\n]+", "minSdkVersion 28", "minSdkVersion"),
+              (r"targetSdkVersion\\s+[^\\n]+", "targetSdkVersion 36", "targetSdkVersion"),
+              (r"versionCode\\s+\\d+", "versionCode 4", "versionCode"),
+              (r"versionName\\s+.*", 'versionName "1.1"', "versionName")
+          ]:
+              text, count = re.subn(pattern, replacement, text, count=1)
+              if count != 1:
+                  raise SystemExit("Could not safely configure " + label)
+          pattern = r"release\\s*\\{\\s*minifyEnabled\\s+false"
+          replacement = "release {\\n            signingConfig signingConfigs.debug\\n            minifyEnabled true\\n            shrinkResources true"
+          text, count = re.subn(pattern, replacement, text, count=1)
+          if count != 1:
+              raise SystemExit("Could not safely configure the generated Release build type")
+          gradle.write_text(text)
+          print("Android API 28+, compile/target 36, version 1.1; optimized debug-signed fallback configured")
           PY
           cat > android/app/src/main/java/com/mgh2010sss/jamvetafriqhooshmand/MainActivity.java <<'EOF'
           package com.mgh2010sss.jamvetafriqhooshmand;
@@ -157,36 +152,37 @@ jobs:
           npx capacitor-assets generate --android
           npx cap sync android
 
-      - name: Check release signing secrets
+      - name: Configure the shared multiplication-app signing key when available
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
+          set -e
+          present=0
           for name in ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD; do
-            if [ -z "${!name}" ]; then
-              echo "::error::Missing GitHub Actions secret: $name"
-              exit 1
-            fi
+            value="${!name}"
+            if [ -n "$value" ]; then present=$((present+1)); fi
           done
-
-      - name: Configure release signing
-        env:
-          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-        run: |
+          if [ "$present" -eq 0 ]; then
+            echo "::warning::Smart Add & Subtract repository does not yet have the shared release-signing secrets; building with the temporary debug signing key, as in Smart Division."
+            exit 0
+          fi
+          if [ "$present" -ne 4 ]; then
+            echo "::error::Signing secrets are incomplete. Add all four ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS and ANDROID_KEY_PASSWORD secrets."
+            exit 1
+          fi
           echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/shared-release.keystore"
           test -s "$RUNNER_TEMP/shared-release.keystore"
           python3 - <<'PY'
           from pathlib import Path
           p = Path("android/app/build.gradle")
-          p.write_text(p.read_text() + """
+          s = p.read_text()
+          s += """
           android {
               signingConfigs {
-                  release {
+                  sharedRelease {
                       storeFile file(System.getenv("RUNNER_TEMP") + "/shared-release.keystore")
                       storePassword System.getenv("ANDROID_KEYSTORE_PASSWORD")
                       keyAlias System.getenv("ANDROID_KEY_ALIAS")
@@ -195,12 +191,14 @@ jobs:
               }
               buildTypes {
                   release {
-                      signingConfig signingConfigs.release
+                      signingConfig signingConfigs.sharedRelease
                   }
               }
           }
-          """)
+          """
+          p.write_text(s)
           PY
+          echo "Shared multiplication-app signing configuration applied."
 
       - name: Build, compact DEX and verify Release APK
         env:
