@@ -93,37 +93,30 @@ jobs:
           python3 - <<'PY'
           from pathlib import Path
           import re
-          variables = Path("android/variables.gradle")
-          text = variables.read_text()
-          for key, value in (("minSdkVersion", "28"), ("compileSdkVersion", "36"), ("targetSdkVersion", "36")):
-              lines = text.splitlines()
-              found = False
-              for index, line in enumerate(lines):
-                  if line.strip().startswith(key) and "=" in line:
-                      indent = line[:len(line) - len(line.lstrip())]
-                      lines[index] = indent + key + " = " + value
-                      found = True
-                      break
-              if not found:
-                  raise SystemExit(f"Could not configure {key}")
-              text = chr(10).join(lines) + chr(10)
-          variables.write_text(text)
-          app = Path("android/app/build.gradle")
-          lines = app.read_text().splitlines()
-          found_code = found_name = False
+          from pathlib import Path
+          p = Path("android/app/build.gradle")
+          lines = p.read_text().splitlines()
+          replacements = {
+              "compileSdk ": "compileSdk 36",
+              "minSdkVersion ": "minSdkVersion 28",
+              "targetSdkVersion ": "targetSdkVersion 36",
+              "versionCode ": "versionCode 4",
+              "versionName ": 'versionName "1.1"'
+          }
+          found = {key: False for key in replacements}
           for index, line in enumerate(lines):
-              indent = line[:len(line) - len(line.lstrip())]
-              if line.strip().startswith("versionCode "):
-                  lines[index] = indent + "versionCode 4"
-                  found_code = True
-              elif line.strip().startswith("versionName "):
-                  lines[index] = indent + 'versionName "1.1"'
-                  found_name = True
-          if not found_code or not found_name:
-              raise SystemExit("Could not set Android versionCode/versionName")
-          app.write_text(chr(10).join(lines) + chr(10))
+              stripped = line.strip()
+              for key, value in replacements.items():
+                  if stripped.startswith(key):
+                      indent = line[:len(line) - len(line.lstrip())]
+                      lines[index] = indent + value
+                      found[key] = True
+                      break
+          missing = [key for key, present in found.items() if not present]
+          if missing:
+              raise SystemExit("Could not configure Android Gradle fields: " + ", ".join(missing))
+          p.write_text(chr(10).join(lines) + chr(10))
           print("Android SDK: min 28, compile 36, target 36; version 1.1 (code 4)")
-          PY
           cat > android/app/src/main/java/com/mgh2010sss/jamvetafriqhooshmand/MainActivity.java <<'EOF'
           package com.mgh2010sss.jamvetafriqhooshmand;
 
