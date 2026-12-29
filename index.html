@@ -899,9 +899,9 @@ body{padding:0}
   <div class="section-title" id="quizModeTitle">یک آزمون انتخاب کن</div>
   <div class="operation-branches picker-operations" id="quizOperations"></div>
   <div class="menu picker-menu">
-    <button class="mainbtn practice" data-level="easy" id="lvEasy">🌱 آسان — ۱۲ سؤال</button>
-    <button class="mainbtn" style="background:linear-gradient(#d9caff,#a98bea);color:#493078;box-shadow:0 7px 0 rgba(0,0,0,.15),0 12px 18px #9cbeb0;" data-level="medium" id="lvMedium">🧠 متوسط — ۱۲ سؤال</button>
-    <button class="mainbtn quiz" data-level="hard" id="lvHard" style="background:linear-gradient(145deg,#ffb3b3,#ef4444);color:#7f1d1d;box-shadow:0 7px 0 #b91c1c,0 12px 18px #9cbeb0;">🔥 سخت — ۱۲ سؤال</button>
+    <button class="mainbtn practice" data-level="easy" id="lvEasy">🌱 آسان — ۱۰ سؤال</button>
+    <button class="mainbtn" style="background:linear-gradient(#d9caff,#a98bea);color:#493078;box-shadow:0 7px 0 rgba(0,0,0,.15),0 12px 18px #9cbeb0;" data-level="medium" id="lvMedium">🧠 متوسط — ۱۵ سؤال</button>
+    <button class="mainbtn quiz" data-level="hard" id="lvHard" style="background:linear-gradient(145deg,#ffb3b3,#ef4444);color:#7f1d1d;box-shadow:0 7px 0 #b91c1c,0 12px 18px #9cbeb0;">🔥 سخت — ۲۰ سؤال</button>
     <button class="mainbtn" style="background:linear-gradient(#ffe47a,#ffbd45);color:#754500;box-shadow:0 7px 0 #d69a32,0 12px 18px #9cbeb0;" data-level="typing" id="lvTyping">⌨️ آزمون کتبی — ۱۲ سؤال</button>
     <button class="mainbtn" style="background:linear-gradient(#bceaff,#65c8f2);color:#075275;box-shadow:0 7px 0 #369bc8,0 12px 18px #9cbeb0;" id="lvMissing">🔎 پیدا کردن عدد گمشده</button>
   </div>
@@ -2410,9 +2410,9 @@ function generateUniqueQuestions(maxOperand,count){
   return shuffle(questions);
 }
 function buildQuizList(level){
-  if(level==='easy')return generateUniqueQuestions(5,12);
-  if(level==='medium')return generateUniqueQuestions(7,12);
-  if(level==='hard')return generateUniqueQuestions(10,12);
+  if(level==='easy')return generateUniqueQuestions(5,10);
+  if(level==='medium')return generateUniqueQuestions(7,15);
+  if(level==='hard')return generateUniqueQuestions(10,20);
   if(level==='typing')return generateUniqueQuestions(10,12);
   return[];
 }
@@ -2766,9 +2766,9 @@ function setLang(v){
   tfApplyLang();
   matchApplyLang();
 
-  $('#lvEasy').textContent=v==='fa'?'🌱 آسان — ۱۲ سؤال':v==='ar'?'🌱 سهل — ١٢ سؤالاً':'🌱 Easy — 12 questions';
-  $('#lvMedium').textContent=v==='fa'?'🌼 متوسط — ۱۲ سؤال':v==='ar'?'🌼 متوسط — ١٢ سؤالاً':'🌼 Medium — 12 questions';
-  $('#lvHard').textContent=v==='fa'?'⭐ سخت — ۱۲ سؤال':v==='ar'?'⭐ صعب — ١٢ سؤالاً':'⭐ Hard — 12 questions';
+  $('#lvEasy').textContent=v==='fa'?'🌱 آسان — ۱۰ سؤال':v==='ar'?'🌱 سهل — ١٠ أسئلة':'🌱 Easy — 10 questions';
+  $('#lvMedium').textContent=v==='fa'?'🌼 متوسط — ۱۵ سؤال':v==='ar'?'🌼 متوسط — ١٥ سؤالاً':'🌼 Medium — 15 questions';
+  $('#lvHard').textContent=v==='fa'?'⭐ سخت — ۲۰ سؤال':v==='ar'?'⭐ صعب — ٢٠ سؤالاً':'⭐ Hard — 20 questions';
   $('#lvTyping').textContent=v==='fa'?'⌨️ آزمون کتبی — ۱۲ سؤال':v==='ar'?'⌨️ اختبار كتابي — ١٢ سؤال':'⌨️ Written Quiz — 12 questions';
   $('#lvDuel').textContent=v==='fa'?'⚔️ مسابقه دو نفره':v==='ar'?'⚔️ منافسة لاعبين':'⚔️ Two-Player Duel';
   $('#quizDoneTitle').textContent=v==='fa'?'آزمون تمام شد':v==='ar'?'انتهى الاختبار':'Quiz finished';
@@ -3006,11 +3006,14 @@ function showStorePicker(){
   close.onclick=()=>overlay.remove();
   panel.append(close);overlay.append(panel);document.body.append(overlay);
 }
-function openStoreListing(){
+async function openStoreListing(){
   let installer='';
   try{
-    if(window.StoreInfo&&typeof window.StoreInfo.getInstallerPackageName==='function')
-      installer=String(window.StoreInfo.getInstallerPackageName()||'');
+    const bridge=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.StoreInfo;
+    if(bridge&&typeof bridge.getInstallerPackageName==='function'){
+      const result=await bridge.getInstallerPackageName();
+      installer=String(result&&result.installerPackageName||'');
+    }
   }catch(e){}
   if(installer===STORE_LISTINGS.myket.installer){launchStoreListing('myket');return}
   if(installer===STORE_LISTINGS.bazaar.installer){launchStoreListing('bazaar');return}
