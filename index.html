@@ -899,9 +899,9 @@ body{padding:0}
   <div class="section-title" id="quizModeTitle">یک آزمون انتخاب کن</div>
   <div class="operation-branches picker-operations" id="quizOperations"></div>
   <div class="menu picker-menu">
-    <button class="mainbtn practice" data-level="easy" id="lvEasy">🌱 آسان — ۱۰ سؤال</button>
-    <button class="mainbtn" style="background:linear-gradient(#d9caff,#a98bea);color:#493078;box-shadow:0 7px 0 rgba(0,0,0,.15),0 12px 18px #9cbeb0;" data-level="medium" id="lvMedium">🧠 متوسط — ۱۵ سؤال</button>
-    <button class="mainbtn quiz" data-level="hard" id="lvHard" style="background:linear-gradient(145deg,#ffb3b3,#ef4444);color:#7f1d1d;box-shadow:0 7px 0 #b91c1c,0 12px 18px #9cbeb0;">🔥 سخت — ۲۰ سؤال</button>
+    <button class="mainbtn practice" data-level="easy" id="lvEasy">🌱 آسان — ۱۲ سؤال</button>
+    <button class="mainbtn" style="background:linear-gradient(#d9caff,#a98bea);color:#493078;box-shadow:0 7px 0 rgba(0,0,0,.15),0 12px 18px #9cbeb0;" data-level="medium" id="lvMedium">🧠 متوسط — ۱۲ سؤال</button>
+    <button class="mainbtn quiz" data-level="hard" id="lvHard" style="background:linear-gradient(145deg,#ffb3b3,#ef4444);color:#7f1d1d;box-shadow:0 7px 0 #b91c1c,0 12px 18px #9cbeb0;">🔥 سخت — ۱۲ سؤال</button>
     <button class="mainbtn" style="background:linear-gradient(#ffe47a,#ffbd45);color:#754500;box-shadow:0 7px 0 #d69a32,0 12px 18px #9cbeb0;" data-level="typing" id="lvTyping">⌨️ آزمون کتبی — ۱۲ سؤال</button>
     <button class="mainbtn" style="background:linear-gradient(#bceaff,#65c8f2);color:#075275;box-shadow:0 7px 0 #369bc8,0 12px 18px #9cbeb0;" id="lvMissing">🔎 پیدا کردن عدد گمشده</button>
   </div>
@@ -2404,14 +2404,33 @@ function generateUniqueQuestions(maxOperand,count){
     if(quizOperation==='add'&&a<=b&&a+b<=10)pool.push({a,b,answer:a+b,op:'+'});
     else if(quizOperation==='subtract'&&a>b)pool.push({a,b,answer:a-b,op:'−'});
   }
-  return shuffle(pool).slice(0,Math.min(count,pool.length));
+  if(!pool.length)return[];
+  const questions=shuffle(pool.slice()).slice(0,count);
+  while(questions.length<count)questions.push({...pick(pool)});
+  return shuffle(questions);
 }
 function buildQuizList(level){
-  if(level==='easy')return generateUniqueQuestions(5,10);
-  if(level==='medium')return generateUniqueQuestions(7,15);
-  if(level==='hard')return generateUniqueQuestions(10,20);
+  if(level==='easy')return generateUniqueQuestions(5,12);
+  if(level==='medium')return generateUniqueQuestions(7,12);
+  if(level==='hard')return generateUniqueQuestions(10,12);
   if(level==='typing')return generateUniqueQuestions(10,12);
   return[];
+}
+function makeQuizChoices(answer,operation,level){
+  const min=operation==='add'?2:1;
+  const max=operation==='add'?10:9;
+  const choices=new Set([answer]);
+  const offsets=shuffle([-4,-3,-2,-1,1,2,3,4]);
+  for(const offset of offsets){
+    const value=answer+offset;
+    if(value>=min&&value<=max)choices.add(value);
+    if(choices.size===4)break;
+  }
+  for(const value of shuffle(Array.from({length:max-min+1},(_,i)=>i+min))){
+    if(choices.size===4)break;
+    choices.add(value);
+  }
+  return shuffle([...choices]);
 }
 function startQuiz(level){
   quizLevel=level;
@@ -2444,9 +2463,8 @@ function renderQuizQuestion(){
   $('#quizFeedback').textContent='';
   announceMultiplicationQuestion(a,b);
   if(quizMode==='choices'){
-    const spread=quizLevel==='hard'?3:2;
     const root=$('#answers');root.innerHTML='';
-    makeChoices(answer,spread).forEach(v=>{
+    makeQuizChoices(answer,quizOperation,quizLevel).forEach(v=>{
       const btn=document.createElement('button');
       btn.className='choice';btn.textContent=countLabel(v);
       btn.onclick=()=>answerQuiz(btn,v,answer);
@@ -2748,9 +2766,9 @@ function setLang(v){
   tfApplyLang();
   matchApplyLang();
 
-  $('#lvEasy').textContent=v==='fa'?'🌱 آسان — ۱۰ سؤال':v==='ar'?'🌱 سهل — ١٠ أسئلة':'🌱 Easy — 10 questions';
-  $('#lvMedium').textContent=v==='fa'?'🌼 متوسط — ۱۵ سؤال':v==='ar'?'🌼 متوسط — ١٥ سؤالاً':'🌼 Medium — 15 questions';
-  $('#lvHard').textContent=v==='fa'?'⭐ سخت — ۲۰ سؤال':v==='ar'?'⭐ صعب — ٢٠ سؤالاً':'⭐ Hard — 20 questions';
+  $('#lvEasy').textContent=v==='fa'?'🌱 آسان — ۱۲ سؤال':v==='ar'?'🌱 سهل — ١٢ سؤالاً':'🌱 Easy — 12 questions';
+  $('#lvMedium').textContent=v==='fa'?'🌼 متوسط — ۱۲ سؤال':v==='ar'?'🌼 متوسط — ١٢ سؤالاً':'🌼 Medium — 12 questions';
+  $('#lvHard').textContent=v==='fa'?'⭐ سخت — ۱۲ سؤال':v==='ar'?'⭐ صعب — ١٢ سؤالاً':'⭐ Hard — 12 questions';
   $('#lvTyping').textContent=v==='fa'?'⌨️ آزمون کتبی — ۱۲ سؤال':v==='ar'?'⌨️ اختبار كتابي — ١٢ سؤال':'⌨️ Written Quiz — 12 questions';
   $('#lvDuel').textContent=v==='fa'?'⚔️ مسابقه دو نفره':v==='ar'?'⚔️ منافسة لاعبين':'⚔️ Two-Player Duel';
   $('#quizDoneTitle').textContent=v==='fa'?'آزمون تمام شد':v==='ar'?'انتهى الاختبار':'Quiz finished';
@@ -2824,7 +2842,7 @@ function applyTeacherUI(){
 
 
 /* ============ تنظیمات: دربارهٔ ما، امتیاز، اشتراک‌گذاری و ... ============ */
-const APP_VERSION='1.1.0';
+const APP_VERSION='1.1';
 /* بعد از انتشار برنامه، لینک‌ها را اینجا بگذار:
    rate:    لینک صفحهٔ برنامه در بازار/مایکت/گوگل‌پلی
    share:   لینک دانلود یا صفحهٔ برنامه (برای معرفی به دوستان)
@@ -2949,14 +2967,56 @@ $('#support200').onclick=()=>showSupportCard($('#support200'));
 $('#support300').onclick=()=>showSupportCard($('#support300'));
 $('#supportCustom').onclick=()=>showSupportCard($('#supportCustom'));
 
-function openMyketListing(){
-  const webUrl=APP_LINKS.rate;
+const STORE_LISTINGS={
+  myket:{name:'مایکت',installer:'ir.mservices.market',scheme:'myket',url:'https://myket.ir/app/com.mgh2010sss.jamvetafriqhooshmand'},
+  bazaar:{name:'بازار',installer:'com.farsitel.bazaar',scheme:'bazaar',url:'https://cafebazaar.ir/app/com.mgh2010sss.jamvetafriqhooshmand'}
+};
+function launchStoreListing(storeKey){
+  const store=STORE_LISTINGS[storeKey];
+  if(!store)return;
   const appId='com.mgh2010sss.jamvetafriqhooshmand';
-  const fallback=encodeURIComponent(webUrl);
-  const intentUrl='intent://details?id='+appId+'#Intent;scheme=myket;package=ir.mservices.market;S.browser_fallback_url='+fallback+';end';
-  window.location.href=intentUrl;
+  const fallback=encodeURIComponent(store.url);
+  window.location.href='intent://details?id='+appId+'#Intent;scheme='+store.scheme+';package='+store.installer+';S.browser_fallback_url='+fallback+';end';
 }
-$('#btnRate').onclick=()=>openMyketListing();
+function showStorePicker(){
+  const old=document.getElementById('storePickerOverlay');
+  if(old)old.remove();
+  const overlay=document.createElement('div');
+  overlay.id='storePickerOverlay';
+  overlay.style.cssText='position:fixed;inset:0;z-index:10000;background:#102b25aa;display:flex;align-items:center;justify-content:center;padding:20px;direction:rtl';
+  const panel=document.createElement('div');
+  panel.style.cssText='width:min(100%,390px);padding:22px;border:3px solid #fff;border-radius:22px;background:linear-gradient(145deg,#f3fff8,#e3f7eb);box-shadow:0 12px 35px #102b2555;text-align:center;color:#183b35';
+  const title=document.createElement('div');
+  title.textContent=lang==='fa'?'فروشگاه موردنظر را انتخاب کن':'Choose your store';
+  title.style.cssText='font-size:21px;font-weight:900;margin-bottom:10px';
+  const note=document.createElement('p');
+  note.textContent=lang==='fa'?'فروشگاه نصب برنامه به‌طور خودکار شناسایی نشد. لطفاً فروشگاه موردنظر را انتخاب کن.':'The installation store could not be detected. Please choose your store.';
+  note.style.cssText='font-size:15px;line-height:1.9;margin:0 0 16px';
+  panel.append(title,note);
+  for(const key of ['myket','bazaar']){
+    const store=STORE_LISTINGS[key],button=document.createElement('button');
+    button.type='button';button.textContent=store.name;
+    button.style.cssText='display:block;width:100%;min-height:54px;margin:10px 0;padding:10px;border:2px solid #fff;border-radius:14px;background:linear-gradient(145deg,#b9f1d4,#54c995);color:#075b3c;font:900 19px Tahoma,Arial;box-shadow:0 4px 0 #36a979';
+    button.onclick=()=>{overlay.remove();launchStoreListing(key)};
+    panel.append(button);
+  }
+  const close=document.createElement('button');
+  close.type='button';close.textContent=lang==='fa'?'انصراف':'Cancel';
+  close.style.cssText='display:block;width:100%;min-height:44px;margin-top:8px;border:0;border-radius:12px;background:#e6eee9;color:#34564b;font:700 15px Tahoma,Arial';
+  close.onclick=()=>overlay.remove();
+  panel.append(close);overlay.append(panel);document.body.append(overlay);
+}
+function openStoreListing(){
+  let installer='';
+  try{
+    if(window.StoreInfo&&typeof window.StoreInfo.getInstallerPackageName==='function')
+      installer=String(window.StoreInfo.getInstallerPackageName()||'');
+  }catch(e){}
+  if(installer===STORE_LISTINGS.myket.installer){launchStoreListing('myket');return}
+  if(installer===STORE_LISTINGS.bazaar.installer){launchStoreListing('bazaar');return}
+  showStorePicker();
+}
+$('#btnRate').onclick=()=>openStoreListing();
 $('#btnContact').onclick=()=>{
   if(APP_LINKS.contact)window.open(APP_LINKS.contact,'_blank');
   else toast(SET_TXT[lang].contactNo);
