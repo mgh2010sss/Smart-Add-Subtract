@@ -105,7 +105,18 @@ jobs:
               text, count = re.subn(pattern, replacement, text, count=1)
               if count != 1:
                   raise SystemExit("Could not safely configure " + label)
-          text = text.replace("    buildTypes {", """    signingConfigs {\n        release {\n            storeFile file("release.keystore")\n            storePassword System.getenv("ANDROID_KEYSTORE_PASSWORD")\n            keyAlias System.getenv("ANDROID_KEY_ALIAS")\n            keyPassword System.getenv("ANDROID_KEY_PASSWORD")\n        }\n    }\n\n    buildTypes {""", 1)\n          pattern = r"release\s*\{\s*minifyEnabled\s+false"
+          signing_block = '''    signingConfigs {
+                  release {
+                      storeFile file("release.keystore")
+                      storePassword System.getenv("ANDROID_KEYSTORE_PASSWORD")
+                      keyAlias System.getenv("ANDROID_KEY_ALIAS")
+                      keyPassword System.getenv("ANDROID_KEY_PASSWORD")
+                  }
+              }
+
+              buildTypes {'''
+          text = text.replace("    buildTypes {", signing_block, 1)
+          pattern = r"release\s*\{\s*minifyEnabled\s+false"
           replacement = "release {\n            signingConfig signingConfigs.release\n            minifyEnabled true\n            shrinkResources true"
           text, count = re.subn(pattern, replacement, text, count=1)
           if count != 1:
