@@ -1,4 +1,5 @@
 name: Build Smart Addition Subtraction APK
+
 on:
   push:
     branches: [main]
@@ -8,33 +9,57 @@ on:
       - 'manifest.webmanifest'
       - '.github/workflows/android-apk.yml'
   workflow_dispatch:
+
 permissions:
   contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
+
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: "22"
+
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "21"
+
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
-        with:
-          packages: platform-tools
-      - name: Install Android platform and build tools
-        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
-      - name: Validate web source
+
+      - name: Validate HTML and JavaScript
         run: |
-          python3 -c "from pathlib import Path; s=Path('index.html').read_text(); Path('app-check.js').write_text(s.split('<script>',1)[1].split('</script>',1)[0])"
-          node --check app-check.js
+          node <<'NODE'
+          const fs = require('fs');
+          const html = fs.readFileSync('index.html', 'utf8');
+          const start = html.indexOf('<script>');
+          const end = html.indexOf('</script>', start + 8);
+          if (start < 0 || end < 0) throw new Error('Inline app script was not found');
+          new Function(html.slice(start + 8, end));
+          for (const required of [
+            "APP_VERSION='1.1'",
+            "generateUniqueQuestions(5,10)",
+            "generateUniqueQuestions(7,15)",
+            "generateUniqueQuestions(10,20)",
+            "generateUniqueQuestions(10,12)",
+            "function makeQuizChoices",
+            "function openStoreListing",
+            "showStorePicker",
+            "supportCustom"
+          ]) {
+            if (!html.includes(required)) throw new Error('Missing required app feature: ' + required);
+          }
+          if (!html.includes('حمایت از ما')) throw new Error('Optional support section is missing');
+          console.log('HTML syntax, version, quiz counts, store fallback and support checks passed');
+          NODE
+
       - name: Prepare Capacitor Android project
         run: |
           mkdir -p www resources
@@ -58,56 +83,151 @@ jobs:
             "bundledWebRuntime": false
           }
           EOF
-          npm install @capacitor/core@7 @capacitor/android@7 @capacitor/cli@7 @capacitor/app@7 @capacitor/status-bar@7 @capacitor/splash-screen@7 @capacitor/assets@3
+          npm install --no-audit --no-fund @capacitor/core@7 @capacitor/android@7 @capacitor/cli@7 @capacitor/status-bar@7 @capacitor/splash-screen@7 @capacitor/app@7 @capacitor/assets@3 esbuild
           npx cap add android
-          # Use a public Maven Central mirror first to reduce transient 429 responses.
-          python3 - <<'PY'
-          from pathlib import Path
-          for name in ("android/settings.gradle", "android/build.gradle", "android/app/build.gradle"):
-              p=Path(name)
-              if p.exists():
-                  t=p.read_text()
-                  t=t.replace("mavenCentral()", "maven { url 'https://maven.aliyun.com/repository/central' }\n        mavenCentral()")
-                  p.write_text(t)
-          PY
-          npx capacitor-assets generate --android
-          npx cap sync android
-      - name: Configure Android metadata
-        run: |
           python3 - <<'PY'
           from pathlib import Path
           import re
-          p=Path("android/app/src/main/AndroidManifest.xml")
-          s=p.read_text()
-          s=s.replace('android:exported="true"', 'android:exported="true" android:screenOrientation="portrait"')
-          p.write_text(s)
-          g=Path("android/app/build.gradle")
-          s=g.read_text()
-          s=re.sub(r'versionCode\s+\d+', 'versionCode 3', s, count=1)
-          s=re.sub(r"versionName\s+.*", 'versionName "1.1.1"', s, count=1)
-          s=re.sub(r'release\s*\{\s*minifyEnabled\s+false', 'release {\\n            signingConfig signingConfigs.debug\\n            minifyEnabled false', s, count=1)
-          g.write_text(s)
+          variables = Path("android/variables.gradle")
+          text = variables.read_text()
+          for key, value in (("minSdkVersion", "28"), ("compileSdkVersion", "36"), ("targetSdkVersion", "36")):
+              text, count = re.subn(rf"({key}\\s*=\\s*)\\d+", rf"\\g<1>{value}", text, count=1)
+              if count != 1:
+                  raise SystemExit(f"Could not configure {key}")
+          variables.write_text(text)
+          app = Path("android/app/build.gradle")
+          text = app.read_text()
+          text, c1 = re.subn(r"(versionCode\\s+)\\d+", r"\\g<1>4", text, count=1)
+          text, c2 = re.subn(r"(versionName\\s+)[\"'][^\"']+[\"']", r'\\g<1>"1.1"', text, count=1)
+          if c1 != 1 or c2 != 1:
+              raise SystemExit("Could not set Android versionCode/versionName")
+          app.write_text(text)
+          print("Android SDK: min 28, compile 36, target 36; version 1.1 (code 4)")
           PY
-      - name: Build APKs
+          cat > android/app/src/main/java/com/mgh2010sss/jamvetafriqhooshmand/MainActivity.java <<'EOF'
+          package com.mgh2010sss.jamvetafriqhooshmand;
+
+          import android.content.Context;
+          import android.content.pm.PackageManager;
+          import android.os.Build;
+          import android.os.Bundle;
+          import android.webkit.JavascriptInterface;
+          import com.getcapacitor.BridgeActivity;
+
+          public class MainActivity extends BridgeActivity {
+            @Override
+            public void onCreate(Bundle savedInstanceState) {
+              super.onCreate(savedInstanceState);
+              getBridge().getWebView().addJavascriptInterface(new StoreInfo(this), "StoreInfo");
+            }
+
+            public static class StoreInfo {
+              private final Context context;
+              StoreInfo(Context context) { this.context = context.getApplicationContext(); }
+
+              @JavascriptInterface
+              public String getInstallerPackageName() {
+                try {
+                  PackageManager pm = context.getPackageManager();
+                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                    return pm.getInstallSourceInfo(context.getPackageName()).getInstallingPackageName();
+                  }
+                  return pm.getInstallerPackageName(context.getPackageName());
+                } catch (Exception ignored) {
+                  return "";
+                }
+              }
+            }
+          }
+          EOF
+          npx capacitor-assets generate --android
+          npx cap sync android
+
+      - name: Check release signing secrets
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          for name in ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Missing GitHub Actions secret: $name"
+              exit 1
+            fi
+          done
+
+      - name: Configure release signing
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/shared-release.keystore"
+          test -s "$RUNNER_TEMP/shared-release.keystore"
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("android/app/build.gradle")
+          p.write_text(p.read_text() + """
+          android {
+              signingConfigs {
+                  release {
+                      storeFile file(System.getenv("RUNNER_TEMP") + "/shared-release.keystore")
+                      storePassword System.getenv("ANDROID_KEYSTORE_PASSWORD")
+                      keyAlias System.getenv("ANDROID_KEY_ALIAS")
+                      keyPassword System.getenv("ANDROID_KEY_PASSWORD")
+                  }
+              }
+              buildTypes {
+                  release {
+                      signingConfig signingConfigs.release
+                  }
+              }
+          }
+          """)
+          PY
+
+      - name: Build, compact DEX and verify Release APK
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew --no-daemon assembleDebug assembleRelease
+          ./gradlew --no-daemon assembleRelease
+          APK="$(find app/build/outputs/apk/release -maxdepth 1 -type f -name '*.apk' -print -quit)"
+          test -n "$APK"
+          BUILD_TOOLS="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -n1)"
+          APKSIGNER="$BUILD_TOOLS/apksigner"
+          ZIPALIGN="$BUILD_TOOLS/zipalign"
+          python3 - "$APK" "$RUNNER_TEMP/repacked-unsigned.apk" <<'PY'
+          import sys, zipfile
+          source, target = sys.argv[1:3]
+          with zipfile.ZipFile(source, 'r') as src, zipfile.ZipFile(target, 'w') as dst:
+              for item in src.infolist():
+                  name = item.filename
+                  if name.startswith('META-INF/') and name.upper().endswith(('.SF', '.RSA', '.DSA', '.EC', 'MANIFEST.MF')):
+                      continue
+                  data = src.read(name)
+                  is_dex = name.endswith('.dex')
+                  dst.writestr(item, data, compress_type=zipfile.ZIP_DEFLATED if is_dex else item.compress_type, compresslevel=9 if is_dex else None)
+          PY
+          "$ZIPALIGN" -f 4 "$RUNNER_TEMP/repacked-unsigned.apk" "$RUNNER_TEMP/repacked-aligned.apk"
+          "$APKSIGNER" sign --ks "$RUNNER_TEMP/shared-release.keystore" --ks-key-alias "$ANDROID_KEY_ALIAS" --ks-pass env:ANDROID_KEYSTORE_PASSWORD --key-pass env:ANDROID_KEY_PASSWORD --out "$RUNNER_TEMP/smart-add-subtract-release.apk" "$RUNNER_TEMP/repacked-aligned.apk"
+          "$APKSIGNER" verify --verbose --print-certs "$RUNNER_TEMP/smart-add-subtract-release.apk"
           mkdir -p ../dist
-          cp app/build/outputs/apk/debug/app-debug.apk ../dist/jam-va-tafriq-hooshmand-debug.apk
-          cp app/build/outputs/apk/release/app-release.apk ../dist/jam-va-tafriq-hooshmand-release.apk
-          test -s ../dist/jam-va-tafriq-hooshmand-debug.apk
-          test -s ../dist/jam-va-tafriq-hooshmand-release.apk
-          ls -lh ../dist/*.apk
-      - name: Verify APK signatures
-        run: |
-          APKSIGNER="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -n1)/apksigner"
-          "$APKSIGNER" verify --verbose dist/jam-va-tafriq-hooshmand-debug.apk
-          "$APKSIGNER" verify --verbose dist/jam-va-tafriq-hooshmand-release.apk
-      - name: Upload APK artifacts
+          cp "$RUNNER_TEMP/smart-add-subtract-release.apk" ../dist/jam-va-tafriq-hooshmand-release.apk
+          cp ../index.html ../dist/jam-va-tafriq-hooshmand.html
+          ls -lh ../dist/*
+
+      - name: Upload final HTML and Release APK
         uses: actions/upload-artifact@v4
         with:
-          name: smart-add-subtract-apks
-          path: dist/*.apk
+          name: smart-add-subtract-v1.1
+          path: |
+            dist/jam-va-tafriq-hooshmand-release.apk
+            dist/jam-va-tafriq-hooshmand.html
           if-no-files-found: error
           retention-days: 90
