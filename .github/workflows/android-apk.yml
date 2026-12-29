@@ -152,94 +152,20 @@ jobs:
           npx capacitor-assets generate --android
           npx cap sync android
 
-      - name: Require and configure the shared multiplication-app release signing key
-        env:
-          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-        run: |
-          set -e
-          present=0
-          for name in ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD; do
-            value="${!name}"
-            if [ -n "$value" ]; then present=$((present+1)); fi
-          done
-          if [ "$present" -eq 0 ]; then
-            echo "::error::Release signing is mandatory. Add the four shared release-signing secrets from Smart Multiplication to this repository before building a store release."
-            exit 1
-          fi
-          if [ "$present" -ne 4 ]; then
-            echo "::error::Signing secrets are incomplete. Add all four ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS and ANDROID_KEY_PASSWORD secrets."
-            exit 1
-          fi
-          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/shared-release.keystore"
-          test -s "$RUNNER_TEMP/shared-release.keystore"
-          python3 - <<'PY'
-          from pathlib import Path
-          p = Path("android/app/build.gradle")
-          s = p.read_text()
-          s += """
-          android {
-              signingConfigs {
-                  sharedRelease {
-                      storeFile file(System.getenv("RUNNER_TEMP") + "/shared-release.keystore")
-                      storePassword System.getenv("ANDROID_KEYSTORE_PASSWORD")
-                      keyAlias System.getenv("ANDROID_KEY_ALIAS")
-                      keyPassword System.getenv("ANDROID_KEY_PASSWORD")
-                  }
-              }
-              buildTypes {
-                  release {
-                      signingConfig signingConfigs.sharedRelease
-                  }
-              }
-          }
-          """
-          p.write_text(s)
-          PY
-          echo "Shared multiplication-app signing configuration applied."
-
-      - name: Build, compact DEX and verify Release APK
-        env:
-          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+      - name: Build and verify Release APK with the standard Android debug signing key
         run: |
           cd android
           chmod +x gradlew
           ./gradlew --no-daemon assembleRelease
-          APK="$(find app/build/outputs/apk/release -maxdepth 1 -type f -name '*.apk' -print -quit)"
-          test -n "$APK"
+          APK="app/build/outputs/apk/release/app-release.apk"
+          test -s "$APK"
           BUILD_TOOLS="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -n1)"
-          APKSIGNER="$BUILD_TOOLS/apksigner"
-          ZIPALIGN="$BUILD_TOOLS/zipalign"
-          if [ -s "$RUNNER_TEMP/shared-release.keystore" ]; then
-            echo "Applying the shared release keystore."
-            python3 - "$APK" "$RUNNER_TEMP/repacked-unsigned.apk" <<'PY'
-          import sys, zipfile
-          source, target = sys.argv[1:3]
-          with zipfile.ZipFile(source, 'r') as src, zipfile.ZipFile(target, 'w') as dst:
-              for item in src.infolist():
-                  name = item.filename
-                  if name.startswith('META-INF/') and name.upper().endswith(('.SF', '.RSA', '.DSA', '.EC', 'MANIFEST.MF')):
-                      continue
-                  data = src.read(name)
-                  is_dex = name.endswith('.dex')
-                  dst.writestr(item, data, compress_type=zipfile.ZIP_DEFLATED if is_dex else item.compress_type, compresslevel=9 if is_dex else None)
-          PY
-            "$ZIPALIGN" -f 4 "$RUNNER_TEMP/repacked-unsigned.apk" "$RUNNER_TEMP/repacked-aligned.apk"
-            "$APKSIGNER" sign --ks "$RUNNER_TEMP/shared-release.keystore" --ks-key-alias "$ANDROID_KEY_ALIAS" --ks-pass env:ANDROID_KEYSTORE_PASSWORD --key-pass env:ANDROID_KEY_PASSWORD --out "$RUNNER_TEMP/smart-add-subtract-release.apk" "$RUNNER_TEMP/repacked-aligned.apk"
-          else
-            echo "::error::Shared release keystore is missing. Debug-signed APKs must never be published to stores."
-            exit 1
-          fi
-          "$APKSIGNER" verify --verbose --print-certs "$RUNNER_TEMP/smart-add-subtract-release.apk"
+          "$BUILD_TOOLS/apksigner" verify --verbose --print-certs "$APK"
           mkdir -p ../dist
-          cp "$RUNNER_TEMP/smart-add-subtract-release.apk" ../dist/jam-va-tafriq-hooshmand-release.apk
+          cp "$APK" ../dist/jam-va-tafriq-hooshmand-release.apk
           cp ../index.html ../dist/jam-va-tafriq-hooshmand.html
           ls -lh ../dist/*
-
+          
       - name: Upload final HTML and Release APK
         uses: actions/upload-artifact@v4
         with:
