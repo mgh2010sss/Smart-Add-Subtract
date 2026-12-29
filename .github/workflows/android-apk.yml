@@ -96,17 +96,17 @@ jobs:
           gradle = Path("android/app/build.gradle")
           text = gradle.read_text()
           for pattern, replacement, label in [
-              (r"compileSdk\\s+[^\\n]+", "compileSdk 36", "compileSdk"),
-              (r"minSdkVersion\\s+[^\\n]+", "minSdkVersion 28", "minSdkVersion"),
-              (r"targetSdkVersion\\s+[^\\n]+", "targetSdkVersion 36", "targetSdkVersion"),
-              (r"versionCode\\s+\\d+", "versionCode 4", "versionCode"),
-              (r"versionName\\s+.*", 'versionName "1.1"', "versionName")
+              (r"compileSdk\s+[^\n]+", "compileSdk 36", "compileSdk"),
+              (r"minSdkVersion\s+[^\n]+", "minSdkVersion 28", "minSdkVersion"),
+              (r"targetSdkVersion\s+[^\n]+", "targetSdkVersion 36", "targetSdkVersion"),
+              (r"versionCode\s+\d+", "versionCode 4", "versionCode"),
+              (r"versionName\s+.*", 'versionName "1.1"', "versionName")
           ]:
               text, count = re.subn(pattern, replacement, text, count=1)
               if count != 1:
                   raise SystemExit("Could not safely configure " + label)
-          pattern = r"release\\s*\\{\\s*minifyEnabled\\s+false"
-          replacement = "release {\\n            signingConfig signingConfigs.debug\\n            minifyEnabled true\\n            shrinkResources true"
+          pattern = r"release\s*\{\s*minifyEnabled\s+false"
+          replacement = "release {\n            signingConfig signingConfigs.debug\n            minifyEnabled true\n            shrinkResources true"
           text, count = re.subn(pattern, replacement, text, count=1)
           if count != 1:
               raise SystemExit("Could not safely configure the generated Release build type")
