@@ -111,7 +111,7 @@ jobs:
           if count != 1:
               raise SystemExit("Could not safely configure the generated Release build type")
           gradle.write_text(text)
-          print("Android API 28+, compile/target 36, version 1.1; optimized debug-signed fallback configured")
+          print("Android API 28+, compile/target 36, version 1.1; release signing required; no debug fallback")
           PY
           cat > android/app/src/main/java/com/mgh2010sss/jamvetafriqhooshmand/MainActivity.java <<'EOF'
           package com.mgh2010sss.jamvetafriqhooshmand;
@@ -152,7 +152,7 @@ jobs:
           npx capacitor-assets generate --android
           npx cap sync android
 
-      - name: Configure the shared multiplication-app signing key when available
+      - name: Require and configure the shared multiplication-app release signing key
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
@@ -166,8 +166,8 @@ jobs:
             if [ -n "$value" ]; then present=$((present+1)); fi
           done
           if [ "$present" -eq 0 ]; then
-            echo "::warning::Smart Add & Subtract repository does not yet have the shared release-signing secrets; building with the temporary debug signing key, as in Smart Division."
-            exit 0
+            echo "::error::Release signing is mandatory. Add the four shared release-signing secrets from Smart Multiplication to this repository before building a store release."
+            exit 1
           fi
           if [ "$present" -ne 4 ]; then
             echo "::error::Signing secrets are incomplete. Add all four ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS and ANDROID_KEY_PASSWORD secrets."
@@ -231,8 +231,8 @@ jobs:
             "$ZIPALIGN" -f 4 "$RUNNER_TEMP/repacked-unsigned.apk" "$RUNNER_TEMP/repacked-aligned.apk"
             "$APKSIGNER" sign --ks "$RUNNER_TEMP/shared-release.keystore" --ks-key-alias "$ANDROID_KEY_ALIAS" --ks-pass env:ANDROID_KEYSTORE_PASSWORD --key-pass env:ANDROID_KEY_PASSWORD --out "$RUNNER_TEMP/smart-add-subtract-release.apk" "$RUNNER_TEMP/repacked-aligned.apk"
           else
-            echo "No shared keystore was configured; keeping the Gradle debug-signed APK, matching Smart Division."
-            cp "$APK" "$RUNNER_TEMP/smart-add-subtract-release.apk"
+            echo "::error::Shared release keystore is missing. Debug-signed APKs must never be published to stores."
+            exit 1
           fi
           "$APKSIGNER" verify --verbose --print-certs "$RUNNER_TEMP/smart-add-subtract-release.apk"
           mkdir -p ../dist
