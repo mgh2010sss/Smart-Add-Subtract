@@ -34,6 +34,9 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
 
+      - name: Install Android 16 SDK
+        run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
+
       - name: Validate HTML and JavaScript
         run: |
           node <<'NODE'
@@ -91,17 +94,32 @@ jobs:
           variables = Path("android/variables.gradle")
           text = variables.read_text()
           for key, value in (("minSdkVersion", "28"), ("compileSdkVersion", "36"), ("targetSdkVersion", "36")):
-              text, count = re.subn(rf"({key}\\s*=\\s*)\\d+", rf"\\g<1>{value}", text, count=1)
-              if count != 1:
+              lines = text.splitlines()
+              found = False
+              for index, line in enumerate(lines):
+                  if line.strip().startswith(key) and "=" in line:
+                      indent = line[:len(line) - len(line.lstrip())]
+                      lines[index] = indent + key + " = " + value
+                      found = True
+                      break
+              if not found:
                   raise SystemExit(f"Could not configure {key}")
+              text = "\\n".join(lines) + "\\n"
           variables.write_text(text)
           app = Path("android/app/build.gradle")
-          text = app.read_text()
-          text, c1 = re.subn(r"(versionCode\\s+)\\d+", r"\\g<1>4", text, count=1)
-          text, c2 = re.subn(r"(versionName\\s+)[\"'][^\"']+[\"']", r'\\g<1>"1.1"', text, count=1)
-          if c1 != 1 or c2 != 1:
+          lines = app.read_text().splitlines()
+          found_code = found_name = False
+          for index, line in enumerate(lines):
+              indent = line[:len(line) - len(line.lstrip())]
+              if line.strip().startswith("versionCode "):
+                  lines[index] = indent + "versionCode 4"
+                  found_code = True
+              elif line.strip().startswith("versionName "):
+                  lines[index] = indent + 'versionName "1.1"'
+                  found_name = True
+          if not found_code or not found_name:
               raise SystemExit("Could not set Android versionCode/versionName")
-          app.write_text(text)
+          app.write_text("\\n".join(lines) + "\\n")
           print("Android SDK: min 28, compile 36, target 36; version 1.1 (code 4)")
           PY
           cat > android/app/src/main/java/com/mgh2010sss/jamvetafriqhooshmand/MainActivity.java <<'EOF'
