@@ -3006,14 +3006,11 @@ function showStorePicker(){
   close.onclick=()=>overlay.remove();
   panel.append(close);overlay.append(panel);document.body.append(overlay);
 }
-async function openStoreListing(){
+function openStoreListing(){
   let installer='';
   try{
-    const bridge=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.StoreInfo;
-    if(bridge&&typeof bridge.getInstallerPackageName==='function'){
-      const result=await bridge.getInstallerPackageName();
-      installer=String(result&&result.installerPackageName||'');
-    }
+    if(window.StoreInfo&&typeof window.StoreInfo.getInstallerPackageName==='function')
+      installer=String(window.StoreInfo.getInstallerPackageName()||'');
   }catch(e){}
   if(installer===STORE_LISTINGS.myket.installer){launchStoreListing('myket');return}
   if(installer===STORE_LISTINGS.bazaar.installer){launchStoreListing('bazaar');return}
