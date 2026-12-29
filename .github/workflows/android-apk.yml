@@ -117,6 +117,7 @@ jobs:
               raise SystemExit("Could not configure Android Gradle fields: " + ", ".join(missing))
           p.write_text(chr(10).join(lines) + chr(10))
           print("Android SDK: min 28, compile 36, target 36; version 1.1 (code 4)")
+          PY
           cat > android/app/src/main/java/com/mgh2010sss/jamvetafriqhooshmand/MainActivity.java <<'EOF'
           package com.mgh2010sss.jamvetafriqhooshmand;
 
