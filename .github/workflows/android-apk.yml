@@ -105,8 +105,8 @@ jobs:
               text, count = re.subn(pattern, replacement, text, count=1)
               if count != 1:
                   raise SystemExit("Could not safely configure " + label)
-          pattern = r"release\s*\{\s*minifyEnabled\s+false"
-          replacement = "release {\n            signingConfig signingConfigs.debug\n            minifyEnabled true\n            shrinkResources true"
+          text = text.replace("    buildTypes {", """    signingConfigs {\n        release {\n            storeFile file("release.keystore")\n            storePassword System.getenv("ANDROID_KEYSTORE_PASSWORD")\n            keyAlias System.getenv("ANDROID_KEY_ALIAS")\n            keyPassword System.getenv("ANDROID_KEY_PASSWORD")\n        }\n    }\n\n    buildTypes {""", 1)\n          pattern = r"release\s*\{\s*minifyEnabled\s+false"
+          replacement = "release {\n            signingConfig signingConfigs.release\n            minifyEnabled true\n            shrinkResources true"
           text, count = re.subn(pattern, replacement, text, count=1)
           if count != 1:
               raise SystemExit("Could not safely configure the generated Release build type")
@@ -152,20 +152,47 @@ jobs:
           npx capacitor-assets generate --android
           npx cap sync android
 
-      - name: Build and verify Release APK with the standard Android debug signing key
+      - name: Configure the dedicated release signing key
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
+          set -euo pipefail
+          test -n "$ANDROID_KEYSTORE_BASE64" || { echo "Missing GitHub secret: ANDROID_KEYSTORE_BASE64"; exit 1; }
+          test -n "$ANDROID_KEYSTORE_PASSWORD" || { echo "Missing GitHub secret: ANDROID_KEYSTORE_PASSWORD"; exit 1; }
+          test -n "$ANDROID_KEY_ALIAS" || { echo "Missing GitHub secret: ANDROID_KEY_ALIAS"; exit 1; }
+          test -n "$ANDROID_KEY_PASSWORD" || { echo "Missing GitHub secret: ANDROID_KEY_PASSWORD"; exit 1; }
+          mkdir -p android/app
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/app/release.keystore
+          test -s android/app/release.keystore
+          keytool -list -keystore android/app/release.keystore -storetype PKCS12 -storepass "$ANDROID_KEYSTORE_PASSWORD" -alias "$ANDROID_KEY_ALIAS" >/dev/null
+
+      - name: Build and verify APK with the dedicated release certificate
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
           cd android
           chmod +x gradlew
           ./gradlew --no-daemon assembleRelease
           APK="app/build/outputs/apk/release/app-release.apk"
           test -s "$APK"
           BUILD_TOOLS="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -n1)"
-          "$BUILD_TOOLS/apksigner" verify --verbose --print-certs "$APK"
+          SIGN_OUTPUT=$("$BUILD_TOOLS/apksigner" verify --verbose --print-certs "$APK")
+          printf '%s\\n' "$SIGN_OUTPUT"
+          EXPECTED_CERT=$(keytool -exportcert -keystore app/release.keystore -storetype PKCS12 -storepass "$ANDROID_KEYSTORE_PASSWORD" -alias "$ANDROID_KEY_ALIAS" | sha256sum | awk '{print $1}')
+          ACTUAL_CERT=$(printf '%s\\n' "$SIGN_OUTPUT" | awk -F': ' '/Signer #1 certificate SHA-256 digest:/ {print $2; exit}')
+          test -n "$ACTUAL_CERT" && test "$EXPECTED_CERT" = "$ACTUAL_CERT" || { echo "APK certificate does not match the dedicated release key"; exit 1; }
           mkdir -p ../dist
           cp "$APK" ../dist/jam-va-tafriq-hooshmand-release.apk
           cp ../index.html ../dist/jam-va-tafriq-hooshmand.html
+          rm -f app/release.keystore
           ls -lh ../dist/*
-          
+
       - name: Upload final HTML and Release APK
         uses: actions/upload-artifact@v4
         with:
