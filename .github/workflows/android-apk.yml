@@ -196,7 +196,7 @@ jobs:
           SIGN_OUTPUT=$("$BUILD_TOOLS/apksigner" verify --verbose --print-certs "$APK")
           printf '%s\\n' "$SIGN_OUTPUT"
           EXPECTED_CERT=$(keytool -exportcert -keystore app/release.keystore -storepass "$ANDROID_KEYSTORE_PASSWORD" -alias "$ANDROID_KEY_ALIAS" | sha256sum | awk '{print $1}')
-          ACTUAL_CERT=$(printf '%s\\n' "$SIGN_OUTPUT" | awk -F': ' '/Signer #1 certificate SHA-256 digest:/ {print $2; exit}')
+          ACTUAL_CERT=$(printf '%s\\n' "$SIGN_OUTPUT" | awk -F': ' '/certificate SHA-256 digest:/ {print $NF; exit}')
           test -n "$ACTUAL_CERT" && test "$EXPECTED_CERT" = "$ACTUAL_CERT" || { echo "APK certificate does not match the dedicated release key"; exit 1; }
           mkdir -p ../dist
           cp "$APK" ../dist/jam-va-tafriq-hooshmand-release.apk
