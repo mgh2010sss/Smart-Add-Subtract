@@ -107,7 +107,7 @@ jobs:
                   raise SystemExit("Could not safely configure " + label)
           signing_block = '''    signingConfigs {
                   release {
-                      storeFile file("release.keystore")
+                      storeFile file(System.getenv("RUNNER_TEMP") + "/jam-va-tafriq-release.keystore")
                       storePassword System.getenv("ANDROID_KEYSTORE_PASSWORD")
                       keyAlias System.getenv("ANDROID_KEY_ALIAS")
                       keyPassword System.getenv("ANDROID_KEY_PASSWORD")
@@ -176,9 +176,9 @@ jobs:
           test -n "$ANDROID_KEY_ALIAS" || { echo "Missing GitHub secret: ANDROID_KEY_ALIAS"; exit 1; }
           test -n "$ANDROID_KEY_PASSWORD" || { echo "Missing GitHub secret: ANDROID_KEY_PASSWORD"; exit 1; }
           mkdir -p android/app
-          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/app/release.keystore
-          test -s android/app/release.keystore
-          keytool -list -keystore android/app/release.keystore -storepass "$ANDROID_KEYSTORE_PASSWORD" -alias "$ANDROID_KEY_ALIAS" >/dev/null || { echo "Keystore validation failed: check the dedicated keystore file, store password, and alias."; keytool -list -keystore android/app/release.keystore -storepass "$ANDROID_KEYSTORE_PASSWORD" || true; exit 1; }
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/jam-va-tafriq-release.keystore"
+          test -s "$RUNNER_TEMP/jam-va-tafriq-release.keystore"
+          keytool -list -keystore "$RUNNER_TEMP/jam-va-tafriq-release.keystore" -storepass "$ANDROID_KEYSTORE_PASSWORD" -alias "$ANDROID_KEY_ALIAS" >/dev/null || { echo "Keystore validation failed: check the dedicated keystore file, store password, and alias."; keytool -list -keystore "$RUNNER_TEMP/jam-va-tafriq-release.keystore" -storepass "$ANDROID_KEYSTORE_PASSWORD" || true; exit 1; }
 
       - name: Build and verify APK with the dedicated release certificate
         env:
@@ -195,13 +195,13 @@ jobs:
           BUILD_TOOLS="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -n1)"
           SIGN_OUTPUT=$("$BUILD_TOOLS/apksigner" verify --verbose --print-certs "$APK")
           printf '%s\\n' "$SIGN_OUTPUT"
-          EXPECTED_CERT=$(keytool -exportcert -keystore app/release.keystore -storepass "$ANDROID_KEYSTORE_PASSWORD" -alias "$ANDROID_KEY_ALIAS" | sha256sum | awk '{print $1}')
+          EXPECTED_CERT=$(keytool -exportcert -keystore "$RUNNER_TEMP/jam-va-tafriq-release.keystore" -storepass "$ANDROID_KEYSTORE_PASSWORD" -alias "$ANDROID_KEY_ALIAS" | sha256sum | awk '{print $1}')
           ACTUAL_CERT=$(printf '%s\\n' "$SIGN_OUTPUT" | awk -F': ' '/certificate SHA-256 digest:/ {print $NF; exit}')
           test -n "$ACTUAL_CERT" && test "$EXPECTED_CERT" = "$ACTUAL_CERT" || { echo "APK certificate does not match the dedicated release key"; exit 1; }
           mkdir -p ../dist
           cp "$APK" ../dist/jam-va-tafriq-hooshmand-release.apk
           cp ../index.html ../dist/jam-va-tafriq-hooshmand.html
-          rm -f app/release.keystore
+          rm -f "$RUNNER_TEMP/jam-va-tafriq-release.keystore"
           ls -lh ../dist/*
 
       - name: Upload final HTML and Release APK
