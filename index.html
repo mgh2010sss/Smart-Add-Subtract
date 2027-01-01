@@ -45,11 +45,9 @@ button:disabled{cursor:default;filter:saturate(.72)}
 .quiz{background:linear-gradient(#9fe3ff,#54b6ed)}
 .settings-btn{background:linear-gradient(#e0c3fc,#8ec5fc);color:#334155;box-shadow:0 7px 0 #b39ddb,0 12px 18px #a0aec0}
 .support-option{width:100%;min-height:64px;border:3px solid #fff;border-radius:17px;background:linear-gradient(145deg,#b9f1d4,#54c995);color:#075b3c;font-size:clamp(19px,5vw,23px);font-weight:900;box-shadow:0 5px 0 #36a979,0 8px 13px #789d8a55;display:flex;align-items:center;justify-content:center}
-#support #support500{background:linear-gradient(145deg,#ffe39a,#ffb347);color:#704000;box-shadow:0 5px 0 #d58a27,0 8px 13px #789d8a55}
 #support #support200{background:linear-gradient(145deg,#b8e4ff,#63b7f2);color:#104b78;box-shadow:0 5px 0 #398cc9,0 8px 13px #789d8a55}
 #support #support300{background:linear-gradient(145deg,#e1d4ff,#ad91ec);color:#493078;box-shadow:0 5px 0 #8062c0,0 8px 13px #789d8a55}
 #support #supportCustom{background:linear-gradient(145deg,#b9f1d4,#54c995);color:#075b3c;box-shadow:0 5px 0 #36a979,0 8px 13px #789d8a55}
-#support #support500:active{transform:translateY(4px);box-shadow:0 1px 0 #d58a27}
 #support #support200:active{transform:translateY(4px);box-shadow:0 1px 0 #398cc9}
 #support #support300:active{transform:translateY(4px);box-shadow:0 1px 0 #8062c0}
 #support #supportCustom:active{transform:translateY(4px);box-shadow:0 1px 0 #36a979}
@@ -654,6 +652,21 @@ body{padding:0}
 #settings .infobox[open]{height:auto!important;min-height:56px}
 #settings .infobox[open] summary{height:56px;min-height:56px}
 #settings .infobox[open] p{padding:0 0 12px;overflow-wrap:anywhere}
+
+/* Support layout: compact three-column fixed amounts */
+#support #supportOptions{gap:10px!important}
+#support #supportFixedOptions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#support .support-option{min-height:52px;padding:7px 3px;font-size:clamp(16px,4.2vw,20px);line-height:1.35;border-width:2px;border-radius:14px;box-shadow:0 3px 0 #36a979,0 5px 9px #789d8a44}
+#support #support200{box-shadow:0 3px 0 #398cc9,0 5px 9px #789d8a44}
+#support #support300{box-shadow:0 3px 0 #8062c0,0 5px 9px #789d8a44}
+#support #supportCustom{width:100%;min-height:52px}
+#support #supportCardBox{margin:2px 0 4px!important;padding:9px 10px!important}
+#support #supportCardNumber{font-size:clamp(18px,4.8vw,22px)!important;margin:5px 0!important}
+#support #copySupportCard{min-height:44px!important;font-size:18px!important;box-shadow:0 3px 0 #c65383!important}
+#support #supportIntro{font-size:18px!important;line-height:1.85!important;margin:8px 0 14px!important}
+#support #supportCardLabel,#support #supportCardOwner{font-size:17px!important}
+@media(max-width:340px){#support #supportFixedOptions{gap:5px}#support .support-option{font-size:15px;padding:6px 1px}}
+
 </style></head><body><div id="startupSplash" aria-hidden="true"></div><main id="app" class="on-home">
 <div class="top">
   <img id="topTeacher" class="top-teacher" alt="شخصیت معلم" hidden>
@@ -683,8 +696,8 @@ body{padding:0}
   <div class="operation-branches picker-operations" id="gamesOperations"></div>
   <div class="menu picker-menu">
     <button class="mainbtn tf-main" id="btnTFGame">✅ صحیح یا غلط؟</button>
-    <button class="mainbtn dm-main" id="btnMatchGame">✋ بکش و بگذار</button>
     <button class="mainbtn memory-btn" id="btnMemoryGame">🃏 بازی حافظه</button>
+    <button class="mainbtn dm-main" id="btnMatchGame">✋ بکش و بگذار</button>
     <button class="mainbtn target-btn" id="btnTargetGame">🎯 عدد هدف</button>
     <button class="mainbtn which-btn" id="btnWhichGame">🔍 کدام درست است؟</button>
     <button class="mainbtn target-btn" id="btnPathGame">🧭 مسیریابی جمع</button>
@@ -986,17 +999,19 @@ body{padding:0}
   <div class="panel center" style="padding:24px">
     <div class="section-title" id="supportTitle">❤️ حمایت از ما</div>
     <p id="supportIntro" style="font-size:16px;line-height:2;text-align:justify;text-justify:inter-word;margin:8px 0 18px">جمع و تفریق هوشمند رایگان و بدون تبلیغات است. اگر این برنامه برایتان مفید بوده و به یادگیری بهتر کمک کرده و دوست دارید در ادامهٔ توسعه این برنامه و یا ساخت برنامه‌های بیشتر با ما سهیم باشید، می‌توانید به‌صورت کاملاً اختیاری از ما حمایت کنید. استفاده از برنامه همیشه رایگان می‌ماند.</p>
-    <div id="supportOptions" style="display:grid;grid-template-columns:1fr;gap:13px">
-      <button class="support-option" id="support200">۲۰۰ هزار تومان</button>
-      <button class="support-option" id="support300">۳۰۰ هزار تومان</button>
-      <button class="support-option" id="support500">۵۰۰ هزار تومان</button>
+    <div id="supportOptions" style="display:grid;grid-template-columns:1fr;gap:10px">
+      <div id="supportFixedOptions" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">
+        <button class="support-option" id="support100">۱۰۰ هزار تومان</button>
+        <button class="support-option" id="support200">۲۰۰ هزار تومان</button>
+        <button class="support-option" id="support300">۳۰۰ هزار تومان</button>
+      </div>
+      <div id="supportCardBox" style="display:none;margin:2px 0 4px;padding:9px 10px;border:2px solid #8bd5ad;border-radius:14px;background:linear-gradient(145deg,#f3fff8,#e3f7eb);color:#164b34;text-align:center">
+        <div id="supportCardLabel" style="font-size:17px;font-weight:800;margin:2px 0">شماره کارت</div>
+        <div id="supportCardNumber" dir="ltr" style="direction:ltr;unicode-bidi:isolate;text-align:center;font-size:clamp(18px,4.8vw,22px);font-weight:900;letter-spacing:1px;margin:5px 0;white-space:nowrap">6037-9973-7947-0066</div>
+        <div id="supportCardOwner" style="font-size:17px;font-weight:900;margin:4px 0 7px">به نام: میثم قاضی محسنی</div>
+        <button type="button" id="copySupportCard" style="display:block;width:90%;min-height:44px;margin:0 auto;border:0;border-radius:12px;background:linear-gradient(145deg,#ffd0df,#ec78a5);color:#711b43;font-size:18px;font-weight:900;box-shadow:0 3px 0 #c65383">📋 کپی شماره کارت</button>
+      </div>
       <button class="support-option" id="supportCustom">مبلغ دلخواه</button>
-    </div>
-    <div id="supportCardBox" style="display:none;margin:12px 0 8px;padding:16px 12px;border:2px solid #8bd5ad;border-radius:16px;background:linear-gradient(145deg,#f3fff8,#e3f7eb);color:#164b34;text-align:center">
-      <div id="supportCardLabel" style="font-size:18px;font-weight:800;margin:4px 0">شماره کارت</div>
-      <div id="supportCardNumber" dir="ltr" style="direction:ltr;unicode-bidi:isolate;text-align:center;font-size:clamp(22px,5.5vw,28px);font-weight:900;letter-spacing:1px;margin:10px 0;white-space:nowrap">6037-9973-7947-0066</div>
-      <div id="supportCardOwner" style="font-size:18px;font-weight:900;margin:8px 0 14px">به نام: میثم قاضی محسنی</div>
-      <button type="button" id="copySupportCard" style="display:block;width:90%;min-height:72px;margin:0 auto;border:0;border-radius:14px;background:linear-gradient(145deg,#ffd0df,#ec78a5);color:#711b43;font-size:24px;font-weight:900;box-shadow:0 5px 0 #c65383">📋 کپی شماره کارت</button>
     </div>
     
   </div>
@@ -1043,7 +1058,7 @@ body{padding:0}
 </main>
 <script>
 const $=s=>document.querySelector(s);
-let lang='fa', teacher='girl', table=2, step=0;
+let lang='fa', teacher='boy', table=2, step=0;
 let learningOperation='add', practiceOperation='add';
 let learningChoosingOperation=true, practiceChoosingOperation=true;
 let gameOperation='add', gameNumber=2, quizOperation='add', quizNumber=2;
@@ -2712,7 +2727,7 @@ function setLang(v){
   $('#btnSupport').textContent=v==='fa'?'❤️ حمایت از ما':'❤️ Support Us';
   $('#supportTitle').textContent=v==='fa'?'❤️ حمایت از ما':'❤️ Support Us';
   $('#supportIntro').textContent=v==='fa'?'جمع و تفریق هوشمند رایگان و بدون تبلیغات است. اگر این برنامه برایتان مفید بوده با حمایت از ما می‌توانید در ادامهٔ توسعه این برنامه و یا ساخت برنامه‌های بیشتر سهیم باشید، حمایت از برنامه کاملاً اختیاری است و هیچ قابلیتی از برنامه به پرداخت وابسته نیست. استفاده از برنامه همیشه رایگان می‌ماند.':'Smart Addition and Subtraction is free and ad-free. If you find this app useful, your support can help us continue developing this app and creating more apps. Support is completely optional, no app feature depends on payment, and the app will always remain free to use.';
-  $('#support500').textContent=v==='fa'?'۵۰۰ هزار تومان':'500,000 toman';
+  $('#support100').textContent=v==='fa'?'۱۰۰ هزار تومان':'100,000 toman';
   $('#settingsSupportTxt').textContent=v==='fa'?'حمایت از ما':'Support Us';
   $('#support200').textContent=v==='fa'?'۲۰۰ هزار تومان':'200,000 toman';
   $('#support300').textContent=v==='fa'?'۳۰۰ هزار تومان':'300,000 toman';
@@ -2928,24 +2943,23 @@ function setSound(on){
 $('#soundOnBtn').onclick=()=>setSound(true);
 $('#soundOffBtn').onclick=()=>setSound(false);
 function resetSupportDetails(){
-  const box=$('#supportCardBox'),options=$('#supportOptions');
+  const box=$('#supportCardBox'),fixed=$('#supportFixedOptions');
   if(box){
     box.style.setProperty('display','none','important');box.setAttribute('aria-hidden','true');
-    if(options)options.insertAdjacentElement('afterend',box);
+    if(fixed)fixed.insertAdjacentElement('afterend',box);
   }
   document.querySelectorAll('.support-option').forEach(o=>o.classList.remove('selected'));
 }
 function showSupportCard(button,customAmount){
-  const box=$('#supportCardBox');
+  const box=$('#supportCardBox'),fixed=$('#supportFixedOptions');
   if(!box||!button)return;
   document.querySelectorAll('.support-option').forEach(option=>option.classList.remove('selected'));
   button.classList.add('selected');
-  // کادر اطلاعات کارت همیشه بلافاصله پس از گزینهٔ انتخاب‌شده قرار می‌گیرد.
-  button.insertAdjacentElement('afterend',box);
+  if(button.id==='supportCustom')button.insertAdjacentElement('afterend',box);
+  else if(fixed)fixed.insertAdjacentElement('afterend',box);
   box.hidden=false;
   box.removeAttribute('aria-hidden');
   box.style.setProperty('display','block','important');
-  requestAnimationFrame(()=>box.scrollIntoView({block:'nearest',behavior:'smooth'}));
 }
 $('#copySupportCard').onclick=async()=>{
   try{
@@ -2962,7 +2976,7 @@ $('#copySupportCard').onclick=async()=>{
     toast(lang==='fa'?'کپی خودکار انجام نشد؛ شماره کارت را دستی انتخاب کنید.':lang==='ar'?'تعذّر النسخ التلقائي؛ حدّد رقم البطاقة يدوياً.':'Automatic copy failed; please select the card number manually.');
   }
 };
-$('#support500').onclick=()=>showSupportCard($('#support500'));
+$('#support100').onclick=()=>showSupportCard($('#support100'));
 $('#support200').onclick=()=>showSupportCard($('#support200'));
 $('#support300').onclick=()=>showSupportCard($('#support300'));
 $('#supportCustom').onclick=()=>showSupportCard($('#supportCustom'));
@@ -2985,24 +2999,24 @@ function showStorePicker(){
   overlay.id='storePickerOverlay';
   overlay.style.cssText='position:fixed;inset:0;z-index:10000;background:#102b25aa;display:flex;align-items:center;justify-content:center;padding:20px;direction:rtl';
   const panel=document.createElement('div');
-  panel.style.cssText='width:min(100%,390px);padding:22px;border:3px solid #fff;border-radius:22px;background:linear-gradient(145deg,#f3fff8,#e3f7eb);box-shadow:0 12px 35px #102b2555;text-align:center;color:#183b35';
+  panel.style.cssText='width:min(100%,390px);padding:20px;border:3px solid #fff;border-radius:22px;background:linear-gradient(145deg,#f3fff8,#e3f7eb);box-shadow:0 12px 35px #102b2555;text-align:center;color:#183b35;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px';
   const title=document.createElement('div');
   title.textContent=lang==='fa'?'فروشگاه موردنظر را انتخاب کن':'Choose your store';
-  title.style.cssText='font-size:21px;font-weight:900;margin-bottom:10px';
+  title.style.cssText='font-size:21px;font-weight:900;margin-bottom:0;grid-column:1/-1';
   const note=document.createElement('p');
   note.textContent=lang==='fa'?'فروشگاه نصب برنامه به‌طور خودکار شناسایی نشد. لطفاً فروشگاه موردنظر را انتخاب کن.':'The installation store could not be detected. Please choose your store.';
-  note.style.cssText='font-size:15px;line-height:1.9;margin:0 0 16px';
+  note.style.cssText='font-size:15px;line-height:1.9;margin:0 0 6px;grid-column:1/-1';
   panel.append(title,note);
-  for(const key of ['myket','bazaar']){
+  for(const key of ['bazaar','myket']){
     const store=STORE_LISTINGS[key],button=document.createElement('button');
     button.type='button';button.textContent=store.name;
-    button.style.cssText='display:block;width:100%;min-height:54px;margin:10px 0;padding:10px;border:2px solid #fff;border-radius:14px;background:linear-gradient(145deg,#b9f1d4,#54c995);color:#075b3c;font:900 19px Tahoma,Arial;box-shadow:0 4px 0 #36a979';
+    button.style.cssText='display:block;width:100%;min-height:64px;margin:0;padding:10px 5px;border:2px solid #fff;border-radius:14px;background:linear-gradient(145deg,#b9f1d4,#54c995);color:#075b3c;font:900 19px Tahoma,Arial;box-shadow:0 4px 0 #36a979';
     button.onclick=()=>{overlay.remove();launchStoreListing(key)};
     panel.append(button);
   }
   const close=document.createElement('button');
   close.type='button';close.textContent=lang==='fa'?'انصراف':'Cancel';
-  close.style.cssText='display:block;width:100%;min-height:44px;margin-top:8px;border:0;border-radius:12px;background:#e6eee9;color:#34564b;font:700 15px Tahoma,Arial';
+  close.style.cssText='display:block;width:100%;min-height:44px;margin-top:0;border:0;border-radius:12px;background:#e6eee9;color:#34564b;font:700 15px Tahoma,Arial;grid-column:1/-1';
   close.onclick=()=>overlay.remove();
   panel.append(close);overlay.append(panel);document.body.append(overlay);
 }
